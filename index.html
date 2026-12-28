@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23A8322B'/%3E%3Ccircle cx='16' cy='14' r='13' fill='%23FF5A4F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hanken+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Press+Start+2P&family=Hanken+Grotesk:wght@400;600;800&display=swap">
 
 <!--
   PARTY ROOM
@@ -81,7 +81,7 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk)
 .person .who span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .person.away { opacity: .45; }
 .seat { border: 2px dashed var(--felt-line); border-radius: .6rem; min-height: 3rem; }
-.games { grid-column: 1 / -1; border-top: 2px solid var(--felt-line); padding-top: 1.5rem; }
+.games { grid-column: 1 / -1; border-top: 2px solid var(--felt-line); padding-top: 1rem; }
 .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
 .pick button { background: var(--chalk); color: var(--ink); text-align: left; padding: 1.1rem 1.2rem; border-radius: .6rem; }
 .pick button:disabled { opacity: .5; cursor: default; }
@@ -204,6 +204,74 @@ input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
   .pad .tools { width: 13rem; flex: none; } .pad .hint { display: none; }
 }
 
+/* Cellar Beast: chunky pixels everywhere */
+.pixels { display: block; image-rendering: pixelated; }
+.arcade { padding-block: .6rem; gap: .6rem; }
+.hud { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; font: 400 clamp(.75rem, 1.25vw, 1.4rem)/1.4 "Press Start 2P", monospace; }
+.hud > * { font-weight: 400; } .hud .ticks { color: #FFE066; font-size: 1.5em; }
+.arena { position: relative; margin-inline: auto; width: min(100%, calc((100 * var(--dvh) - 15rem) * 21 / 11)); }
+.arena .pixels { width: 100%; height: auto; }
+.verdict { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.1rem; padding: 1.5rem; background: rgb(10 14 28 / .82); }
+.verdict .row { justify-content: center; } .verdict p { font-size: clamp(1rem, 1.6vw, 1.7rem); font-weight: 600; max-width: 45em; }
+.ctrl { flex: 1; display: grid; grid-template: auto 1fr / 1.15fr 1fr; gap: .6rem; padding-top: .8rem; touch-action: none; }
+.ctrl .say { grid-column: 1 / -1; text-align: center; font: 400 .85rem/1.6 "Press Start 2P", monospace; min-height: 3.2em; }
+.ctrl.beastly .say { color: var(--alert); }
+.thumb { display: grid; place-items: end center; padding-bottom: calc(9 * var(--dvh)); touch-action: none; }
+.dpad { --a: min(15vw, calc(11 * var(--dvh)), 6.5rem); width: calc(3 * var(--a)); height: calc(3 * var(--a)); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); pointer-events: none; }
+.dpad::before { content: ""; grid-area: 2 / 2; background: var(--ink); }
+.dpad i { background: var(--ink); display: grid; place-items: center; box-shadow: 0 .5rem 0 rgb(0 0 0 / .4); }
+.dpad i::after { content: ""; border: calc(var(--a) * .2) solid transparent; border-bottom-color: var(--chalk-dim); border-top: 0; }
+.dpad i:nth-child(1) { grid-area: 1 / 2; box-shadow: none; } .dpad i:nth-child(2) { grid-area: 2 / 3; } .dpad i:nth-child(3) { grid-area: 3 / 2; } .dpad i:nth-child(4) { grid-area: 2 / 1; }
+.dpad i:nth-child(2)::after { transform: rotate(90deg); } .dpad i:nth-child(3)::after { transform: rotate(180deg); } .dpad i:nth-child(4)::after { transform: rotate(-90deg); }
+.dpad[data-dir="1"] i:nth-child(1), .dpad[data-dir="2"] i:nth-child(2), .dpad[data-dir="3"] i:nth-child(3), .dpad[data-dir="4"] i:nth-child(4) { background: var(--c); }
+.dpad[data-dir="1"] i:nth-child(1)::after, .dpad[data-dir="2"] i:nth-child(2)::after, .dpad[data-dir="3"] i:nth-child(3)::after, .dpad[data-dir="4"] i:nth-child(4)::after { border-bottom-color: var(--ink); }
+.fire { width: min(36vw, calc(28 * var(--dvh)), 14rem); aspect-ratio: 1; background: var(--c); color: var(--ink); font: 400 clamp(1rem, 5vw, 1.6rem)/1 "Press Start 2P", monospace; box-shadow: 0 .9rem 0 rgb(0 0 0 / .45), inset .5rem .5rem 0 rgb(255 255 255 / .35); touch-action: none; position: relative; overflow: hidden; }
+.fire:active { transform: translateY(.6rem); box-shadow: 0 .3rem 0 rgb(0 0 0 / .45), inset .5rem .5rem 0 rgb(255 255 255 / .35); }
+.fire.cool::after { content: ""; position: absolute; inset: 0; background: rgb(10 14 28 / .65); transform-origin: top; animation: refill 5.5s linear both; }
+@keyframes refill { to { transform: scaleY(0); } }
+@media (orientation: landscape) and (max-height: 520px) { .ctrl { padding-top: 0; } .thumb { place-items: center; padding: 0; } .ctrl .say { min-height: 0; } .dpad { --a: min(12vw, calc(20 * var(--dvh))); } .fire { width: min(24vw, calc(48 * var(--dvh))); } }
+
+/* Hostless rooms, and the writing, drawing and voting games */
+.pick { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; } .pick button { font-size: 1rem; line-height: 1.3; padding: .8rem 1rem; display: flex; flex-direction: column; justify-content: center; } .pick b { font-size: 1.3rem; }
+.pick.slim { grid-template-columns: repeat(auto-fill, minmax(9.8rem, 1fr)); gap: .5rem; } .pick.slim button { padding: .5rem .7rem; font-size: .85rem; } .pick.slim b { font-size: 1rem; margin: 0; }
+.pick h3 { grid-column: 1 / -1; margin-top: .4rem; } .pick h3, .askvote h3 { font-weight: 800; font-size: 1.1rem; } .askvote h3 { margin-top: .6rem; }
+.brief .sub { font-size: clamp(1.15rem, 1.9vw, 1.9rem); line-height: 1.35; }
+.rules { font-size: clamp(2.2rem, 6vw, 6.5rem) !important; } .ended .sheet { width: min(100%, calc((calc(100 * var(--dvh)) - 30rem) * 1.6)); margin: 0; }
+.pick .votes { display: block; font: 400 1.1rem/1 var(--display); margin-top: .1rem; min-height: 1em; }
+.pick .lead { box-shadow: 0 0 0 5px #FFD93B; }
+.askvote { display: grid; gap: .5rem; width: 100%; }
+.askvote button { background: var(--felt-up); text-align: left; border-radius: .6rem; padding: .7rem .9rem; line-height: 1.25; }
+.askvote button b { display: block; font: 400 1.15rem/1.1 var(--display); } .askvote button[aria-pressed=true] { background: var(--c); color: var(--ink); } .askvote button:disabled { opacity: .45; }
+.phone .top .mini { font: 600 .9rem/1 var(--body); background: none; box-shadow: inset 0 0 0 2px var(--felt-line); border-radius: .4rem; padding: .35rem .6rem; color: var(--chalk-dim); margin-left: auto; }
+.phone .top .mini[aria-pressed=true] { background: var(--chalk); color: var(--ink); }
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; width: 100%; } .picks .btn { font-size: 1.05rem; padding: .8em .5em; overflow-wrap: anywhere; box-shadow: inset 0 0 0 2px var(--c, currentColor); }
+.picks .btn[aria-pressed=true] { background: var(--c, var(--chalk)); }
+.phone .mid .sheetform { width: min(24rem, 100%); } .phone .mid .paper { width: min(100%, calc(60 * var(--dvh))); }
+.secret { background: var(--chalk); color: var(--ink); font-weight: 800; font-size: 1.2rem; border-radius: .6rem; padding: .7rem 1rem; text-align: center; }
+.love { width: 60vw; max-width: 16rem; aspect-ratio: 1; border-radius: 50%; background: var(--c); color: var(--ink); font-size: 5rem; line-height: 1; } .love span { display: block; font: 800 1.2rem/1.2 var(--body); } .love.did { opacity: .45; }
+.shown { width: min(100%, calc((calc(100 * var(--dvh)) - 24rem) * 1.333)); } .tale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr); gap: 2rem; align-items: center; }
+.strip { display: grid; gap: .6rem; align-content: center; } .strip figure { background: var(--felt-up); border-left: .4rem solid var(--c); border-radius: .4rem; padding: .5rem .7rem; font-weight: 600; } .strip figcaption { font-size: .9rem; color: var(--chalk-dim); } .strip .paper { width: min(100%, 11rem); margin-top: .3rem; }
+.tale .now { display: grid; gap: 1rem; } .laughs { min-height: 1.4em; }
+.typed { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; font-size: clamp(1rem, 1.6vw, 1.6rem); } .typed li { padding: .35rem .8rem; border-radius: .5rem; background: var(--felt-up); opacity: .75; } .typed li.ok { background: var(--c); color: var(--ink); opacity: 1; }
+@media (max-width: 800px) { .tale { grid-template-columns: 1fr; } .strip { grid-template-columns: repeat(3, 1fr); } }
+
+/* Team games */
+.versus { display: flex; gap: .7rem; flex-wrap: wrap; } .versus span { background: var(--c); color: var(--ink); font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.6rem); padding: .25em .8em; border-radius: .5rem; } .versus b { font: 400 1.2em/1 var(--display); }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 60rem; } .sides section { border: .25rem solid var(--c); border-radius: .7rem; padding: .9rem 1.1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-content: start; min-height: 6.5rem; } .sides h2 { flex: 1 1 100%; color: var(--c); font-size: 1.4rem; }
+.taboo { flex: 1; background: var(--chalk); color: var(--ink); border-radius: .8rem; padding: 1.2rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: .8rem; } .taboo h1 { font-size: clamp(2rem, 11vw, 3.4rem) !important; } .taboo ul { list-style: none; padding: 0; font-weight: 800; font-size: 1.35rem; line-height: 1.5; color: #B3261E; }
+.alarm { background: #FF5A4E !important; color: var(--ink); font-size: 1.5rem; padding: 1.3em .5em; }
+.easel { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.2rem; align-items: center; } .easel .sheet { width: min(100%, calc((calc(100 * var(--dvh)) - 27rem) * 1.6)); } .tries { list-style: none; padding: 0; font-weight: 600; font-size: 1.2rem; display: grid; gap: .4rem; }
+.scale { width: min(60rem, 100%); } .scale .line { position: relative; height: clamp(2.2rem, 6vw, 5rem); border-radius: .6rem; overflow: hidden; background: linear-gradient(90deg, #4CC3F5, #F3FAF7 50%, #FF8AC4); }
+.scale .band { position: absolute; top: 0; bottom: 0; } .scale .b0 { background: #FFD93B; } .scale .b1 { background: #FF9A2E; } .scale .b2 { background: #E23B2E; } .scale u { position: absolute; top: 0; bottom: 0; width: .5rem; margin-left: -.25rem; background: var(--ink); box-shadow: 0 0 0 .15rem var(--chalk); }
+.ends { display: flex; justify-content: space-between; gap: 1rem; width: 100%; font-weight: 800; font-size: clamp(1rem, 1.7vw, 1.7rem); margin-top: .4rem; line-height: 1.2; } .ends span { max-width: 46%; } .ends span:last-child { text-align: right; }
+.slide { width: 100%; height: 3.5rem; -webkit-appearance: none; appearance: none; border-radius: .6rem; background: linear-gradient(90deg, #4CC3F5, #F3FAF7 50%, #FF8AC4); touch-action: none; }
+.slide::-webkit-slider-thumb { -webkit-appearance: none; width: 1.6rem; height: 4.2rem; border-radius: .4rem; background: var(--ink); border: .25rem solid var(--chalk); } .slide::-moz-range-thumb { width: 1.2rem; height: 3.8rem; border-radius: .4rem; background: var(--ink); border: .25rem solid var(--chalk); } .slide:disabled { opacity: .6; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .7rem; } .options > div { background: var(--felt-up); border-radius: .6rem; padding: .8rem 1rem; font-size: clamp(1.1rem, 1.8vw, 1.8rem); line-height: 1.2; } .options small { display: block; font-size: .65em; margin-top: .35rem; } .options .real { background: var(--chalk); color: var(--ink); }
+.bars { display: grid; gap: .5rem; } .bars > div { display: flex; align-items: center; gap: .8rem; font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.6rem); } .bars b { width: 8em; } .bars i { height: 1.4em; background: var(--c); border-radius: .3rem; opacity: .55; } .bars .top i { opacity: 1; }
+.sea { width: min(100%, calc((calc(100 * var(--dvh)) - 19rem) * 21 / 11)); } .crews { display: flex; justify-content: space-between; gap: 2rem; font-weight: 800; } .crews p { color: var(--c); }
+.jobs { display: flex; flex-direction: column; } .levers { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .9rem; padding: .5rem 0 2rem; touch-action: none; } .levers .fire { width: 100%; height: 100%; aspect-ratio: auto; font-size: 3rem; display: grid; place-content: center; gap: .6rem; } .levers span { font-size: 1.1rem; }
+@media (max-width: 800px) { .easel { grid-template-columns: 1fr; } }
+
 /* Phone */
 .phone { flex: 1; display: flex; flex-direction: column; padding: max(1rem, env(safe-area-inset-top)) 1.2rem max(1.4rem, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .phone .top { display: flex; justify-content: space-between; gap: 1rem; font-weight: 800; font-size: 1.25rem; }
@@ -258,7 +326,7 @@ dialog .row { margin-top: 1rem; }
 <!-- ===================== 2. SETTINGS ===================== -->
 <script>
 const SETTINGS = {
-  version: 7,            // go up by 1 with every change: phones with an older copy then update themselves
+  version: 10,            // go up by 1 with every change: phones with an older copy then update themselves
   name: "Party Room",
   maxPlayers: 10,
   nameLength: 12,
@@ -406,8 +474,12 @@ function countdown(until, seconds) {
 async function digest(text) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 
 /* ---------- Game list ---------- */
+let quizBank = () => [], quizArt = () => null;             // filled in by the quiz board, for other quiz games
 const GAMES = [];
 function addGame(game) { GAMES.push(game); }
+const KINDS = ["Quizzes", "Party", "Drawing", "Teams", "8-bit", "More"];                    // the lobby's headings; a game says which with kind
+const kindOf = g => KINDS.includes(g.kind) ? g.kind : "More", byKind = list => KINDS.flatMap(k => list.filter(g => kindOf(g) === k));
+const headed = (list, fn) => list.map((g, i) => [(!i || kindOf(g) !== kindOf(list[i - 1])) && h("h3", {}, kindOf(g)), fn(g)]);
 
 /* ---------- Connections ----------
    Phones connect straight to the host when the network allows it. If not, messages go through a relay.
@@ -434,20 +506,25 @@ function openRelay(url, topic, onMessage, onState) {
 /* ---------- Host ---------- */
 const host = {
   peer: null, status: "starting", error: "", links: new Map(), run: 0, lastView: new Map(),
-  relays: [], relayUp: [], lastCheck: 0, ended: false, behind: false, pics: {}, picEls: new Map(),
+  relays: [], relayUp: [], lastCheck: 0, ended: false, behind: false, pics: {}, picEls: new Map(), ink: {},
   remotes: new Set(), pin: store.get("party-pin") || "", wrongPins: 0, pinLock: 0, mirrorTimer: null,
   room: null, game: null,
 
-  open(saved) {
+  open(saved, auto) {
     const room = this.room = {
       code: saved?.code || makeCode(),
       players: saved?.players || [],
       gameId: saved?.gameId || null,
       state: saved?.state || null,
       step: saved?.step || 1,
+      auto: auto ?? saved?.auto ?? false,                 // no host: phones vote, and timers run the games
+      vote: { picks: {}, until: 0 }, brief: null, skips: [], again: [], leave: 0,
+      teams: saved?.teams || {},                          // { playerId: 0 or 1 }
 
       // What games can use:
       now: () => Date.now(),
+      timer(secs) { room.state.until = Date.now() + secs * 1000; room.state.total = secs; room.state.paused = 0; },      // when it runs out, the game's onTime(room) is called
+      hurry(secs) { const t = Date.now() + secs * 1000; if (room.state.until > t) room.state.until = t; },               // everyone's done: cut it short
       player: id => room.players.find(p => p.id === id),
       online: () => room.players.filter(p => p.online),
       addPoints(id, n) { const p = room.player(id); if (p) p.score += n; },
@@ -462,6 +539,7 @@ const host = {
         if (!host.picEls.has(id)) host.picEls.set(id, h("img", { alt: "", src: host.pics[id].big }));
         return host.picEls.get(id);
       },
+      slow: () => room.online().filter(p => host.links.get(p.id)?.conn.viaRelay),      // players on the backup route
       sound,
     };
     room.players.forEach(p => { p.online = false; });
@@ -472,7 +550,9 @@ const host = {
     this.openRelays();
     if (this.game) vault.get("pics").then(pics => { if (pics && !Object.keys(this.pics).length) { this.pics = pics; this.draw(); } });
     this.game?.resume?.(room);
+    if (this.game) vault.get("ink").then(ink => { if (ink && !Object.keys(this.ink).length) { this.ink = ink; sketches.papers.clear(); this.draw(); } });
     setInterval(() => this.checkAway(), 1000);
+    setInterval(() => this.autoTick(), 250);
     addEventListener("pagehide", () => { for (const l of [...this.links.values(), ...this.remotes]) if (l.conn.viaRelay) l.conn.close(); this.peer?.destroy(); });
     addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
     document.addEventListener("visibilitychange", () => {          // back from another app: reconnect straight away
@@ -587,6 +667,8 @@ const host = {
       this.alive(me);
       if (msg.t === "leave") { this.remove(me.id); return; }
       if (msg.t === "pic") { const pic = Object.hasOwn(this.pics, msg.k) && this.pics[msg.k]; if (pic) send(conn, { t: "pic", k: msg.k, src: pic.small }); return; }
+      if (msg.t === "lob") { this.lobbyMsg(me, msg); return; }
+      if (msg.t === "ink") { send(conn, { t: "ink", id: msg.id, v: Object.hasOwn(this.ink, msg.k) ? this.ink[msg.k] : [] }); return; }
       if (msg.t === "s" && this.game && msg.game === this.room.gameId) { this.game.onStream?.(this.room, me, msg.d); return; }
       if (msg.t === "act" && this.game && msg.game === this.room.gameId) {
         // Trust the phone's own press time (already matched to our clock), within reason.
@@ -611,7 +693,8 @@ const host = {
       if (twin && twin.online) { send(conn, { t: "no", why: "Someone in the room is already called " + name + ". Pick another name. If that was you, wait a few seconds and try again." }); return null; }
       if (twin) {                                   // same person, new tab: hand their seat and score back
         const old = twin.id; twin.id = id; p = twin;
-        if (room.state) room.state = JSON.parse(JSON.stringify(room.state).split(JSON.stringify(old)).join(JSON.stringify(id)));
+        const swap = x => JSON.parse(JSON.stringify(x).split(JSON.stringify(old)).join(JSON.stringify(id)));
+        if (room.state) room.state = swap(room.state); room.teams = swap(room.teams);
         this.game?.renamed?.(old, id);
       }
     }
@@ -653,18 +736,69 @@ const host = {
   },
 
   startGame(game) {
+    Object.assign(this.room, { vote: { picks: {}, until: 0 }, brief: null, skips: [], again: [], leave: 0 });
     this.run++; this.game = game; this.room.gameId = game.id;
     this.room.state = game.start(this.room);
     this.changed(); scrollTo(0, 0);
   },
-  toLobby() { this.run++; this.game = null; this.room.gameId = null; this.room.state = null; this.changed(); },
+  /* ----- Rooms with no host: vote, read the rules, play, repeat ----- */
+  most(ids) { const on = this.room.online(); return on.length > 0 && on.filter(p => ids.includes(p.id)).length > on.length / 2; },
+  playable(g) { return g.auto && this.room.online().length >= (g.minPlayers ?? 1); },
+  briefGame(g) { const now = Date.now(); this.room.brief = { game: g.id, until: now + 20000, total: 20, ready: [] }; this.room.vote = { picks: {}, until: 0 }; sound.open(); this.changed(); },
+  playAuto(g) { this.startGame(g); Promise.resolve(g.auto(this.room)).then(() => this.changed()); },
+  autoTick() {
+    const room = this.room, s = room?.state, now = Date.now();
+    if (!room || this.ended) return;
+    if (this.game && s?.until && now >= s.until) { s.until = 0; this.game.onTime?.(room); this.changed(); return; }
+    if (!room.auto) return;
+    const on = room.online();
+    if (this.game) {
+      const over = s.phase === (this.game.overPhase || "over");
+      if (over && this.most(room.again) && this.playable(this.game)) return this.playAuto(this.game);
+      if (over || s.phase === "setup") { room.leave ||= now + (over ? 14000 : 6000); if (now >= room.leave) this.toLobby(); }
+      return;
+    }
+    if (room.brief) {
+      const b = room.brief, g = GAMES.find(x => x.id === b.game);
+      if (!this.playable(g)) { room.brief = null; this.changed(); }
+      else if (now >= b.until) this.playAuto(g);
+      else if (on.every(p => b.ready.includes(p.id)) && b.until > now + 800) { b.until = now + 800; this.changed(); }
+      return;
+    }
+    const v = room.vote, cast = on.filter(p => { const g = GAMES.find(x => x.id === v.picks[p.id]); return g && this.playable(g); });
+    if (!cast.length) { if (v.until) { v.until = 0; this.changed(); } return; }
+    if (!v.until) { v.until = now + 20000; v.total = 20; this.changed(); }
+    if (cast.length === on.length && v.until > now + 3000) { v.until = now + 3000; this.changed(); }
+    if (now >= v.until) {
+      const t = {}; cast.forEach(p => { t[v.picks[p.id]] = (t[v.picks[p.id]] || 0) + 1; });
+      const top = Math.max(...Object.values(t)), tied = Object.keys(t).filter(k => t[k] === top);
+      this.briefGame(GAMES.find(g => g.id === tied[Math.floor(Math.random() * tied.length)]));
+    }
+  },
+  lobbyMsg(p, m) {
+    const room = this.room, flip = list => { const i = list.indexOf(p.id); if (i >= 0) list.splice(i, 1); else list.push(p.id); };
+    if (!room.auto) return;
+    if (m.a === "vote" && !this.game && !room.brief) { room.vote.picks[p.id] = String(m.v); sound.tone(520, 0, .06, "triangle", .15); }
+    if (m.a === "ready" && room.brief && !room.brief.ready.includes(p.id)) room.brief.ready.push(p.id);
+    if (m.a === "again" && this.game) flip(room.again);
+    if (m.a === "skip") { flip(room.skips); if (this.most(room.skips)) { room.skips = []; this.toLobby(); return; } }
+    this.changed();
+  },
+  roomView(p) {                                                // the hostless part of what a phone sees
+    const room = this.room, of = room.online().length;
+    if (!room.auto) return undefined;
+    if (this.game) { const over = this.room.state.phase === (this.game.overPhase || "over"), list = over ? room.again : room.skips; return { act: over ? "again" : "skip", n: list.length, of, mine: list.includes(p.id) }; }
+    if (room.brief) { const b = room.brief, g = GAMES.find(x => x.id === b.game); return { brief: g.name, how: g.how, until: b.until, total: b.total, ready: b.ready.includes(p.id), n: b.ready.length, of }; }
+    return { games: byKind(GAMES.filter(g => g.auto)).map(g => ({ id: g.id, kind: g.kind, name: g.name, blurb: g.blurb, need: Math.max(0, (g.minPlayers ?? 1) - of) })), mine: room.vote.picks[p.id] || "", until: room.vote.until, total: room.vote.total };
+  },
+  toLobby() { this.game?.tidy?.(this.room); Object.assign(this.room, { vote: { picks: {}, until: 0 }, brief: null, skips: [], again: [], leave: 0 }); this.run++; this.game = null; this.room.gameId = null; this.room.state = null; this.changed(); },
   endRoom() {
     for (const l of [...this.links.values(), ...this.remotes]) send(l.conn, { t: "bye", why: "The host closed the room. Thanks for playing!" });
     this.ended = true; store.del("party-room");
     setTimeout(() => location.replace(location.pathname), 400);
   },
 
-  save() { if (this.ended) return; const { code, players, gameId, state, step } = this.room; store.set("party-room", { code, players, gameId, state, step, when: Date.now() }); },
+  save() { if (this.ended) return; const { code, players, gameId, state, step, auto, teams } = this.room; store.set("party-room", { code, players, gameId, state, step, auto, teams, when: Date.now() }); },
 
   // Everything flows through here: save, tell each phone what it should show, redraw the big screen.
   changed() {
@@ -672,14 +806,14 @@ const host = {
     for (const p of this.room.players) {
       const l = this.links.get(p.id);
       if (!l) continue;
-      const view = { t: "view", me: { name: p.name, colour: p.colour, score: p.score }, game: this.room.gameId, data: this.game ? this.game.phoneData(this.room, p) : null };
+      const view = { t: "view", me: { name: p.name, colour: p.colour, score: p.score }, game: this.room.gameId, room: this.roomView(p), data: this.game ? this.game.phoneData(this.room, p) : null };
       const json = JSON.stringify(view);
       if (this.lastView.get(p.id) !== json && send(l.conn, view)) this.lastView.set(p.id, json);
     }
     this.draw();
   },
 
-  draw() { this.game ? show(this.gameScreen()) : show(this.lobbyScreen()); this.mirror(); },
+  draw() { show(this.game ? this.gameScreen() : this.room.brief ? this.briefScreen() : this.lobbyScreen()); this.mirror(); },
 
   /* A second host. Their phone gets a list of whatever words, buttons and boxes are on this screen, and pressing one there
      presses the real one here. Games get this for free. Mark anything that only makes sense on this device with "data-local". */
@@ -758,6 +892,13 @@ const host = {
     if (this.status === "starting") return h("p", { class: "note" }, "Opening the room…");
     return null;
   },
+  briefScreen() {
+    const room = this.room, b = room.brief, g = GAMES.find(x => x.id === b.game), left = room.online().filter(p => !b.ready.includes(p.id)).map(p => p.name);
+    return [h("header", { class: "bar" }, h("span", {}, h("span", { class: "dim" }, "Join with code "), h("b", {}, room.code)), h("div", { class: "row" }, this.soundButton(), this.fullButton(), h("button", { class: "btn small quiet", onclick: () => this.toLobby() }, "Back to lobby"))),
+      h("main", { class: "stage tight brief" }, h("p", { class: "sub dim" }, "Next up"), h("h1", { class: "big rules " + once("brief" + b.game + b.until, "pop") }, g.name), (g.how || [g.blurb]).map(t => h("p", { class: "sub", style: "max-width:38em" }, t)), countdown(b.until, b.total),
+        h("p", { class: "sub dim" }, left.length ? "Tap Ready on your phone. Waiting for " + left.join(", ") + "." : "Here we go!"), h("div", { class: "row" }, h("button", { class: "btn quiet", id: "go", "data-key": " ", onclick: () => this.playAuto(g) }, "Start now", h("kbd", {}, "Space")))),
+      h("footer", { class: "scores", style: "--n:" + Math.max(4, Math.ceil(room.players.length / (room.players.length > 6 ? 2 : 1))) }, room.players.map(p => this.personTile(p)))];
+  },
   lobbyScreen() {
     const room = this.room, seats = Math.max(0, Math.min(SETTINGS.maxPlayers, Math.max(4, room.players.length + (room.players.length % 2))) - room.players.length);
     return h("main", { class: "lobby" },
@@ -774,12 +915,17 @@ const host = {
         h("h2", {}, room.players.length ? room.players.length + (room.players.length === 1 ? " player" : " players") : "Waiting for players"),
         h("div", { class: "people" }, room.players.map(p => this.personTile(p)), Array.from({ length: seats }, () => h("div", { class: "seat" })))),
       h("section", { class: "games" },
-        h("h2", {}, "Pick a game"),
-        h("div", { class: "pick" }, GAMES.map(g => {
+        h("h2", {}, room.auto ? "Vote for a game on your phone" : "Pick a game"),
+        room.auto && room.vote.until > 0 && h("div", { style: "margin-bottom:1rem" }, countdown(room.vote.until, room.vote.total)),
+        h("div", { class: "pick" + (room.auto ? " slim" : "") }, room.auto ? byKind(GAMES.filter(g => g.auto)).map(g => {
+          const votes = Object.values(room.vote.picks), n = votes.filter(v => v === g.id).length, need = (g.minPlayers ?? 1) - room.online().length;
+          return h("button", { id: "game-" + g.id, class: n && n === Math.max(...GAMES.map(x => votes.filter(v => v === x.id).length)) ? "lead" : "", disabled: need > 0, onclick: () => this.briefGame(g) }, h("b", {}, g.name), need > 0 ? "Needs " + need + " more " + (need === 1 ? "player" : "players") : "", h("span", { class: "votes" }, "★".repeat(n)));
+        }) : headed(byKind(GAMES), g => {
           const need = (g.minPlayers ?? 1) - room.players.length;
           return h("button", { id: "game-" + g.id, disabled: need > 0, onclick: () => this.startGame(g) }, h("b", {}, g.name), need > 0 ? "Needs " + need + " more " + (need === 1 ? "player" : "players") : g.blurb);
         }))),
       h("div", { class: "foot row" }, this.stepButton(), this.soundButton(), this.fullButton(),
+        h("button", { class: "btn small quiet", id: "auto", onclick: () => { room.auto = !room.auto; room.vote = { picks: {}, until: 0 }; this.changed(); } }, room.auto ? "Go back to having a host" : "Play with no host"),
         h("button", { class: "btn small quiet", id: "cohost", "data-local": true, onclick: () => this.pinDialog() }, this.remotes.size ? "Second host connected" : "Add a second host"),
         room.players.some(p => p.score) && h("button", { class: "btn small quiet", onclick: () => ask("Set everyone's score back to 0?", "Reset scores", () => { room.players.forEach(p => p.score = 0); this.changed(); }) }, "Reset scores"),
         h("button", { class: "btn small quiet", onclick: () => ask("Close the room? Everyone will be disconnected and scores will be lost.", "Close room", () => this.endRoom()) }, "Close room")));
@@ -881,7 +1027,7 @@ function qr(text) {
 const phone = {
   code: "", name: "", peer: null, conn: null, joined: false, view: null, lost: false,
   local: {},              // scratch space for the current game on this phone
-  samples: [], offset: 0, trip: -1, lastHeard: 0, attempt: 0, timer: null, relays: [], relayFirst: false, began: 0, hint: "", pics: new Map(), wanting: new Set(), held: false, late: false,
+  samples: [], offset: 0, trip: -1, lastHeard: 0, attempt: 0, timer: null, relays: [], relayFirst: false, began: 0, hint: "", pics: new Map(), inks: new Map(), wanting: new Set(), held: false, late: false,
   active: false, stash: [], giving: "", gave: null, pin: "", isHost: false, tab: "host", controls: null,
 
   begin(code, name, pin = "") {
@@ -1010,6 +1156,7 @@ const phone = {
     else if (msg.t === "controls") { this.controls = msg; if (this.tab === "host" || !this.name) this.draw(); }
     else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; this.held = false; this.wanting.clear(); stayAwake(); }
     else if (msg.t === "c") { if (msg.game === this.view?.game) GAMES.find(g => g.id === msg.game)?.onCast?.(msg.d, this); }
+    else if (msg.t === "ink") { const x = this.inks.get(msg.id); if (x && Array.isArray(msg.v)) { x.v = msg.v; x.paper?.all(msg.v); if (!x.paper) this.draw(); } }
     else if (msg.t === "pic") {
       if (!/^data:image\//.test(msg.src)) return;
       this.pics.set(msg.k, msg.src);
@@ -1032,6 +1179,16 @@ const phone = {
   redraw() { this.draw(); },
   stream(data) { return send(this.conn, { t: "s", game: this.view?.game, d: data }); },   // many small updates, see onStream
   hold(on) { this.held = on; if (!on && this.late) { this.late = false; this.draw(); } },   // stop redraws while a finger is dragging or drawing
+  // A drawing kept on the main screen. sketch() gives a canvas that fills in when it arrives; inkNow() gives the strokes, or null until then.
+  askInk(k, id, x, tries = 0) { if (x.v || tries > 8) return; send(this.conn, { t: "ink", k, id }); setTimeout(() => this.askInk(k, id, x, tries + 1), 3000); },
+  sketch(k, tall) { let x = this.inks.get(k); if (!x) { x = { v: null, paper: makePaper(tall, .6) }; this.inks.set(k, x); this.askInk(k, k, x); } return x.paper.canvas; },
+  inkNow(k, stamp) { const id = k + stamp; let x = this.inks.get(id); if (!x) { x = { v: null }; this.inks.set(id, x); this.askInk(k, id, x); } return x.v; },
+  lob(a, v) { send(this.conn, { t: "lob", a, v }); },
+  // With no host, phones vote on the next game and say when they've read the rules.
+  lobby(r) {
+    if (r.brief) return h("div", { class: "fill" }, h("h1", { class: "small" }, "Next up: " + r.brief), (r.how || []).map(t => h("p", {}, t)), countdown(r.until - this.offset, r.total), h("button", { class: "btn", id: "ready", disabled: r.ready, onclick: () => this.lob("ready") }, r.ready ? "Ready! Waiting for the others" : "Ready"));
+    return h("div", { class: "fill" }, h("h1", { class: "small" }, "What should we play?"), r.until > 0 && countdown(r.until - this.offset, r.total), h("div", { class: "askvote" }, headed(r.games, g => h("button", { "aria-pressed": String(r.mine === g.id), disabled: g.need > 0, onclick: () => this.lob("vote", g.id) }, h("b", {}, g.name), g.need ? "Needs " + g.need + " more" : g.blurb))));
+  },
   pic(k) { if (!this.pics.has(k)) this.wantPic(k, 0); return h("img", { alt: "", "data-pic": k, src: this.pics.get(k) }); },
   wantPic(k, tries) {
     if (this.pics.has(k) || this.wanting.has(k)) return;
@@ -1045,12 +1202,14 @@ const phone = {
     const lost = this.lost && h("div", { class: "lost", role: "status" }, "Lost the main screen. Reconnecting…");
     if (this.controls && (this.tab === "host" || !this.name)) return this.drawControls(lost);
     if (!this.view) return show(h("main", { class: "phone" }, h("div", { class: "mid", role: "status" }, h("h1", { class: "big" }, "Joining " + this.code + "…"), this.hint && h("p", {}, this.hint))));
-    const { me, game, data } = this.view, g = GAMES.find(x => x.id === game);
+    const { me, game, data, room: r } = this.view, g = GAMES.find(x => x.id === game);
     queueMicrotask(() => { this.local.score = me.score; });
+    // Games with held-down controls update them in place, because swapping them would let go of the player's thumb.
+    if (g?.phoneUpdate && !this.lost && $app.querySelector("[data-live]") && !$app.querySelector(".lost") && g.phoneUpdate(data, this)) { $app.querySelector(".top span:last-child").textContent = me.score; return; }
     show(lost,
       h("main", { class: "phone", colour: me.colour }, this.isHost && this.tabs(),
-        h("div", { class: "top" }, h("span", {}, me.name), h("span", { class: this.local.score !== undefined && this.local.score !== me.score ? "pop" : "" }, me.score)),
-        g ? g.phoneScreen(data, this) : h("div", { class: "mid" }, h("h1", { class: "big", style: "color:var(--c)" }, game ? "Reload this page" : "You're in"), h("p", {}, game ? "The host has a newer version of the game." : "Watch the main screen."))));
+        h("div", { class: "top" }, h("span", {}, me.name), r?.act && h("button", { class: "mini", id: "mini", "aria-pressed": String(r.mine), onclick: () => this.lob(r.act) }, (r.act === "again" ? "Play it again" : "Skip game") + (r.n ? " " + r.n + "/" + r.of : "")), h("span", { class: this.local.score !== undefined && this.local.score !== me.score ? "pop" : "" }, me.score)),
+        g ? g.phoneScreen(data, this) : r && !game ? this.lobby(r) : h("div", { class: "mid" }, h("h1", { class: "big", style: "color:var(--c)" }, game ? "Reload this page" : "You're in"), h("p", {}, game ? "The host has a newer version of the game." : "Watch the main screen."))));
   },
 };
 
@@ -1129,7 +1288,8 @@ function homeScreen(error, code, details, asHost) {
     h("h1", {}, SETTINGS.name),
     !invited && !asHost && h("div", { style: "display:grid;gap:.8rem" },
       canReopen && h("button", { class: "btn", onclick: () => host.open(saved) }, "Reopen room " + saved.code),
-      h("button", { class: "btn" + (canReopen ? " quiet" : ""), onclick: () => host.open() }, canReopen ? "Host a new room" : "Host a room")),
+      h("button", { class: "btn" + (canReopen ? " quiet" : ""), onclick: () => host.open() }, canReopen ? "Host a new room" : "Host a room"),
+      h("button", { class: "btn quiet", onclick: () => host.open(null, true) }, "Open a room with no host")),
     h("form", { class: invited || asHost ? "" : "or", onsubmit: submit },
       h("label", {}, "Room code", h("input", { type: "text", id: "code", class: "code-in", maxlength: 4, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: invited })),
       asHost && h("label", {}, "Host PIN", h("input", { type: "password", id: "pin", maxlength: 20, autocomplete: "off", value: store.get("party-hostpin") || "" })),
@@ -1162,6 +1322,9 @@ addEventListener("DOMContentLoaded", () => {
     hostScreen(room)                          returns what the main screen shows
     phoneData(room, player)                   returns what this one phone is allowed to know (keep answers secret here)
     phoneScreen(data, phone)                  returns what the phone shows. phone.act("name", data) sends to onAction
+    auto(room), onTime(room), how             for rooms with no host: start playing straight away, react to room.timer(seconds)
+                                              running out, and a line or two of rules. When it's finished, set the phase to "over"
+    phoneUpdate(data, phone)                  optional: for held-down controls. Change what's on the phone in place and return true
     hostNotes(room, player)                   optional: private text for a second host's phone, such as the answer.
                                               "player" is set if that host is playing too, so you can hold it back
     resume(room)                              optional: the host page was refreshed mid-game
@@ -1173,8 +1336,168 @@ addEventListener("DOMContentLoaded", () => {
 
   On the host, change room.state, then call room.changed(). Scores: room.addPoints(player.id, 5).
   Timers: room.after(1000, () => { ... }). For races, wait room.grace() so slower connections count. Give text boxes an id so typing survives a redraw.
+  tidy(room): runs when the game is left, for clearing up after it.
+  Teams: teamIntro() on the setup screen sorts everyone into room.teams = { playerId: 0 or 1 }; see the "Shared: teams" block.
   Pictures: room.setPics({ id: { big, small } }) on the host, room.pic(id) on the main screen, phone.pic(id) on the phone.
 -->
+
+<!-- Shared: things the drawing, writing and voting games have in common -->
+<script>
+const INKS = ["#1B1B1B", "#E23B2E", "#F28C1B", "#F7C92B", "#3FA34D", "#2D7DD2", "#7B4BB7", "#F48FB1", "#8A5A34", "#FFFFFF"];
+const INK_NAMES = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Brown", "White, covers mistakes"];
+const NIBS = [8, 22, 64], WIDE = 1600;                      // a drawing is always 1600 units across, whatever the screen
+function makePaper(tall, scale) {
+  const canvas = h("canvas", { class: "paper", width: WIDE * scale, height: tall * scale }), x = canvas.getContext("2d");
+  x.setTransform(scale, 0, 0, scale, 0, 0); x.lineCap = x.lineJoin = "round";
+  const wipe = () => { x.fillStyle = "#fff"; x.fillRect(0, 0, WIDE, tall); };
+  const line = (st, from = 0) => {                           // from: how many points were already on the page
+    const p = st.p; if (p.length < 2) return;
+    x.strokeStyle = INKS[st.c] || st.c; x.lineWidth = st.w; x.beginPath();
+    const i = Math.max(0, from - 1) * 2;
+    x.moveTo(p[i], p[i + 1]); x.lineTo(p[i], p[i + 1]);
+    for (let j = i + 2; j < p.length; j += 2) x.lineTo(p[j], p[j + 1]);
+    x.stroke();
+  };
+  wipe();
+  return { canvas, line, all(strokes) { wipe(); for (const s of strokes) line(s); } };
+}
+const darker = (hex, by = .62) => "#" + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * by).toString(16).padStart(2, "0")).join("");
+
+/* Drawings kept on the main screen, by key. Phones stream strokes in, and can ask for a finished one with phone.sketch(key). */
+const sketches = {
+  papers: new Map(), saver: null,
+  paper(key, tall, copy = "") {                              // copy: a second canvas of the same drawing
+    const k = key + copy;
+    if (!this.papers.has(k)) { const p = makePaper(tall, copy ? .35 : 1); p.all(host.ink[key] || []); this.papers.set(k, p); }
+    return this.papers.get(k).canvas;
+  },
+  add(key, m, colour) {
+    const all = host.ink[key] ||= [];
+    if (Array.isArray(m.del)) { host.ink[key] = all.filter(x => !m.del.includes(x.s)); this.redo(key); return true; }
+    const pts = Array.isArray(m.p) ? m.p.slice(0, 4000) : [];
+    if ((!colour && !INKS[m.c]) || !NIBS.includes(m.w) || pts.length % 2 || !pts.length || !pts.every(Number.isFinite)) return false;
+    let st = all.find(x => x.s === m.s);
+    if (!st) { if (all.length > 800) return false; st = { s: String(m.s).slice(0, 12), c: colour || m.c, w: m.w, p: [] }; all.push(st); }
+    if (st.p.length > 20000) return false;
+    const from = st.p.length / 2; st.p.push(...pts.map(v => Math.round(Math.max(-200, Math.min(1800, v)))));
+    this.papers.get(key)?.line(st, from); this.keep(); return true;
+  },
+  redo(key) { for (const [k, p] of this.papers) if (k === key || k === key + "small") p.all(host.ink[key] || []); this.keep(); },
+  fresh() { host.ink = {}; this.papers.clear(); this.keep(); },
+  keep() { clearTimeout(this.saver); this.saver = setTimeout(() => vault.set("ink", host.ink), 1000); },
+};
+
+/* A drawing pad for a phone. send(message) passes strokes on; oneLine calls done() after a single stroke. */
+function sketchPad(phone, key, { tall = 1200, send, oneLine, under = [], colour }) {
+  const L = phone.local; L.pads ||= {};
+  if (L.pads[key]) return L.pads[key];
+  const P = L.pads[key] = { strokes: [], paper: makePaper(tall, .6), c: 0, w: 1 }, canvas = P.paper.canvas;
+  const everything = () => [...under, ...P.strokes];
+  P.paper.all(everything());
+  let id = null, st = null, sent = 0, timer = null;
+  const flush = () => { if (st && st.p.length > sent && !oneLine) { send({ s: st.s, c: st.c, w: st.w, p: st.p.slice(sent) }); sent = st.p.length; } };
+  const add = e => { const b = canvas.getBoundingClientRect(), px = Math.round((e.clientX - b.left) / b.width * WIDE), py = Math.round((e.clientY - b.top) / b.height * tall), n = st.p.length; if (n && Math.hypot(px - st.p[n - 2], py - st.p[n - 1]) < 3) return; st.p.push(px, py); P.paper.line(st, n / 2); };
+  canvas.addEventListener("pointerdown", e => {
+    if (id !== null || e.button > 0 || P.shut) return;
+    e.preventDefault(); id = e.pointerId; canvas.setPointerCapture(id); phone.hold(true);
+    st = { s: newId(), c: oneLine ? colour : P.c, w: oneLine ? NIBS[1] : NIBS[P.w], p: [] }; sent = 0; P.strokes.push(st); add(e); timer = setInterval(flush, 90);
+  });
+  canvas.addEventListener("pointermove", e => { if (e.pointerId === id) { const all = e.getCoalescedEvents?.() || []; (all.length ? all : [e]).forEach(add); } });
+  canvas.addEventListener("lostpointercapture", e => {
+    if (e.pointerId !== id) return;
+    clearInterval(timer); flush(); id = null; const done = st; st = null;
+    if (oneLine) {
+      let far = 0; for (let i = 2; i < done.p.length; i += 2) far += Math.hypot(done.p[i] - done.p[i - 2], done.p[i + 1] - done.p[i - 1]);
+      if (far < 80) { P.strokes.pop(); P.paper.all(everything()); }                      // a slip of the thumb doesn't use up your turn
+      else { P.shut = true; send({ s: done.s, w: done.w, p: done.p.slice(0, 4000) }); }
+    }
+    phone.hold(false); phone.redraw();
+  });
+  P.view = () => {
+    const erase = n => { const gone = P.strokes.splice(n).map(x => x.s); P.paper.all(everything()); send({ del: gone }); phone.redraw(); };
+    return h("div", { class: "pad", style: "--ratio:" + WIDE / tall }, canvas, !oneLine && h("div", { class: "tools" },
+      INKS.map((c, i) => h("button", { class: "ink", id: "ink-" + i, style: "--i:" + c, "aria-label": INK_NAMES[i], "aria-pressed": String(P.c === i), onclick: () => { P.c = i; phone.redraw(); } })),
+      NIBS.map((w, i) => h("button", { class: "nib", id: "nib-" + i, "aria-label": ["Thin", "Medium", "Thick"][i] + " pen", "aria-pressed": String(P.w === i), onclick: () => { P.w = i; phone.redraw(); } }, h("i", { style: `width:${[6, 12, 22][i]}px;height:${[6, 12, 22][i]}px` }))),
+      h("button", { class: "btn small quiet", id: "undo", disabled: !P.strokes.length, onclick: () => erase(P.strokes.length - 1) }, "Undo")));
+  };
+  return P;
+}
+
+/* Small helpers */
+function pickFresh(name, list, n = 1) {                      // random picks that haven't come up lately on this device
+  const key = "party-used-" + name, tag = x => typeof x === "string" ? x : x.tag; let used = store.get(key) || [], left = list.filter(x => !used.includes(tag(x)));
+  if (left.length < n) { used = []; left = list; }
+  const got = shuffle(left).slice(0, n); store.set(key, [...used, ...got.map(tag)]);
+  return n === 1 ? got[0] : got;
+}
+const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+function giveOut(room, awards) {                             // [[playerId, points, why], ...] adds the points and gives back a tidy list to show
+  const won = [];
+  for (const [id, n, why] of awards) { const p = room.player(id); if (!p || !n) continue; const w = won.find(x => x.id === id) || won[won.push({ id, name: p.name, n: 0, why: [] }) - 1]; w.n += n; if (why && !w.why.includes(why)) w.why.push(why); }
+  won.forEach(w => room.addPoints(w.id, w.n));
+  return won.sort((a, b) => b.n - a.n).map(w => ({ ...w, why: w.why.join(", ") }));
+}
+const wonLine = won => won.length ? won.map(w => w.name + " +" + w.n + (w.why ? " (" + w.why + ")" : "")).join(", ") : "No points this time.";
+const everyone = (room, ids, done) => { const on = ids.filter(id => room.player(id)?.online); return on.length > 0 && on.every(done); };
+const names = (room, ids) => ids.map(id => room.player(id)?.name).filter(Boolean);
+const mid = (big, ...rest) => h("div", { class: "mid" }, big && h("h1", { class: "big", role: "status" }, big), rest);
+const phoneClock = (d, phone) => d.until ? countdown(d.until - phone.offset, d.total) : null;
+const mainClock = s => s.until ? countdown(s.until, s.total) : s.paused ? h("p", { class: "sub" }, "Paused") : null;
+function textForm(phone, { id, label, max = 80, button, act, idea, live }) {
+  return h("form", { class: "sheetform", onsubmit: e => { e.preventDefault(); const v = document.getElementById(id).value.trim(); if (v) phone.act(act, v); } },
+    h("label", {}, label, h("input", { type: "text", id, maxlength: max, autocomplete: "off", oninput: live ? e => phone.stream({ draft: e.target.value.slice(0, max) }) : null })), h("button", { class: "btn" }, button || "Send"),
+    idea && h("button", { class: "btn small quiet", type: "button", onclick: () => { const box = document.getElementById(id); box.value = idea; box.dispatchEvent(new Event("input")); } }, "Stuck? Use “" + idea + "”"));
+}
+const picks = (phone, act, options, mine) => h("div", { class: "picks" }, options.map(o => h("button", { class: "btn" + (mine === o.id ? "" : " quiet"), "aria-pressed": String(mine === o.id), colour: o.colour, onclick: () => phone.act(act, o.id) }, o.text)));
+// Buttons for whoever's hosting a game that runs on a timer.
+function flowButtons(room, next = "Skip ahead") {
+  const s = room.state;
+  return h("div", { class: "row" }, h("button", { class: "btn quiet", id: "go", "data-key": " ", onclick: () => { s.paused = 0; s.until = 1; host.autoTick(); } }, next, h("kbd", {}, "Space")),
+    h("button", { class: "btn quiet", onclick: () => { if (s.paused) { s.until = room.now() + s.paused; s.paused = 0; } else { s.paused = Math.max(1000, s.until - room.now()); s.until = 0; } room.changed(); } }, s.paused ? "Carry on" : "Pause"),
+    !s.paused && h("button", { class: "btn quiet", onclick: () => { s.until += 20000; s.total += 20; room.changed(); } }, "+20 seconds"));
+}
+const introScreen = (room, title, how, start, min, ...extra) => h("main", { class: "stage" }, h("h1", { class: "title" }, title), how.map(t => h("p", { class: "sub", style: "max-width:38em" }, t)), extra,
+  h("div", { class: "row" }, h("button", { class: "btn", id: "go", "data-key": " ", disabled: room.online().length < min, onclick: start }, "Start", h("kbd", {}, "Space")), room.online().length < min && h("p", { class: "dim" }, "Needs at least " + min + " players.")));
+const overScreen = (room, title, won, again, ...extra) => h("main", { class: "stage ended" }, h("h1", { class: "title" }, title), extra, h("p", { class: "sub" }, wonLine(won)), !room.auto && h("div", { class: "row" }, h("button", { class: "btn", id: "go", "data-key": " ", onclick: again }, "Play again", h("kbd", {}, "Space"))));
+</script>
+
+<!-- Shared: teams -->
+<script>
+const TEAMS = [{ name: "Team Keg", colour: "#FFB13B" }, { name: "Team Crate", colour: "#5CCBFF" }];
+function sortTeams(room, mixUp) {                            // everyone who's here gets a team, and the numbers stay even
+  const on = room.online().map(p => p.id), t = mixUp ? {} : Object.fromEntries(Object.entries(room.teams).filter(([id]) => on.includes(id)));
+  const size = k => Object.values(t).filter(v => v === k).length;
+  for (const id of shuffle(on)) if (!(id in t)) t[id] = size(0) === size(1) ? Math.round(Math.random()) : size(0) < size(1) ? 0 : 1;
+  room.teams = t; return t;
+}
+function fairTeams(room, min) {                              // keep the same teams from game to game, unless one side has become too small
+  const t = sortTeams(room), n = Object.values(t).filter(v => v === 0).length, all = Object.keys(t).length;
+  if (Math.min(n, all - n) < min) sortTeams(room, true);
+}
+const crew = (s, t) => Object.keys(s.teams).filter(id => s.teams[id] === t);
+const here = (room, ids) => ids.filter(id => room.player(id)?.online);
+function teamGame(room, each) { const teams = { ...room.teams }; return { teams, score: [0, 0], turn: -1, turns: each * 2, at: [0, 0] }; }
+function nextUp(room) {                                      // whose turn, and who's in the hot seat; null when the game's done
+  const s = room.state; s.turn++;
+  if (s.turn >= s.turns) return null;
+  s.side = s.turn % 2; const on = here(room, crew(s, s.side)); s.star = on[s.at[s.side]++ % Math.max(1, on.length)] || crew(s, s.side)[0];
+  return s.star;
+}
+function teamEnd(room, extra = []) {
+  const s = room.state, [a, b] = s.score, w = a === b ? -1 : a > b ? 0 : 1;
+  s.phase = "over"; s.until = 0; s.title = w < 0 ? "It's a draw!" : TEAMS[w].name + " wins!";
+  s.won = giveOut(room, [...Object.keys(s.teams).map(id => w < 0 ? [id, 2, "a draw"] : s.teams[id] === w ? [id, 5, "winning team"] : [id, 0]), ...extra]);
+  room.sound.right(); room.changed();
+}
+const teamScore = s => h("div", { class: "versus" }, TEAMS.map((t, i) => h("span", { colour: t.colour }, t.name + " ", h("b", {}, s.score[i]))));
+function teamIntro(room, title, how, start, min, ...extra) {
+  sortTeams(room); const t = room.teams, ok = [0, 1].every(k => Object.values(t).filter(v => v === k).length >= min);
+  return h("main", { class: "stage tight" }, h("h1", { class: "title" }, title), how.map(x => h("p", { class: "sub", style: "max-width:42em" }, x)), extra,
+    h("div", { class: "sides" }, TEAMS.map((team, k) => h("section", { colour: team.colour }, h("h2", {}, team.name), room.players.filter(p => t[p.id] === k).map(p => h("button", { class: "btn small", title: "Tap to swap sides", onclick: () => { room.teams[p.id] = 1 - k; room.changed(); } }, p.name))))),
+    h("div", { class: "row" }, h("button", { class: "btn", id: "go", "data-key": " ", disabled: !ok, onclick: start }, "Start", h("kbd", {}, "Space")), h("button", { class: "btn quiet", onclick: () => { sortTeams(room, true); room.changed(); } }, "Mix up the teams"), h("p", { class: "dim" }, ok ? "Tap a name to swap sides." : "Each team needs at least " + min + ".")));
+}
+const teamOver = (room, again, ...extra) => overScreen(room, room.state.title, room.state.won, again, teamScore(room.state), extra);
+</script>
 
 <!-- Shared: buzzing. Any game can use it. "of" says where that game keeps its buzzer state. -->
 <script>
@@ -1267,13 +1590,14 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
 
 <!-- Game: Buzzer -->
 <script>
+"use strict";      // keeps each game's own functions to itself
 {
   const bz = buzzing(room => room.state);
   const correct = room => { const id = bz.correct(room); if (id) { room.addPoints(id, room.state.points); room.changed(); } };
   const wrong = room => { const id = bz.wrong(room); if (id) { if (room.state.lose) room.addPoints(id, -room.state.points); room.changed(); } };
 
   addGame({
-    id: "buzzer",
+    id: "buzzer", kind: "Quizzes",
     name: "Buzzer",
     blurb: "You ask the questions. The first to buzz gets to answer.",
     minPlayers: 1,
@@ -1315,6 +1639,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
 
 <!-- Game: Quiz board -->
 <script>
+"use strict";      // keeps each game's own functions to itself
 {
   const bz = buzzing(room => room.state.b, (room, id) => startClock(room, id));
   const LIMITS = [0, 5, 10, 15, 20, 30];
@@ -1704,6 +2029,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
     final: { category: "Capital cities", clue: "No other country's capital city is further south than this one.", solution: "What is Wellington?" },
   } }];
 
+  quizArt = key => ({ big: artUrl(key), small: artUrl(key) }); quizBank = () => [...BUILT_IN, ...(mine || [])];
   let mine = null;                                            // games loaded from files, kept in this browser
   const loadMine = () => vault.get("quizzes").then(q => { mine = q || []; if (host.room) host.draw(); });
   const note = text => openDialog(h("p", {}, text), h("div", { class: "row" }, h("button", { class: "btn small", onclick: closeDialog }, "OK")));
@@ -1841,7 +2167,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   const shotOf = (q, img) => q.pic ? h("div", { class: "shot" }, img(q.pic)) : q.emoji ? h("div", { class: "shot emoji", role: "img", "aria-label": "Emoji puzzle: " + q.emoji }, q.emoji) : null;
 
   addGame({
-    id: "quiz",
+    id: "quiz", kind: "Quizzes",
     name: "Quiz board",
     minPlayers: 0,          // so you can make quizzes before anyone arrives
     blurb: "Pick a category and a value, then race to buzz in. Has picture rounds, or make your own.",
@@ -1991,8 +2317,685 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
 }
 </script>
 
+<!-- Game: Drawing whispers -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Write a phrase. The next person draws it, the one after describes that drawing, and so on.", "Then watch how it all went wrong. Tap Love it on anything that makes you laugh: each tap is a point for whoever made it."];
+  const IDEAS = ["A crocodile at a wedding", "Losing your keys in space", "A dog driving a bus", "Grandma winning a boxing match", "The world's smallest elephant", "A shark afraid of water", "Dancing in the supermarket", "A snowman at the beach", "Stealing a giant cheese", "A robot learning to surf", "Pigeons holding a meeting", "A knight on a skateboard", "The last piece of pizza", "A cow jumping on a trampoline", "Falling asleep at work", "A ghost doing the washing up", "Fishing in a bathtub", "A sausage running away", "Octopus playing the drums", "A very angry chicken", "Camping on the moon", "A cat ruling the world", "Getting stuck in a jumper", "A kangaroo at the dentist", "Two snails racing", "A pirate lost in a car park", "Building a tower of toast", "The sun wearing sunglasses", "A dinosaur on a date", "Winning the lottery and losing the ticket"];
+  const TIMES = { write: 45, draw: 80, describe: 40 }, TALL = 1200;
+  const kindOf = step => step === 0 ? "write" : step % 2 ? "draw" : "describe";
+  const chainFor = (s, id) => { const i = s.order.indexOf(id), n = s.order.length; return i < 0 ? null : s.chains[((i - s.step) % n + n) % n]; };
+
+  function begin(room) {
+    const order = shuffle(room.online()).map(p => p.id), n = Math.min(order.length, 7);
+    if (order.length < 3) return;
+    sketches.fresh();
+    const ideas = pickFresh("whispers", IDEAS, order.length);
+    room.state = { phase: "play", order, step: 0, steps: n % 2 ? n : n - 1, chains: order.map((_, i) => ({ id: newId(), idea: ideas[i], items: [] })), done: {}, drafts: {} };
+    room.timer(TIMES.write); room.sound.open(); room.changed();
+  }
+  function nextStep(room) {
+    const s = room.state, kind = kindOf(s.step);
+    s.order.forEach(id => {                                    // anyone who ran out of time hands in what they've got
+      const c = chainFor(s, id); if (c.items[s.step]) return;
+      c.items[s.step] = kind === "draw" ? { by: id, ink: c.id + s.step, likes: [] } : { by: id, text: (s.drafts[id] || "").trim() || (kind === "write" ? c.idea : "…no idea"), likes: [] };
+    });
+    s.step++; s.done = {}; s.drafts = {};
+    if (s.step < s.steps) room.timer(TIMES[kindOf(s.step)]); else { s.phase = "show"; s.show = [0, 0]; room.timer(5); }
+    room.sound.open(); room.changed();
+  }
+  function nextShow(room) {
+    const s = room.state; let [c, i] = s.show;
+    if (++i >= s.steps) { i = 0; c++; }
+    if (c >= s.chains.length) {
+      const all = s.chains.flatMap(x => x.items), best = [...all].sort((a, b) => b.likes.length - a.likes.length)[0];
+      s.phase = "over"; s.until = 0; s.best = best.likes.length ? best : null; s.won = giveOut(room, all.map(x => [x.by, x.likes.length, "laughs"])); room.sound.right(); room.changed(); return;
+    }
+    s.show = [c, i]; room.timer(i === s.steps - 1 ? 8 : i % 2 ? 7 : 5); room.sound.tone(420 + i * 60, 0, .1, "triangle", .2); room.changed();
+  }
+  const label = (room, item, i) => (room.player(item.by)?.name || "Someone") + (i === 0 ? " wrote" : item.ink ? " drew" : " thought it was");
+
+  addGame({
+    id: "whispers", kind: "Drawing", name: "Drawing whispers", minPlayers: 3, how: HOW,
+    blurb: "Write it, draw it, describe it, repeat. Then watch how it all went wrong.",
+    start: () => ({ phase: "setup" }), auto: begin,
+    onStream(room, player, m) {
+      const s = room.state; if (s.phase !== "play" || !m) return;
+      if (typeof m.draft === "string") { s.drafts[player.id] = m.draft.slice(0, 80); return; }
+      const c = chainFor(s, player.id); if (c && kindOf(s.step) === "draw" && !s.done[player.id] && m.k === c.id + s.step) sketches.add(m.k, m);
+    },
+    onAction(room, player, action, v) {
+      const s = room.state;
+      if (action === "like" && s.phase === "show") { const item = s.chains[s.show[0]].items[s.show[1]]; if (item.by !== player.id && !item.likes.includes(player.id)) { item.likes.push(player.id); room.sound.up(); } return; }
+      const c = s.phase === "play" && chainFor(s, player.id); if (!c || s.done[player.id]) return;
+      const kind = kindOf(s.step);
+      if (action === "text" && kind !== "draw") c.items[s.step] = { by: player.id, text: String(v).trim().slice(0, 80), likes: [] };
+      else if (action === "drawn" && kind === "draw") c.items[s.step] = { by: player.id, ink: c.id + s.step, likes: [] };
+      else return;
+      s.done[player.id] = true;
+      if (everyone(room, s.order, id => s.done[id])) room.hurry(1);
+    },
+    onTime(room) { room.state.phase === "play" ? nextStep(room) : room.state.phase === "show" && nextShow(room); },
+    hostScreen(room) {
+      const s = room.state;
+      if (s.phase === "setup") return introScreen(room, "Drawing whispers", HOW, () => begin(room), 3);
+      if (s.phase === "over") return overScreen(room, "That's all the evidence", s.won, () => begin(room), s.best && [h("p", { class: "sub dim" }, "Crowd favourite, by " + (room.player(s.best.by)?.name || "someone") + ":"), s.best.ink ? h("div", { class: "shown" }, sketches.paper(s.best.ink, TALL)) : h("p", { class: "clue" }, "“" + s.best.text + "”")]);
+      if (s.phase === "play") {
+        const kind = kindOf(s.step), left = s.order.filter(id => !s.done[id] && room.player(id)?.online);
+        return h("main", { class: "stage" }, h("p", { class: "sub dim" }, "Step " + (s.step + 1) + " of " + s.steps), h("h1", { class: "big" }, { write: "Write something daft", draw: "Draw what you got", describe: "What on earth is it?" }[kind]),
+          mainClock(s), h("p", { class: "sub" }, left.length ? "Waiting for " + listed(names(room, left)) + "." : "All in!"), !room.auto && flowButtons(room));
+      }
+      const [c, i] = s.show, items = s.chains[c].items, now = items[i];
+      return h("main", { class: "stage tight tale" },
+        h("div", { class: "strip" }, items.slice(0, i).map((x, j) => h("figure", { colour: room.player(x.by)?.colour }, h("figcaption", {}, label(room, x, j)), x.ink ? sketches.paper(x.ink, TALL, "small") : h("p", {}, x.text)))),
+        h("div", { class: "now" }, h("h1", { class: "title" }, label(room, now, i) + ":"), now.ink ? h("div", { class: "shown" }, sketches.paper(now.ink, TALL)) : h("p", { class: "clue " + once(s.chains[c].id + i, "pop") }, "“" + now.text + "”"),
+          h("p", { class: "sub laughs" }, "😂".repeat(now.likes.length) || " "), !room.auto && flowButtons(room, "Next")));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total };
+      if (s.phase === "play") {
+        const c = chainFor(s, player.id); if (!c) return { ...d, phase: "sit" };
+        const last = c.items[s.step - 1]; Object.assign(d, { kind: kindOf(s.step), k: c.id + s.step, idea: s.step ? "" : c.idea, text: last?.text || "", ink: last?.ink || "", done: !!s.done[player.id] });
+      }
+      if (s.phase === "show") { const x = s.chains[s.show[0]].items[s.show[1]]; d.at = s.show.join(); d.mine = x.by === player.id; d.liked = x.likes.includes(player.id); }
+      if (s.phase === "over") d.n = s.won.find(w => w.id === player.id)?.n || 0;
+      return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Drawing whispers", h("p", {}, "Wait for the host to start."));
+      if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game."));
+      if (d.phase === "over") return mid(d.n ? "+" + d.n : "The end", h("p", {}, d.n ? "Points from making people laugh." : "Nobody appreciates your genius. Yet."));
+      if (d.phase === "show") return d.mine ? mid("That's yours", h("p", {}, "Act natural.")) : mid("", h("button", { class: "love" + (d.liked ? " did" : ""), disabled: d.liked, onclick: () => { navigator.vibrate?.(20); phone.act("like"); } }, "😂", h("span", {}, d.liked ? "Loved it" : "Love it")));
+      if (d.done) return mid("Done!", h("p", {}, "Waiting for the others."), phoneClock(d, phone));
+      if (d.kind === "draw") { const P = sketchPad(phone, d.k, { tall: TALL, send: m => phone.stream({ k: d.k, ...m }) }); return h("div", { class: "fill" }, h("p", { class: "ask-small", style: "text-align:center" }, "Draw: " + d.text), phoneClock(d, phone), P.view(), h("button", { class: "btn", id: "done", onclick: () => phone.act("drawn") }, "Done drawing")); }
+      return h("div", { class: "mid" }, d.ink && phone.sketch(d.ink, TALL), phoneClock(d, phone), textForm(phone, { id: "say-" + d.k, label: d.kind === "write" ? "Write a silly phrase to draw" : "What is this a drawing of?", max: 60, button: "Lock it in", act: "text", idea: d.idea, live: true }));
+    },
+  });
+}
+</script>
+
+<!-- Game: Spot the faker -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Everyone gets the same secret word, except one person: the faker, who only knows the topic.", "Take turns adding one line each to the same drawing, twice around. Be clear enough to look innocent, but not so clear you give the word away.", "Then argue, and vote. If the faker's caught, they can still save themselves by picking the right word."];
+  const TALL = 1000, TURN = 20;
+  const start = room => begin(room);
+  function begin(room) {
+    const order = shuffle(room.online()).map(p => p.id); if (order.length < 3) return;
+    const all = Object.entries(WORDS).flatMap(([topic, list]) => list.map(w => ({ tag: w, topic }))), w = pickFresh("words", all);
+    sketches.fresh();
+    room.state = { phase: "draw", order, turn: 0, turns: order.length * 2, word: w.tag, topic: w.topic, faker: order[Math.floor(Math.random() * order.length)], key: newId(), votes: {}, options: shuffle([w.tag, ...shuffle(WORDS[w.topic].filter(x => x !== w.tag)).slice(0, 7)]), won: [] };
+    room.timer(TURN + 5); room.sound.open(); room.changed();
+  }
+  const who = s => s.order[s.turn % s.order.length];
+  function pass(room) {
+    const s = room.state;
+    do s.turn++; while (s.turn < s.turns && !room.player(who(s))?.online);
+    if (s.turn >= s.turns) { s.phase = "vote"; room.timer(75); room.sound.right(); } else { room.timer(TURN); room.sound.tone(500, 0, .08, "triangle", .2); }
+    room.changed();
+  }
+  function count(room) {
+    const s = room.state, t = {}; Object.values(s.votes).forEach(v => { t[v] = (t[v] || 0) + 1; });
+    const top = Math.max(0, ...Object.values(t)), most = Object.keys(t).filter(k => t[k] === top);
+    s.tally = t; s.caught = top > 0 && most.length === 1 && most[0] === s.faker;
+    if (s.caught) { s.phase = "guess"; room.timer(25); room.sound.wrong(); } else finish(room, false);
+    room.changed();
+  }
+  function finish(room, saved) {
+    const s = room.state, f = s.faker, rest = s.order.filter(id => id !== f), sharp = rest.filter(id => s.votes[id] === f);
+    s.saved = saved; s.phase = "over"; s.until = 0;
+    s.won = giveOut(room, [...(!s.caught ? [[f, 4, "fooled everyone"]] : saved ? [[f, 2, "guessed the word"]] : rest.map(id => [id, 2, "caught the faker"])), ...sharp.map(id => [id, 1, "voted for the faker"])]);
+    room.sound.right(); room.changed();
+  }
+  addGame({
+    id: "faker", kind: "Drawing", name: "Spot the faker", minPlayers: 3, how: HOW,
+    blurb: "One drawing, one line each, and one person who has no idea what it is. Best with 4 or more.",
+    start: () => ({ phase: "setup" }), auto: begin,
+    onStream(room, player, m) {
+      const s = room.state; if (s.phase !== "draw" || who(s) !== player.id || s.drew === s.turn || !m?.p) return;
+      if (sketches.add(s.key, { ...m, s: "t" + s.turn }, darker(player.colour))) { s.drew = s.turn; room.hurry(1); room.changed(); }
+    },
+    onAction(room, player, action, v) {
+      const s = room.state;
+      if (action === "vote" && s.phase === "vote" && s.order.includes(player.id) && s.order.includes(v) && v !== player.id) { s.votes[player.id] = v; if (everyone(room, s.order, id => s.votes[id])) room.hurry(4); }
+      if (action === "guess" && s.phase === "guess" && player.id === s.faker && s.options.includes(v)) { s.guess = v; finish(room, v === s.word); }
+    },
+    onTime(room) { const p = room.state.phase; if (p === "draw") pass(room); else if (p === "vote") count(room); else if (p === "guess") finish(room, false); },
+    hostScreen(room) {
+      const s = room.state, name = id => room.player(id)?.name || "Someone who left", page = () => h("div", { class: "sheet" }, sketches.paper(s.key, TALL));
+      if (s.phase === "setup") return introScreen(room, "Spot the faker", HOW, () => start(room), 3);
+      if (s.phase === "over") return overScreen(room, !s.caught ? name(s.faker) + " was the faker, and got away with it!" : s.saved ? name(s.faker) + " was caught, but worked out the word!" : name(s.faker) + " was the faker, and you got them!", s.won, () => begin(room), h("p", { class: "sub" }, "The word was “" + s.word + "”." + (s.guess && !s.saved ? " " + name(s.faker) + " guessed “" + s.guess + "”." : "")), page());
+      const head = s.phase === "draw" ? name(who(s)) + "'s line" : s.phase === "vote" ? "Who's the faker?" : "It was " + name(s.faker) + "!";
+      const line = s.phase === "draw" ? "Topic: " + s.topic + ". Line " + (s.turn + 1) + " of " + s.turns + "." : s.phase === "vote" ? "Talk it out, then vote on your phone. " + Object.keys(s.votes).length + " of " + s.order.length + " voted." : "They get one chance to name the word and wriggle out of it.";
+      return h("main", { class: "stage tight" }, h("div", { class: "split" }, h("div", {}, h("h1", { class: "title", style: s.phase === "draw" ? "color:" + room.player(who(s))?.colour : null }, head), h("p", { class: "sub dim" }, line)), h("div", { style: "width:min(22rem,100%)" }, mainClock(s))), page(), !room.auto && flowButtons(room));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (["setup"].includes(s.phase)) return d;
+      if (!s.order.includes(player.id)) return { phase: "sit" };
+      d.faker = s.faker === player.id; d.topic = s.topic; d.word = d.faker ? "" : s.word;
+      if (s.phase === "draw") { d.up = who(s) === player.id; d.turn = s.turn; d.who = room.player(who(s))?.name || ""; d.k = s.key; d.colour = darker(player.colour); d.drew = s.drew === s.turn; }
+      if (s.phase === "vote") { d.mine = s.votes[player.id] || ""; d.list = s.order.filter(id => id !== player.id && room.player(id)).map(id => ({ id, text: room.player(id).name, colour: room.player(id).colour })); }
+      if (s.phase === "guess" && d.faker) d.options = s.options.map(w => ({ id: w, text: w }));
+      if (s.phase === "over") d.n = s.won.find(w => w.id === player.id)?.n || 0;
+      return d;
+    },
+    phoneScreen(d, phone) {
+      const card = h("p", { class: "secret" }, d.faker ? "You're the faker! Topic: " + d.topic : "The word is: " + d.word);
+      if (d.phase === "setup") return mid("Spot the faker", h("p", {}, "Wait for the host to start. Keep your screen to yourself."));
+      if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next round."));
+      if (d.phase === "over") return mid(d.n ? "+" + d.n : "No points", h("p", {}, "Look at the main screen."));
+      if (d.phase === "guess") return d.faker ? h("div", { class: "fill" }, h("h1", { class: "small" }, "Caught! What was the word?"), phoneClock(d, phone), picks(phone, "guess", d.options)) : mid("Got them?", h("p", {}, "They're trying to guess the word."));
+      if (d.phase === "vote") return h("div", { class: "fill" }, card, h("h1", { class: "small" }, "Who's the faker?"), phoneClock(d, phone), picks(phone, "vote", d.list, d.mine));
+      if (!d.up || d.drew) return mid("", card, h("p", {}, d.drew ? "Nice line." : d.who + " is drawing. Watch the main screen."));
+      const under = phone.inkNow(d.k, "turn" + d.turn);           // everyone else's lines so far
+      if (!under) return mid("", card, h("p", {}, "Your turn! Fetching the drawing…"));
+      const P = sketchPad(phone, d.k + d.turn, { tall: TALL, oneLine: true, colour: d.colour, under, send: m => phone.stream(m) });
+      return h("div", { class: "fill" }, card, h("p", { class: "ask-small", style: "text-align:center" }, "Your turn. Draw one line, without lifting your finger."), phoneClock(d, phone), P.view());
+    },
+  });
+}
+</script>
+
+<!-- Game: Quiz night (everyone types, so nobody has to host) -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Eight questions. Type your answer before the time runs out.", "A right answer is 1 point, and the fastest right answer gets 1 more. Spelling doesn't have to be perfect."];
+  const plain = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ł/g, "l").replace(/&/g, " and ").replace(/['’‘]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/^\s*(what|who)( is| are| was| were|s)? /, "").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
+  const answers = sol => { const core = sol.replace(/^(what|who) (is|are|was|were) /i, "").replace(/\?$/, ""), extra = [...core.matchAll(/\(([^)]*)\)/g)].flatMap(m => m[1].split(/,| or /)), main = core.replace(/\([^)]*\)/g, " "), joined = core.replace(/[()]/g, ""); return [...new Set([main, joined, ...extra].map(plain).filter(x => x && !/^(then called|saying)/.test(x)))]; };
+  const gap = (a, b) => { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let last = row[0]; row[0] = i; for (let j = 1; j <= b.length; j++) { const was = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, last + (a[i - 1] === b[j - 1] ? 0 : 1)); last = was; } } return row[b.length]; };
+  function isRight(typed, sol) {
+    const t = plain(typed); if (!t) return false;
+    return answers(sol).some(a => t === a || (/^\d+$/.test(a) ? t.split(" ").includes(a) : t.length > 3 && gap(t, a) <= Math.floor(a.length / 5)) || (/^who/i.test(sol) && a.includes(" ") && t.length > 3 && gap(t, a.split(" ").pop()) <= (t.length > 6 ? 1 : 0)));
+  }
+  function begin(room, n = 8) {
+    const all = quizBank().flatMap(q => [...q.game.single, ...(q.game.double || [])].flatMap(c => c.clues.map(x => ({ tag: x.clue + (x.emoji || x.art || ""), topic: c.category, q: x.clue, a: x.solution, emoji: x.emoji, src: x.pic || (x.art && quizArt(x.art)) }))));
+    const pics = {}, qs = pickFresh("quiz", all, n).map(x => { const o = { topic: x.topic, q: x.q, a: x.a, emoji: x.emoji }; if (x.src) { o.pic = newId(); pics[o.pic] = x.src; } return o; });
+    room.setPics(pics); room.state = { phase: "ask", qs, i: 0, typed: {}, order: [], score: {} }; room.timer(30); room.sound.open(); room.changed();
+  }
+  function mark(room) {
+    const s = room.state, q = s.qs[s.i]; s.phase = "reveal"; s.right = s.order.filter(id => isRight(s.typed[id], q.a)); s.claimed = [];
+    s.right.length ? room.sound.right() : room.sound.wrong(); room.timer(11); room.changed();
+  }
+  function onward(room) {
+    const s = room.state;
+    s.order.filter(id => s.right.includes(id) || s.claimed.includes(id)).forEach((id, i) => { const n = i === 0 && s.right.includes(id) ? 2 : 1; s.score[id] = (s.score[id] || 0) + n; room.addPoints(id, n); });
+    if (++s.i >= s.qs.length) { s.phase = "over"; s.until = 0; s.won = Object.entries(s.score).map(([id, n]) => ({ id, n, name: room.player(id)?.name || "Someone" })).sort((a, b) => b.n - a.n); room.sound.right(); }
+    else { s.phase = "ask"; s.typed = {}; s.order = []; room.timer(30); room.sound.open(); }
+    room.changed();
+  }
+  const shotOf = (q, img) => q.pic ? h("div", { class: "shot" }, img(q.pic)) : q.emoji ? h("div", { class: "shot emoji", role: "img", "aria-label": "Emoji puzzle: " + q.emoji }, q.emoji) : null;
+  addGame({
+    id: "typed", kind: "Quizzes", name: "Quiz night", minPlayers: 1, how: HOW, marks: isRight,
+    blurb: "Eight questions, everyone types. Marks itself, so nobody has to host.",
+    start: () => ({ phase: "setup" }), auto: begin,
+    onAction(room, player, action, v) {
+      const s = room.state;
+      if (action === "text" && s.phase === "ask") { if (!s.order.includes(player.id)) s.order.push(player.id); s.typed[player.id] = String(v).trim().slice(0, 60); if (room.online().every(p => s.typed[p.id])) room.hurry(1); }
+      if (action === "claim" && s.phase === "reveal" && s.typed[player.id] && !s.right.includes(player.id) && !s.claimed.includes(player.id)) s.claimed.push(player.id);
+    },
+    onTime(room) { room.state.phase === "ask" ? mark(room) : room.state.phase === "reveal" && onward(room); },
+    hostNotes: (room, player) => !player && room.state.phase === "ask" ? room.state.qs[room.state.i].a : "",
+    hostScreen(room) {
+      const s = room.state;
+      if (s.phase === "setup") return introScreen(room, "Quiz night", HOW, () => begin(room), 1);
+      if (s.phase === "over") return overScreen(room, s.won[0] ? (s.won.filter(w => w.n === s.won[0].n).length > 1 ? "It's a tie at the top!" : s.won[0].name + " wins the quiz!") : "Tough crowd. Nobody scored.", s.won, () => begin(room));
+      const q = s.qs[s.i], shot = shotOf(q, id => room.pic(id)), show = s.phase === "reveal", left = room.online().filter(p => !s.typed[p.id]).map(p => p.name);
+      const kids = [h("p", { class: "sub dim" }, "Question " + (s.i + 1) + " of " + s.qs.length + ". " + q.topic + "."), h("p", { class: "clue" }, q.q), show ? h("h1", { class: "clue solution" }, q.a) : h("h1", { class: "title", style: "font-size:1.6rem" }, left.length ? "Waiting for " + listed(left) : "All in!"),
+        show ? h("ul", { class: "typed" }, s.order.map(id => { const ok = s.right.includes(id), c = s.claimed.includes(id); return h("li", { class: ok || c ? "ok" : "", colour: room.player(id)?.colour }, h("b", {}, room.player(id)?.name || "?"), " " + s.typed[id] + (c ? " (says that counts)" : "")); })) : mainClock(s), !room.auto && flowButtons(room, show ? "Next question" : "Time's up")];
+      return h("main", { class: "stage" + (shot ? " pictured" : "") }, shot, shot ? h("div", { class: "side" }, kids) : kids);
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }, q = s.qs?.[s.i];
+      if (s.phase === "ask") Object.assign(d, { i: s.i, q: q.q, pic: q.pic, emoji: q.emoji, mine: s.typed[player.id] || "" });
+      if (s.phase === "reveal") Object.assign(d, { a: q.a, mine: s.typed[player.id] || "", ok: s.right.includes(player.id), first: s.right[0] === player.id && s.order.find(id => s.right.includes(id)) === player.id, claimed: s.claimed.includes(player.id) });
+      if (s.phase === "over") d.n = s.score[player.id] || 0;
+      return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Quiz night", h("p", {}, "Wait for the host to start."));
+      if (d.phase === "over") return mid(d.n + (d.n === 1 ? " point" : " points"), h("p", {}, "That's the quiz."));
+      if (d.phase === "reveal") return mid(d.ok ? (d.first ? "Yes! +2" : "Yes! +1") : d.claimed ? "OK, +1" : "Not quite", h("p", {}, d.a), !d.ok && !d.claimed && d.mine && h("button", { class: "btn small quiet", onclick: () => phone.act("claim") }, "“" + d.mine + "” should count"));
+      return h("div", { class: "mid" }, shotOf(d, id => phone.pic(id)), h("p", { class: "ask-small" }, d.q), phoneClock(d, phone), d.mine && h("p", { role: "status" }, "Locked in: " + d.mine), textForm(phone, { id: "quiz-" + d.i, label: "Your answer", max: 60, button: d.mine ? "Change it" : "Lock it in", act: "text" }));
+    },
+  });
+}
+</script>
+
+<!-- Words for the drawing and describing games -->
+<script>
+const WORDS = {
+  "Animals": ["Giraffe", "Octopus", "Penguin", "Crocodile", "Snail", "Kangaroo", "Butterfly", "Shark", "Hedgehog", "Flamingo", "Spider", "Camel"],
+  "Food": ["Pizza", "Banana", "Ice cream", "Hamburger", "Pineapple", "Fried egg", "Sushi", "Birthday cake", "Mushroom", "Spaghetti", "Watermelon", "Taco"],
+  "Around the house": ["Toaster", "Bathtub", "Ladder", "Umbrella", "Teapot", "Vacuum cleaner", "Toilet", "Lamp", "Scissors", "Washing machine", "Couch", "Mirror"],
+  "Getting around": ["Bicycle", "Submarine", "Helicopter", "Hot air balloon", "Skateboard", "Tractor", "Rocket", "Sailing boat", "Train", "Campervan", "Bus", "Canoe"],
+  "Jobs": ["Firefighter", "Dentist", "Chef", "Astronaut", "Farmer", "Hairdresser", "Clown", "Teacher", "Pirate", "Lifeguard", "Magician", "Plumber"],
+  "Places": ["Beach", "Castle", "Airport", "Volcano", "Pub", "Desert", "Zoo", "Cemetery", "Lighthouse", "Supermarket", "Island", "Haunted house"],
+  "Sport and hobbies": ["Surfing", "Bowling", "Fishing", "Tennis", "Golf", "Boxing", "Cricket", "Camping", "Darts", "Skiing", "Yoga", "Karaoke"],
+  "Things you wear": ["Sunglasses", "Bow tie", "Thongs", "Top hat", "Wedding dress", "Gumboots", "Backpack", "Headphones", "Bikini", "Scarf", "Crown", "Gloves"],
+  "Nature": ["Rainbow", "Cactus", "Tornado", "Palm tree", "Snowman", "Waterfall", "Spider web", "Lightning", "Sunflower", "Moon", "Campfire", "Mountain"],
+  "Party": ["Balloon", "Disco ball", "Present", "Champagne", "Candle", "Barbecue", "Guitar", "Fireworks", "Dance floor", "Beer", "Pinata", "Hangover"],
+};
+</script>
+
+<!-- Game: Bluff trivia -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["You'll get a strange but true fact with a gap in it. Make up a fake answer that sounds real.", "Then pick the real one from everyone's fakes. Finding the truth is 2 points, and every person you fool is 1."], ROUNDS = 5;
+  const FACTS = [
+    ["In 1923, jockey Frank Hayes won a race even though he was ____.", "dead", ["asleep", "riding backwards"]], ["The national animal of Scotland is the ____.", "unicorn", ["red deer", "Highland cow"]],
+    ["Before rubbers were invented, people rubbed out pencil marks with ____.", "bread", ["cheese rind", "wet wool"]], ["A group of flamingos is called a ____.", "flamboyance", ["blush", "stilt"]],
+    ["In Switzerland, it's illegal to own just one ____.", "guinea pig", ["goldfish bowl", "cowbell"]], ["The man who designed the Pringles tube had some of his ashes buried in ____.", "a Pringles tube", ["a potato field", "his factory's wall"]],
+    ["In the 1830s, tomato ketchup was sold as ____.", "medicine", ["paint", "face cream"]], ["Wombat poo is shaped like ____.", "cubes", ["marbles", "corkscrews"]],
+    ["Nintendo started in 1889, making ____.", "playing cards", ["umbrellas", "wooden trains"]], ["One of the world's oldest known jokes, from ancient Sumer, is about ____.", "farting", ["a lazy donkey", "a bald king"]],
+    ["An octopus has blood that is ____.", "blue", ["clear", "green"]], ["At a festival in Japan, sumo wrestlers compete to make ____ cry.", "babies", ["the referee", "each other"]],
+    ["The first thing ever sold with a supermarket barcode scan was a pack of ____.", "chewing gum", ["cigarettes", "batteries"]], ["Some turtles can breathe through their ____.", "bottoms", ["shells", "feet"]],
+    ["In 1967, everyone in Sweden switched overnight to ____.", "driving on the right", ["the metric system", "decimal money"]], ["After Pablo Escobar died, his ____ escaped and now live wild in Colombia.", "hippos", ["ostriches", "crocodiles"]],
+    ["From 1912 to 1948, you could win an Olympic medal for ____.", "art", ["knitting", "ballroom dancing"]], ["Film director Alfred Hitchcock said he was frightened of ____.", "eggs", ["pigeons", "staircases"]],
+    ["In 1866, Liechtenstein sent 80 soldiers to war, and ____ came home.", "81", ["none", "79 and a goat"]], ["Studies suggest cows get stressed when they're separated from their ____.", "best friends", ["favourite tree", "bells"]],
+    ["The ancient Romans cleaned their clothes with ____.", "urine", ["sour wine", "volcanic ash"]], ["In 1919, part of Boston was destroyed by a giant wave of ____.", "molasses", ["beer", "wet cement"]],
+    ["In 2006, an Australian man tried to sell ____ on eBay.", "New Zealand", ["the Sydney Harbour Bridge", "his mother-in-law"]], ["Sea otters sometimes ____ while they sleep, so they don't drift apart.", "hold hands", ["hum", "lock tails"]],
+    ["In his will, Shakespeare left his wife his ____.", "second-best bed", ["oldest cow", "unpaid bills"]], ["The story goes that Napoleon was once attacked by hundreds of ____.", "rabbits", ["geese", "bakers"]],
+    ["In the 1940s, a chicken called Mike lived for 18 months without his ____.", "head", ["feathers", "owner"]], ["The longest recorded flight by a chicken lasted ____.", "13 seconds", ["4 minutes", "an hour"]],
+  ].map(([q, a, f]) => ({ tag: q, q, a, f }));
+  const same = (x, y) => GAMES.find(g => g.id === "typed").marks(x, "What is " + y + "?") || GAMES.find(g => g.id === "typed").marks(y, "What is " + x + "?");
+  function begin(room) { if (room.online().length < 2) return; room.state = { who: room.online().map(p => p.id), qs: pickFresh("bluff", FACTS, ROUNDS), i: -1, awards: [] }; ask(room); }
+  function ask(room) { const s = room.state; if (++s.i >= s.qs.length) { s.phase = "over"; s.until = 0; s.won = giveOut(room, s.awards); room.sound.right(); room.changed(); return; } Object.assign(s, { phase: "lie", lies: {}, nope: {}, choice: {}, opts: [] }); room.timer(60); room.sound.open(); room.changed(); }
+  function line(room) {
+    const s = room.state, q = s.qs[s.i], opts = [{ id: newId(), text: q.a, by: [], real: true }];
+    for (const [id, t] of Object.entries(s.lies)) { const twin = opts.find(o => !o.real && same(o.text, t)); twin ? twin.by.push(id) : opts.push({ id: newId(), text: t, by: [id] }); }
+    for (const f of q.f) if (opts.length < 4 && !opts.some(o => same(o.text, f))) opts.push({ id: newId(), text: f, by: [] });
+    opts.forEach(o => { o.text = o.text.toLowerCase().replace(/[.!]+$/, ""); });      // capitals would give the real one away
+    s.opts = shuffle(opts); s.phase = "pick"; room.timer(40); room.sound.open();
+  }
+  function show(room) {
+    const s = room.state;
+    for (const [id, c] of Object.entries(s.choice)) { const o = s.opts.find(o => o.id === c); if (o.real) s.awards.push([id, 2, "found the truth"]); else o.by.forEach(b => b !== id && s.awards.push([b, 1, "fooled people"])); }
+    s.phase = "show"; room.timer(14); room.sound.right();
+  }
+  addGame({
+    id: "bluff", kind: "Quizzes", name: "Bluff trivia", minPlayers: 2, how: HOW, blurb: "Make up a fake answer to a strange fact, then try to spot the real one. Best with 3 or more.",
+    start: () => ({ phase: "setup" }), auto: begin,
+    onStream(room, player, m) { const s = room.state; if (s.phase === "lie" && typeof m?.draft === "string") (s.drafts ||= {})[player.id] = m.draft.slice(0, 40); },
+    onAction(room, player, a, v) {
+      const s = room.state; if (!s.who?.includes(player.id)) return;
+      if (a === "text" && s.phase === "lie") { const t = String(v).trim().slice(0, 40); if (same(t, s.qs[s.i].a)) { s.nope[player.id] = (s.nope[player.id] || 0) + 1; return; } s.lies[player.id] = t; delete s.nope[player.id]; if (everyone(room, s.who, id => s.lies[id])) room.hurry(1); }
+      if (a === "pick" && s.phase === "pick") { const o = s.opts.find(o => o.id === v); if (o && !o.by.includes(player.id)) { s.choice[player.id] = v; if (everyone(room, s.who, id => s.choice[id])) room.hurry(2); } }
+    },
+    onTime(room) { const p = room.state.phase; if (p === "lie") line(room); else if (p === "pick") show(room); else if (p === "show") ask(room); },
+    hostScreen(room) {
+      const s = room.state; if (s.phase === "setup") return introScreen(room, "Bluff trivia", HOW, () => begin(room), 2); if (s.phase === "over") return overScreen(room, s.won[0] ? s.won[0].name + " is the biggest liar here!" : "An honest crowd", s.won, () => begin(room));
+      const q = s.qs[s.i], left = names(room, here(room, s.who).filter(id => !(s.phase === "lie" ? s.lies : s.choice)[id]));
+      return h("main", { class: "stage tight" }, h("p", { class: "sub dim" }, "Fact " + (s.i + 1) + " of " + s.qs.length), h("h1", { class: s.phase === "lie" ? "clue" : "title" }, q.q),
+        s.phase === "lie" ? h("p", { class: "sub" }, "Make something up. " + (left.length ? "Waiting for " + listed(left) + "." : "All in!")) : h("div", { class: "options" }, s.opts.map(o => h("div", { class: s.phase === "show" && o.real ? "real" : "" }, h("b", {}, o.text), s.phase === "show" && h("small", {}, (o.real ? "The truth!" : o.by.length ? "Made up by " + listed(names(room, o.by)) + "." : "Made up by the game.") + ((x => x.length ? " Picked by " + listed(x) + "." : "")(names(room, Object.keys(s.choice).filter(id => s.choice[id] === o.id)))))))),
+        s.phase !== "show" && mainClock(s), !room.auto && flowButtons(room, s.phase === "show" ? "Next fact" : "Skip ahead"));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!s.who.includes(player.id)) return { phase: "sit" }; if (s.phase === "over") return { ...d, n: s.won.find(w => w.id === player.id)?.n || 0 };
+      d.i = s.i; d.q = s.qs[s.i].q; if (s.phase === "lie") { d.mine = s.lies[player.id] || ""; d.nope = s.nope[player.id] || 0; } if (s.phase === "pick") { d.opts = s.opts.filter(o => !o.by.includes(player.id)).map(o => ({ id: o.id, text: o.text })); d.choice = s.choice[player.id] || ""; }
+      if (s.phase === "show") { d.right = !!s.opts.find(o => o.id === s.choice[player.id])?.real; d.fooled = Object.entries(s.choice).filter(([id, c]) => id !== player.id && s.opts.find(o => o.id === c).by.includes(player.id)).length; } return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Bluff trivia", h("p", {}, "Wait for the host to start.")); if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game.")); if (d.phase === "over") return mid(d.n ? "+" + d.n : "No points");
+      if (d.phase === "show") return mid(d.right ? "You found it! +2" : "Fooled!", d.fooled > 0 && h("p", {}, "Your fake fooled " + d.fooled + ". +" + d.fooled));
+      if (d.phase === "pick") return h("div", { class: "fill" }, h("p", { class: "ask-small" }, d.q), phoneClock(d, phone), picks(phone, "pick", d.opts, d.choice));
+      return h("div", { class: "mid" }, h("p", { class: "ask-small" }, d.q), phoneClock(d, phone), d.nope > 0 ? h("p", { class: "note bad" }, "That's the real answer! Make up something else.") : d.mine && h("p", { role: "status" }, "Your fake: " + d.mine), textForm(phone, { id: "lie-" + d.i, label: "Your fake answer", max: 40, button: d.mine ? "Change it" : "Lock it in", act: "text" }));
+    },
+  });
+}
+</script>
+
+<!-- Game: Most likely to -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Vote for who in the room is most likely to do it. Votes are secret.", "You get a point each time you pick the same person as most of the group."], ROUNDS = 8;
+  const LINES = ["survive a zombie apocalypse", "cry at an ad", "get lost with a map", "become famous by accident", "laugh at the wrong moment", "fall asleep first tonight", "win a pub fight with words", "own ten pets by 60", "forget their own birthday", "talk their way out of a speeding ticket", "eat something off the floor", "become Prime Minister", "get banned from a buffet", "text the wrong person", "go viral for something embarrassing", "win a quiz show", "start a cult", "join a cult", "move to another country", "be late to their own wedding", "adopt a wild animal", "spend it all in a week if they won the lottery", "sing karaoke sober", "lose their phone tonight", "secretly be a spy", "be the last one on the dance floor", "burn toast", "write a book", "know a weird amount about birds", "laugh at their own joke", "get lost in a supermarket", "befriend a stranger at the bus stop", "scream at a spider", "return a trolley in the rain", "survive a week without their phone", "bring a guitar to a party", "order for everyone at a restaurant", "cheat at a board game", "be haunted", "haunt someone", "run a marathon on a whim", "give the best advice", "give the worst advice", "nap through an earthquake", "still have a flip phone", "tell a story that goes nowhere"].map(t => ({ tag: t }));
+  function begin(room) { if (room.online().length < 3) return; room.state = { who: room.online().map(p => p.id), qs: pickFresh("likely", LINES, ROUNDS).map(x => x.tag), i: -1, awards: [], crowns: {} }; ask(room); }
+  function ask(room) { const s = room.state; if (++s.i >= s.qs.length) { s.phase = "over"; s.until = 0; s.won = giveOut(room, s.awards); room.sound.right(); room.changed(); return; } s.phase = "vote"; s.votes = {}; room.timer(30); room.sound.open(); room.changed(); }
+  function show(room) {
+    const s = room.state, t = {}; Object.values(s.votes).forEach(v => { t[v] = (t[v] || 0) + 1; }); s.tally = Object.entries(t).sort((a, b) => b[1] - a[1]); const top = s.tally[0]?.[1] || 0; s.tops = s.tally.filter(x => x[1] === top).map(x => x[0]);
+    if (top > 1) Object.entries(s.votes).forEach(([id, v]) => s.tops.includes(v) && s.awards.push([id, 1, "read the room"])); s.tops.forEach(id => { s.crowns[id] = (s.crowns[id] || 0) + 1; }); s.phase = "show"; room.timer(9); room.sound.right();
+  }
+  addGame({
+    id: "likely", kind: "Party", name: "Most likely to", minPlayers: 3, how: HOW, blurb: "Vote in secret for who's most likely to do it, and score by matching the group.",
+    start: () => ({ phase: "setup" }), auto: begin,
+    onAction(room, player, a, v) { const s = room.state; if (a === "vote" && s.phase === "vote" && s.who.includes(player.id) && s.who.includes(v)) { s.votes[player.id] = v; if (everyone(room, s.who, id => s.votes[id])) room.hurry(1.5); } },
+    onTime(room) { room.state.phase === "vote" ? show(room) : room.state.phase === "show" && ask(room); },
+    hostScreen(room) {
+      const s = room.state, name = id => room.player(id)?.name || "Someone who left"; if (s.phase === "setup") return introScreen(room, "Most likely to", HOW, () => begin(room), 3);
+      if (s.phase === "over") { const best = Object.entries(s.crowns).sort((a, b) => b[1] - a[1])[0]; return overScreen(room, best ? name(best[0]) + " was the group's pick " + best[1] + (best[1] === 1 ? " time" : " times") : "Nobody voted!", s.won, () => begin(room)); }
+      return h("main", { class: "stage" }, h("p", { class: "sub dim" }, (s.i + 1) + " of " + s.qs.length + ". Who's most likely to…"), h("h1", { class: "big rules " + once("likely" + room.code + s.i + s.qs[s.i], "pop") }, "…" + s.qs[s.i] + "?"),
+        s.phase === "vote" ? [mainClock(s), h("p", { class: "sub" }, Object.keys(s.votes).length + " of " + here(room, s.who).length + " voted.")] : h("div", { class: "bars" }, s.tally.length ? s.tally.map(([id, n]) => h("div", { colour: room.player(id)?.colour, class: s.tops.includes(id) ? "top" : "" }, h("b", {}, name(id)), h("i", { style: `width:${n / s.tally[0][1] * 70}%` }), h("span", {}, n))) : h("p", { class: "sub" }, "Nobody voted.")), !room.auto && flowButtons(room, s.phase === "show" ? "Next one" : "Skip ahead"));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!s.who.includes(player.id)) return { phase: "sit" }; if (s.phase === "over") return { ...d, n: s.won.find(w => w.id === player.id)?.n || 0 };
+      d.q = s.qs[s.i]; if (s.phase === "vote") { d.mine = s.votes[player.id] || ""; d.list = s.who.filter(id => room.player(id)).map(id => ({ id, text: id === player.id ? "Me" : room.player(id).name, colour: room.player(id).colour })); } else { d.hit = s.tally[0]?.[1] > 1 && s.tops.includes(s.votes[player.id]); d.you = s.tops.includes(player.id); } return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Most likely to", h("p", {}, "Wait for the host to start.")); if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game.")); if (d.phase === "over") return mid(d.n ? "+" + d.n : "No points");
+      if (d.phase === "show") return mid(d.you ? "It's you." : d.hit ? "+1" : "Not this time", h("p", {}, d.you ? "The group has spoken." + (d.hit ? " And you agreed. +1" : "") : d.hit ? "You read the room." : ""));
+      return h("div", { class: "fill" }, h("p", { class: "ask-small" }, "Who's most likely to " + d.q + "?"), phoneClock(d, phone), picks(phone, "vote", d.list, d.mine));
+    },
+  });
+}
+</script>
+
+<!-- Game: Whose photo? -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Everyone adds one photo from their phone to match the prompt. Only this screen shows it, and it's deleted when the game ends.", "Then guess whose is whose. A right guess is 1 point, and you get 1 for every person your own photo fools."];
+  const ASKS = ["Something you ate recently", "The oldest photo on your phone", "A view you loved", "An animal", "Something ugly in your house", "A screenshot you forgot about", "Something that made you laugh", "A photo from a trip", "Your worst cooking", "A sunset", "Something you own that nobody else here has", "A blurry one", "Something red", "The 10th photo in your camera roll (if you dare)"];
+  function begin(room) { if (room.online().length < 3) return; room.setPics({}); room.state = { phase: "snap", who: room.online().map(p => p.id), ask: pickFresh("photo", ASKS), photos: [], awards: [] }; room.timer(100); room.sound.open(); room.changed(); }
+  function next(room) {
+    const s = room.state;
+    if (s.phase === "snap") { s.photos = shuffle(s.photos); s.i = -1; if (s.photos.length < 2) return end(room); }
+    if (++s.i >= s.photos.length) return end(room);
+    s.phase = "guess"; s.votes = {}; room.timer(25); room.sound.open();
+  }
+  function end(room) { const s = room.state; s.phase = "over"; s.until = 0; s.few = s.photos.length < 2; s.photos = []; room.setPics({}); s.won = giveOut(room, s.awards); room.sound.right(); }
+  function show(room) { const s = room.state, o = s.photos[s.i].by; for (const [id, v] of Object.entries(s.votes)) s.awards.push(v === o ? [id, 1, "good guesses"] : [o, 1, "fooled people"]); s.phase = "show"; room.timer(8); room.sound.right(); }
+  addGame({
+    id: "photo", kind: "Party", name: "Whose photo?", minPlayers: 3, how: HOW, tidy: room => room.setPics({}), blurb: "Everyone adds a photo from their phone. Guess who it belongs to.",
+    start: () => ({ phase: "setup" }), auto: begin,
+    onStream(room, player, m) {
+      const s = room.state; if (s.phase !== "snap" || !s.who.includes(player.id) || room.slow().includes(player) || typeof m?.photo !== "string" || !/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.photo) || m.photo.length > 2e6) return;
+      const old = s.photos.find(p => p.by === player.id), id = newId(); if (old) { delete host.pics[old.id]; s.photos.splice(s.photos.indexOf(old), 1); }
+      room.setPics({ ...host.pics, [id]: { big: m.photo, small: "" } }); s.photos.push({ id, by: player.id }); room.sound.up(); if (everyone(room, s.who, x => s.photos.some(p => p.by === x))) room.hurry(2); room.changed();
+    },
+    onAction(room, player, a, v) { const s = room.state; if (a === "vote" && s.phase === "guess" && s.who.includes(player.id) && s.photos[s.i].by !== player.id && s.who.includes(v) && v !== player.id) { s.votes[player.id] = v; if (everyone(room, s.who.filter(id => id !== s.photos[s.i].by), id => s.votes[id])) room.hurry(1.5); } },
+    onTime(room) { room.state.phase === "guess" ? show(room) : ["snap", "show"].includes(room.state.phase) && next(room); },
+    hostScreen(room) {
+      const s = room.state, name = id => room.player(id)?.name || "Someone who left"; if (s.phase === "setup") return introScreen(room, "Whose photo?", HOW, () => begin(room), 3);
+      if (s.phase === "over") return overScreen(room, s.few ? "Not enough photos to play" : "That's the album", s.won, () => begin(room));
+      if (s.phase === "snap") { const left = names(room, here(room, s.who).filter(id => !s.photos.some(p => p.by === id))); return h("main", { class: "stage" }, h("p", { class: "sub dim" }, "Add a photo of…"), h("h1", { class: "big rules" }, s.ask), mainClock(s), h("p", { class: "sub" }, left.length ? "Waiting for " + listed(left) + "." : "All in!"), !room.auto && flowButtons(room, "Start guessing")); }
+      const p = s.photos[s.i], owner = room.player(p.by), done = s.phase === "show", got = names(room, Object.keys(s.votes).filter(id => s.votes[id] === p.by));
+      return h("main", { class: "stage pictured" + (done ? " flood" : ""), colour: done ? owner?.colour : null }, h("div", { class: "shot" }, room.pic(p.id)), h("div", { class: "side" }, h("p", { class: "sub" }, s.ask), h("h1", { class: "title" }, done ? "It's " + name(p.by) + "'s!" : "Whose photo is this?"), h("p", { class: "sub" }, done ? (got.length ? listed(got) + " got it." : "Nobody got it!") : Object.keys(s.votes).length + " voted. Photo " + (s.i + 1) + " of " + s.photos.length + "."), !done && mainClock(s), !room.auto && flowButtons(room, done ? "Next photo" : "Skip ahead")));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!s.who.includes(player.id)) return { phase: "sit" }; if (s.phase === "over") return { ...d, n: s.won.find(w => w.id === player.id)?.n || 0 };
+      if (s.phase === "snap") { d.ask = s.ask; d.sent = s.photos.some(p => p.by === player.id); } else { d.own = s.photos[s.i].by === player.id; d.i = s.i; if (s.phase === "guess") { d.mine = s.votes[player.id] || ""; d.list = s.who.filter(id => id !== player.id && room.player(id)).map(id => ({ id, text: room.player(id).name, colour: room.player(id).colour })); } else d.hit = s.votes[player.id] === s.photos[s.i].by; } return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Whose photo?", h("p", {}, "Wait for the host to start.")); if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game.")); if (d.phase === "over") return mid(d.n ? "+" + d.n : "No points");
+      const L = phone.local;
+      const choose = () => pickFiles("image/*", false, async ([f]) => {
+        try { L.note = "Sending…"; phone.redraw(); const { big } = await shrink(f, 1000, 10); if (!phone.conn || phone.conn.viaRelay) throw 0; await sendSlowly(phone.conn, { t: "s", game: "photo", d: { photo: big } }, () => {}); L.note = ""; } catch { L.note = "That photo wouldn't send. Try another one."; } phone.redraw();
+      });
+      // The backup route is a public relay, so photos never go over it.
+      if (d.phase === "snap") return phone.conn?.viaRelay ? mid("", h("p", { class: "note" }, "Your phone is on the backup connection, which isn't private, so it won't send photos. Join the same Wi-Fi as the main screen and refresh. You can still guess.")) : h("div", { class: "mid" }, h("p", {}, "Add a photo of…"), h("h1", { class: "big" }, d.ask), phoneClock(d, phone), h("button", { class: "btn" + (d.sent ? " quiet" : ""), id: "choose", onclick: choose }, d.sent ? "Swap it for another" : "Choose a photo"), h("p", { role: "status" }, L.note || (d.sent ? "Got it. Nobody can see it yet." : "Everyone will see it on the main screen.")));
+      if (d.phase === "show") return mid(d.own ? "Busted" : d.hit ? "+1" : "Nope", h("p", {}, "Look at the main screen."));
+      return d.own ? mid("That's yours", h("p", {}, "Act natural.")) : h("div", { class: "fill" }, h("h1", { class: "small" }, "Whose is it?"), phoneClock(d, phone), picks(phone, "vote", d.list, d.mine));
+    },
+  });
+}
+</script>
+
+<!-- Game: Say it without saying it -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Get your team to guess the word, without saying it or any of the banned words.", "The other team can see your card. If you slip up, they'll buzz, and you lose a point."];
+  const CARDS = `Beach|sand,sea,swim,sun
+Coffee|drink,cup,morning,caffeine
+Kangaroo|hop,Australia,pouch,animal
+Wedding|marry,bride,dress,ring
+Pirate|ship,sea,treasure,parrot
+Hangover|drunk,head,morning,alcohol
+Snow|cold,white,winter,ski
+Dentist|teeth,doctor,mouth,chair
+Birthday|cake,party,old,present
+Vampire|blood,bite,night,Dracula
+Pizza|cheese,Italy,slice,round
+Umbrella|rain,wet,hold,weather
+Elephant|big,trunk,grey,animal
+Homework|school,teacher,after,study
+Toilet|bathroom,flush,sit,paper
+Camping|tent,outside,fire,sleep
+Spider|web,legs,eight,insect
+Karaoke|sing,song,microphone,bar
+Robot|machine,metal,computer,human
+Sunburn|red,skin,hot,cream
+Football|ball,kick,goal,team
+Ghost|scary,dead,white,haunted
+Barbecue|cook,meat,outside,sausage
+Selfie|photo,phone,camera,yourself
+Library|book,quiet,read,borrow
+Moon|night,sky,space,round
+Taxi|car,driver,ride,pay
+Onion|cry,cut,cook,vegetable
+Mermaid|fish,tail,sea,woman
+Snoring|sleep,noise,loud,nose
+Superhero|cape,save,power,film
+Traffic jam|cars,road,stuck,slow
+Chocolate|sweet,brown,eat,bar
+Haircut|scissors,short,hairdresser,head
+Volcano|lava,mountain,erupt,hot
+Yoga|stretch,mat,pose,relax
+Passport|travel,country,photo,airport
+Magician|trick,rabbit,hat,wand
+Fishing|rod,water,catch,boat
+Clown|funny,nose,circus,red
+Breakfast|morning,eat,cereal,first
+Shark|sea,teeth,bite,fin
+Lottery|win,money,numbers,ticket
+Ice cream|cold,cone,sweet,summer
+Tattoo|ink,skin,needle,permanent
+Zombie|dead,brain,walk,eat
+Babysitter|child,look after,parents,night
+Garlic|smell,bread,cook,vampire
+Parachute|jump,plane,fall,sky
+Treasure|gold,pirate,chest,find
+Jet lag|travel,plane,tired,time
+Penguin|bird,ice,black,swim
+Mosquito|bite,insect,blood,itch
+Santa|Christmas,red,beard,presents
+Awkward|embarrassing,uncomfortable,silence,feeling
+Roller coaster|ride,fast,scary,park
+Gym|exercise,weights,fit,muscles
+Password|computer,secret,login,letters
+Dinosaur|extinct,big,Jurassic,animal
+Picnic|food,outside,blanket,basket
+Allergy|sneeze,food,nuts,reaction
+Lighthouse|sea,ship,light,tower
+Flat pack|furniture,build,Swedish,instructions
+Leftovers|food,fridge,eat,dinner
+Midnight|night,twelve,clock,late
+Speeding ticket|fast,car,police,fine
+Neighbour|next door,house,live,street
+Tax|money,pay,government,work
+Moustache|lip,hair,face,beard
+Stag party|wedding,groom,mates,drink`.split("\n").map(l => { const [w, no] = l.split("|"); return { tag: w, no: no.split(",") }; });
+  function begin(room) {
+    fairTeams(room, 2);
+    room.state = { ...teamGame(room, room.online().length > 5 ? 3 : 2), phase: "ready", deck: pickFresh("say", CARDS, 70) }; deal(room);
+  }
+  function deal(room) { const s = room.state; if (!nextUp(room)) return teamEnd(room); s.phase = "ready"; s.log = []; room.timer(7); room.sound.open(); room.changed(); }
+  function flip(room, how) {
+    const s = room.state; s.log.push([s.card.tag, how]);
+    if (how === "got") { s.score[s.side]++; room.sound.up(); } if (how === "buzzed") { s.score[s.side]--; room.sound.wrong(); }
+    if (!s.deck.length) s.deck = shuffle(CARDS); s.card = s.deck.shift(); s.n++;
+  }
+  addGame({
+    id: "say", kind: "Teams", name: "Say it without saying it", minPlayers: 4, how: HOW, blurb: "Describe the word, dodge the banned words, and listen for the other team's slip-ups.",
+    start: room => (fairTeams(room, 2), { phase: "setup" }), auto(room) { sortTeams(room, true); begin(room); },
+    onAction(room, player, a, v) {
+      const s = room.state; if (s.phase !== "turn" || v !== s.n) return;                   // v: which card the phone was looking at
+      if (player.id === s.star && (a === "got" || a === "skip")) flip(room, a === "got" ? "got" : "skipped");
+      else if (a === "buzz" && s.teams[player.id] === 1 - s.side) flip(room, "buzzed");
+    },
+    onTime(room) { const s = room.state; if (s.phase === "ready") { s.phase = "turn"; s.n = 0; s.card = s.deck.shift(); room.timer(60); room.sound.right(); } else if (s.phase === "turn") { s.log.push([s.card.tag, "ran out of time"]); s.phase = "sum"; room.timer(9); room.sound.wrong(); } else if (s.phase === "sum") deal(room); },
+    hostScreen(room) {
+      const s = room.state, name = room.player(s.star)?.name || "Someone", t = TEAMS[s.side];
+      if (s.phase === "setup") return teamIntro(room, "Say it without saying it", HOW, () => begin(room), 2);
+      if (s.phase === "over") return teamOver(room, () => begin(room));
+      const last = s.log[s.log.length - 1];
+      return h("main", { class: "stage" }, teamScore(s), h("h1", { class: "big rules", style: "color:" + t.colour }, s.phase === "sum" ? "Time!" : name + (s.phase === "ready" ? " is up next" : " is describing")),
+        h("p", { class: "sub" }, s.phase === "ready" ? t.name + ", get ready to guess out loud." : s.phase === "turn" ? t.name + ": shout your guesses! " + TEAMS[1 - s.side].name + ": listen for banned words." : ""), mainClock(s),
+        s.phase === "turn" && last && h("p", { class: "clue " + once("say" + s.turn + s.n, "pop") }, { got: "✓ ", skipped: "Skipped ", buzzed: "BUZZ! " }[last[1]] + last[0]),
+        s.phase === "sum" && h("ul", { class: "typed" }, s.log.map(([w, how]) => h("li", { class: how === "got" ? "ok" : "", colour: t.colour }, h("b", {}, w), how === "got" ? "" : " " + how))), !room.auto && flowButtons(room));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!(player.id in s.teams)) return { phase: "sit" };
+      d.team = TEAMS[s.teams[player.id]].name; d.star = player.id === s.star; d.mine = s.teams[player.id] === s.side; d.who = room.player(s.star)?.name || ""; if (s.phase === "over") d.title = s.title;
+      if (s.phase === "turn" && (d.star || !d.mine)) { d.w = s.card.tag; d.no = s.card.no; } if (s.phase === "turn") d.n = s.n; return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Say it without saying it", h("p", {}, "Wait for the host to sort the teams."));
+      if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game.")); if (d.phase === "over") return mid(d.title);
+      if (d.phase === "ready") return mid(d.star ? "You're up!" : d.team, h("p", {}, d.star ? "You'll see a word. Describe it, but don't say the banned words." : d.mine ? d.who + " is describing. Guess out loud!" : "Watch " + d.who + "'s card, and buzz if they slip up."), phoneClock(d, phone));
+      if (d.phase === "sum") return mid("Time!", h("p", {}, "Look at the main screen."));
+      if (!d.star && d.mine) return mid("Guess!", h("p", {}, "Shout out answers to " + d.who + "."), phoneClock(d, phone));
+      const card = h("div", { class: "taboo" }, h("h1", { class: "big" }, d.w), h("p", {}, "Don't say:"), h("ul", {}, d.no.map(x => h("li", {}, x))));
+      return h("div", { class: "fill" }, phoneClock(d, phone), card, d.star ? h("div", { class: "picks" }, h("button", { class: "btn quiet", onclick: () => phone.act("skip", d.n) }, "Skip"), h("button", { class: "btn", id: "got", onclick: () => phone.act("got", d.n) }, "They got it")) : h("button", { class: "btn alarm", id: "buzz", onclick: () => { navigator.vibrate?.(60); phone.act("buzz", d.n); } }, "BUZZ! They said it"));
+    },
+  });
+}
+</script>
+
+<!-- Game: Pass the pen -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Your team shares one drawing, but the pen moves to the next person every 10 seconds.", "The other team types guesses. If they get it, the drawers score 2 and the guessers score 1, so draw it well."], TALL = 1000, PENS = 6;
+  const words = () => Object.values(WORDS).flat();
+  function begin(room) { fairTeams(room, 2); room.state = { ...teamGame(room, room.online().length > 5 ? 3 : 2) }; deal(room); }
+  function deal(room) { const s = room.state; if (!nextUp(room)) return teamEnd(room); sketches.fresh(); Object.assign(s, { phase: "ready", word: pickFresh("pen", words()), key: newId(), pen: 0, tries: [], hit: null }); room.timer(6); room.sound.open(); room.changed(); }
+  const holder = (room, s) => { const on = here(room, crew(s, s.side)); return on.length ? on[(on.indexOf(s.star) + s.pen + on.length) % on.length] : null; };
+  const close = room => { room.state.phase = "sum"; room.timer(8); };
+  addGame({
+    id: "pen", kind: "Teams", name: "Pass the pen", minPlayers: 4, how: HOW, blurb: "One drawing, one pen, and a new artist every 10 seconds.",
+    start: room => (fairTeams(room, 2), { phase: "setup" }), auto(room) { sortTeams(room, true); begin(room); },
+    onStream(room, player, m) { const s = room.state; if (s.phase === "draw" && m?.k === s.key && holder(room, s) === player.id) sketches.add(s.key, m); },
+    onAction(room, player, a, v) {
+      const s = room.state; if (a !== "text" || s.phase !== "draw" || s.teams[player.id] !== 1 - s.side) return;
+      const t = String(v).trim().slice(0, 40); if (!t) return;
+      if (GAMES.find(g => g.id === "typed").marks(t, "What is " + s.word + "?")) { s.hit = player.id; s.score[s.side] += 2; s.score[1 - s.side]++; room.sound.right(); close(room); } else { s.tries = [...s.tries, player.name + ": " + t].slice(-7); room.sound.tone(260, 0, .06, "square", .06); }
+    },
+    onTime(room) { const s = room.state; if (s.phase === "ready") { s.phase = "draw"; room.timer(10); room.sound.right(); } else if (s.phase === "draw") { if (++s.pen >= PENS) { room.sound.wrong(); close(room); } else { room.timer(10); room.sound.tone(700, 0, .1, "square", .1); } } else if (s.phase === "sum") deal(room); },
+    hostScreen(room) {
+      const s = room.state; if (s.phase === "setup") return teamIntro(room, "Pass the pen", HOW, () => begin(room), 2); if (s.phase === "over") return teamOver(room, () => begin(room));
+      const t = TEAMS[s.side], pen = room.player(holder(room, s))?.name || "Nobody";
+      const head = s.phase === "ready" ? t.name + " is drawing next" : s.phase === "draw" ? pen + " has the pen" : s.hit ? (room.player(s.hit)?.name || "They") + " got it: " + s.word + "!" : "It was: " + s.word;
+      return h("main", { class: "stage tight" }, h("div", { class: "split" }, h("div", {}, teamScore(s), h("h1", { class: "title", style: "color:" + t.colour }, head), h("p", { class: "sub dim" }, s.phase === "draw" ? "Pen " + (s.pen + 1) + " of " + PENS + ". " + TEAMS[1 - s.side].name + ", type your guesses." : s.phase === "ready" ? TEAMS[1 - s.side].name + ", get your thumbs ready." : "")), h("div", { style: "width:min(20rem,100%)" }, s.phase !== "sum" && mainClock(s))),
+        h("div", { class: "easel" }, h("div", { class: "sheet" }, sketches.paper(s.key, TALL)), h("ul", { class: "tries" }, s.tries.map(x => h("li", {}, x)))), !room.auto && flowButtons(room));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!(player.id in s.teams)) return { phase: "sit" }; if (s.phase === "over") return { ...d, title: s.title };
+      d.team = TEAMS[s.teams[player.id]].name; d.mine = s.teams[player.id] === s.side; d.pen = s.pen; d.k = s.key; if (d.mine || s.phase === "sum") d.w = s.word; if (s.phase === "draw") { d.up = holder(room, s) === player.id; d.who = room.player(holder(room, s))?.name || ""; } return d;
+    },
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return mid("Pass the pen", h("p", {}, "Wait for the host to sort the teams.")); if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game.")); if (d.phase === "over") return mid(d.title);
+      const card = d.w && h("p", { class: "secret" }, "Draw: " + d.w);
+      if (d.phase === "ready") return mid(d.team, d.mine ? card : h("p", {}, "You're guessing. Get ready to type."), phoneClock(d, phone)); if (d.phase === "sum") return mid(d.w);
+      if (!d.mine) return h("div", { class: "mid" }, h("p", {}, "What are they drawing?"), phoneClock(d, phone), h("form", { class: "sheetform", onsubmit: e => { e.preventDefault(); const b = document.getElementById("guess-" + d.k), v = b.value.trim(); if (v) { phone.act("text", v); b.value = ""; b.focus(); } } }, h("label", {}, "Your guess", h("input", { type: "text", id: "guess-" + d.k, maxlength: 40, autocomplete: "off" })), h("button", { class: "btn" }, "Guess")));
+      if (!d.up) return mid("", card, h("p", {}, d.who + " has the pen. Be ready to take over."), phoneClock(d, phone));
+      const under = phone.inkNow(d.k, "pen" + d.pen); if (!under) return mid("", card, h("p", {}, "Your turn! Fetching the drawing…"));
+      return h("div", { class: "fill" }, card, phoneClock(d, phone), sketchPad(phone, d.k + d.pen, { tall: TALL, under, send: m => phone.stream({ k: d.k, ...m }) }).view());
+    },
+  });
+}
+</script>
+
+<!-- Game: Read my mind -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["One player sees a secret spot on a scale, and gives a single clue to match it.", "Their team slides to where they think it is, and the average counts: up to 4 points for a bullseye. The other team can steal 1 by guessing which side it's really on."];
+  const SCALES = `Bad pizza topping|Great pizza topping
+Useless superpower|Amazing superpower
+Boring holiday|Trip of a lifetime
+Not a crime at all|Lock them up
+Cheap|Expensive
+Terrible first date|Perfect first date
+Underrated|Overrated
+Quiet|Loud
+Smells awful|Smells amazing
+Easy to spell|Hard to spell
+Harmless animal|Terrifying animal
+Bad song to dance to|Fills the dance floor
+Unhealthy|Healthy
+Totally normal hobby|Very weird hobby
+Forgettable film|All-time classic
+Rubbish gift|Best gift ever
+Cold|Hot
+Wouldn't survive a zombie apocalypse|Would rule the wasteland
+Small talk|Deep conversation
+Bad pub snack|Perfect pub snack
+Common sense|Rocket science
+Old-fashioned|Futuristic
+Job I'd hate|Dream job
+Bad excuse for being late|Great excuse for being late
+Soft|Hard
+Not a sandwich|Definitely a sandwich
+Things you should whisper|Things you should shout
+Villain|Hero
+Bad thing to say at a wedding|Lovely thing to say at a wedding
+Dry|Wet
+Worst chore|Almost fun chore
+Bad pet|Great pet
+Goes off in a day|Lasts forever
+Ugly word|Beautiful word
+Not worth queueing for|Worth queueing all night
+Mildly annoying|Unforgivable
+Bad tattoo idea|Great tattoo idea
+Snack|Meal`.split("\n").map(l => { const [a, b] = l.split("|"); return { tag: l, a, b }; });
+  function begin(room) { fairTeams(room, 2); room.state = { ...teamGame(room, 2) }; deal(room); }
+  function deal(room) { const s = room.state; if (!nextUp(room)) return teamEnd(room); Object.assign(s, { phase: "clue", scale: pickFresh("mind", SCALES), spot: 6 + Math.floor(Math.random() * 89), clue: "", slides: {}, locked: {}, calls: {}, got: 0, steal: false }); room.timer(60); room.sound.open(); room.changed(); }
+  const team = s => crew(s, s.side).filter(id => id !== s.star);
+  function reveal(room) {
+    const s = room.state, off = Math.abs(s.avg - s.spot), votes = Object.values(s.calls), more = votes.filter(v => v === "more").length, less = votes.length - more;
+    s.got = off <= 5 ? 4 : off <= 11 ? 3 : off <= 18 ? 2 : 0; s.steal = more !== less && s.got < 4 && (more > less) === (s.spot > s.avg);
+    s.score[s.side] += s.got; if (s.steal) s.score[1 - s.side]++; s.phase = "show"; room.timer(11); s.got ? room.sound.right() : room.sound.wrong();
+  }
+  const scale = (s, open) => h("div", { class: "scale" }, h("div", { class: "line" }, open && [18, 11, 5].map((w, i) => h("i", { class: "band b" + i, style: `left:${Math.max(0, s.spot - w)}%;right:${Math.max(0, 100 - s.spot - w)}%` })), s.avg !== undefined && ["side", "show"].includes(s.phase) && h("u", { style: `left:${s.avg}%` })), h("div", { class: "ends" }, h("span", {}, s.scale.a), h("span", {}, s.scale.b)));
+  addGame({
+    id: "mind", kind: "Teams", name: "Read my mind", minPlayers: 4, how: HOW, blurb: "One clue, one sliding scale, and a lot of arguing about what counts as a good pub snack.",
+    start: room => (fairTeams(room, 2), { phase: "setup" }), auto(room) { sortTeams(room, true); begin(room); },
+    onStream(room, player, m) { const s = room.state; if (s.phase === "guess" && team(s).includes(player.id) && Number.isFinite(m?.at) && !s.locked[player.id]) s.slides[player.id] = Math.max(0, Math.min(100, Math.round(m.at))); if (s.phase === "clue" && player.id === s.star && typeof m?.draft === "string") s.draft = m.draft.slice(0, 50); },
+    onAction(room, player, a, v) {
+      const s = room.state;
+      if (a === "text" && s.phase === "clue" && player.id === s.star) { s.clue = String(v).trim().slice(0, 50); room.hurry(.3); }
+      if (a === "lock" && s.phase === "guess" && team(s).includes(player.id)) { s.slides[player.id] = Math.max(0, Math.min(100, Math.round(+v) || 0)); s.locked[player.id] = true; if (everyone(room, team(s), id => s.locked[id])) room.hurry(1); }
+      if (a === "call" && s.phase === "side" && s.teams[player.id] === 1 - s.side && ["less", "more"].includes(v)) { s.calls[player.id] = v; if (everyone(room, crew(s, 1 - s.side), id => s.calls[id])) room.hurry(1.5); }
+    },
+    onTime(room) {
+      const s = room.state;
+      if (s.phase === "clue") { s.clue ||= (s.draft || "").trim() || "(no clue!)"; s.draft = ""; s.phase = "guess"; room.timer(45); room.sound.open(); }
+      else if (s.phase === "guess") { const all = team(s).map(id => s.slides[id]).filter(x => x !== undefined); s.avg = all.length ? Math.round(all.reduce((x, y) => x + y, 0) / all.length) : 50; s.phase = "side"; room.timer(20); room.sound.open(); }
+      else if (s.phase === "side") reveal(room); else if (s.phase === "show") { s.avg = undefined; deal(room); }
+    },
+    hostNotes: () => "",
+    hostScreen(room) {
+      const s = room.state; if (s.phase === "setup") return teamIntro(room, "Read my mind", HOW, () => begin(room), 2); if (s.phase === "over") return teamOver(room, () => begin(room));
+      const t = TEAMS[s.side], o = TEAMS[1 - s.side], name = room.player(s.star)?.name || "Someone";
+      const line = { clue: name + " knows the spot, and is thinking of a clue.", guess: t.name + ", talk it out and slide. " + Object.keys(s.locked).length + " of " + team(s).length + " locked in.", side: o.name + ", is the real spot left or right of their guess?", show: (s.got ? t.name + " +" + s.got : "No points for " + t.name) + (s.steal ? ", and " + o.name + " steals 1!" : ".") }[s.phase];
+      return h("main", { class: "stage" }, teamScore(s), h("h1", { class: "big rules", style: "color:" + t.colour }, s.clue ? "“" + s.clue + "”" : name + "'s clue"), scale(s, s.phase === "show"), h("p", { class: "sub" }, line), s.phase !== "show" && mainClock(s), !room.auto && flowButtons(room));
+    },
+    phoneData(room, player) {
+      const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!(player.id in s.teams)) return { phase: "sit" }; if (s.phase === "over") return { ...d, title: s.title };
+      Object.assign(d, { turn: s.turn, star: player.id === s.star, mine: s.teams[player.id] === s.side, a: s.scale.a, b: s.scale.b, clue: s.clue, who: room.player(s.star)?.name || "" }); if (d.star) d.spot = s.spot; d.locked = !!s.locked[player.id]; d.call = s.calls[player.id] || ""; if (s.phase === "side") d.avg = s.avg; return d;
+    },
+    phoneScreen(d, phone) {
+      const ends = h("div", { class: "ends" }, h("span", {}, d.a), h("span", {}, d.b)), bar = x => h("div", { class: "scale" }, h("div", { class: "line" }, h("u", { style: `left:${x}%` })), ends);
+      if (d.phase === "setup") return mid("Read my mind", h("p", {}, "Wait for the host to sort the teams.")); if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next game.")); if (d.phase === "over") return mid(d.title); if (d.phase === "show") return mid("", h("p", { class: "ask-small" }, "Look at the main screen."));
+      if (d.star) return h("div", { class: "mid" }, h("p", { class: "secret" }, "Only you can see the spot"), bar(d.spot), d.phase === "clue" ? [phoneClock(d, phone), textForm(phone, { id: "clue-" + d.turn, label: "One clue that belongs right there", max: 50, button: "Give the clue", act: "text", live: true })] : h("p", {}, "Say nothing. Keep a straight face."));
+      if (d.phase === "clue") return mid("", ends, h("p", {}, d.who + " is thinking of a clue."), phoneClock(d, phone));
+      if (d.phase === "guess" && d.mine) { const L = phone.local; if (L.turn !== d.turn) { L.turn = d.turn; L.at = 50; } return h("div", { class: "mid" }, h("p", { class: "ask-small" }, "“" + d.clue + "”"), phoneClock(d, phone), h("input", { type: "range", class: "slide", min: 0, max: 100, disabled: d.locked, "aria-label": d.a + " to " + d.b, value: L.at, oninput: e => { L.at = +e.target.value; phone.stream({ at: L.at }); }, onpointerdown: () => phone.hold(true), onpointerup: () => phone.hold(false), onpointercancel: () => phone.hold(false) }), ends, h("button", { class: "btn", id: "lockit", disabled: d.locked, onclick: () => phone.act("lock", L.at) }, d.locked ? "Locked in" : "Lock it in")); }
+      if (d.phase === "side" && !d.mine) return h("div", { class: "mid" }, h("p", { class: "ask-small" }, "Their guess is marked. Where's the real spot?"), bar(d.avg), phoneClock(d, phone), picks(phone, "call", [{ id: "less", text: "← More this way" }, { id: "more", text: "More this way →" }], d.call));
+      return mid("", h("p", { class: "ask-small" }, "“" + d.clue + "”"), ends, h("p", {}, d.mine ? "Fingers crossed." : "Their turn to guess. You're next."));
+    },
+  });
+}
+</script>
+
 <!-- Game: Rank it -->
 <script>
+"use strict";      // keeps each game's own functions to itself
 {
   const MAX = 10, SPOT_ON = 2, ONE_OFF = 1;
   const make = (title, mode, top, bottom, names) => ({ id: newId(), title, mode, top, bottom, items: names.map(text => ({ id: newId(), text })) });
@@ -2031,6 +3034,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   function next(room, all) {
     const s = room.state;
     s.shown = all ? s.items.length : s.shown + 1;
+    s.until = 0; if (room.auto && s.shown < s.items.length) room.timer(1.5);
     if (s.shown >= s.items.length) finish(room); else room.sound.tone(300 + s.shown * 50, 0, .12, "triangle", .25);
     room.changed();
   }
@@ -2113,9 +3117,12 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   }
 
   addGame({
-    id: "rank",
+    id: "rank", kind: "Party",
     name: "Rank it",
     minPlayers: 0,          // so you can make lists before anyone arrives
+    overPhase: "done", how: ["Put the list in order: tap your number 1 first, then number 2, and so on. Drag to change your mind, then lock it in.", "A spot-on place is worth 2 points. One place off is worth 1."],
+    async auto(room) { if (!lists) await loadLists(); play(room, pickFresh("rank", lists.map(l => ({ ...l, tag: l.id })))); room.timer(100); },
+    onTime(room) { const s = room.state; if (s.phase === "rank") reveal(room); else if (s.phase === "reveal") next(room); },
     blurb: "Everyone puts up to 10 things in order. Make your own lists, with pictures.",
 
     start: () => { draft = null; return { phase: "setup", round: 0 }; },
@@ -2127,6 +3134,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       if (s.phase !== "rank" || !data || data.round !== s.round) return;
       const ids = s.items.map(i => i.id), order = Array.isArray(data.order) ? [...new Set(data.order)].filter(id => ids.includes(id)) : [];
       s.picks[player.id] = { order, locked: action === "lock" && order.length === ids.length };
+      if (s.until && room.online().every(p => done(room, p))) room.hurry(1.5);
     },
 
     hostScreen(room) {
@@ -2142,6 +3150,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       return h("main", { class: "stage tight" },
         h("div", {}, h("h1", { class: "title" }, s.title), h("p", { class: "sub dim" }, `1 is “${s.top || "first"}”, ${n} is “${s.bottom || "last"}”`)),
         h("div", { class: "cards", style: "--k:" + (n > 5 ? Math.ceil(n / 2) : n) }, slots || s.items.map(i => card(i))),
+        s.until > 0 && s.phase === "rank" && mainClock(s),
         h("p", { class: "sub", "aria-live": "polite" }, s.phase === "rank"
           ? (!online.length ? "Waiting for phones to connect." : !waiting.length ? "Everyone's locked in." : (online.length - waiting.length) + " of " + online.length + " locked in. Waiting for " + waiting.map(p => p.name).join(", ") + ".")
           : s.phase === "reveal" ? "Spot on is worth 2 points. One place off is worth 1."
@@ -2156,7 +3165,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       const s = room.state;
       if (s.phase === "setup") return { phase: "setup" };
       const pick = s.picks[player.id];
-      const d = { phase: s.phase, round: s.round, title: s.title, top: s.top, bottom: s.bottom, items: s.items, order: pick?.order || [], locked: !!pick?.locked };
+      const d = { phase: s.phase, round: s.round, title: s.title, top: s.top, bottom: s.bottom, items: s.items, order: pick?.order || [], locked: !!pick?.locked, until: s.phase === "rank" ? s.until : 0, total: s.total };
       if (s.phase === "done") { d.answer = s.answer; d.points = Object.fromEntries(d.order.map(id => [id, pointsFor(s, d.order, id)])); d.won = s.won[player.id]; }
       return d;
     },
@@ -2197,7 +3206,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       };
       const nudge = (e, i) => { const j = i + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0); if (j === i || j < 0 || j >= L.order.length) return; e.preventDefault(); [L.order[i], L.order[j]] = [L.order[j], L.order[i]]; push(false); document.getElementById("grip-" + j)?.focus(); };
       return h("div", { class: "fill" },
-        h("div", {}, h("h1", { class: "small" }, d.title), h("p", { class: "dim" }, `1 is “${d.top || "first"}”, ${n} is “${d.bottom || "last"}”`)),
+        h("div", {}, h("h1", { class: "small" }, d.title), h("p", { class: "dim" }, `1 is “${d.top || "first"}”, ${n} is “${d.bottom || "last"}”`)), phoneClock(d, phone),
         L.order.length > 0 && h("ol", { class: "rank" }, L.order.map((id, i) => h("li", {}, h("b", {}, i + 1), face(item(id)),
           h("button", { "aria-label": "Take out " + item(id).text, onclick: () => { L.order.splice(i, 1); push(false); } }, "×"),
           h("button", { class: "grip", id: "grip-" + i, "aria-label": "Move " + item(id).text + ". Drag, or use the arrow keys.", onpointerdown: e => grab(e, i), onkeydown: e => nudge(e, i) }, "☰")))),
@@ -2211,31 +3220,12 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
 
 <!-- Game: Draw together -->
 <script>
+"use strict";      // keeps each game's own functions to itself
 {
-  const INKS = ["#1B1B1B", "#E23B2E", "#F28C1B", "#F7C92B", "#3FA34D", "#2D7DD2", "#7B4BB7", "#F48FB1", "#8A5A34", "#FFFFFF"];
-  const INK_NAMES = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Brown", "White, covers mistakes"];
-  const NIBS = [8, 22, 64], WIDE = 1600;                    // a drawing is always 1600 units across, whatever the screen
   const TALL = { shared: 1000, secret: 1000, side: 1600 };
   // shared: one page, everyone sees it. secret: one page on the main screen, but phones only show their own part. side: a page each.
   const onePage = mode => mode !== "side";
   const PROMPTS = ["A haunted pub", "The world's worst pet", "A wombat on holiday", "Breakfast in space", "The last person at the party", "A dinosaur's day off", "The ultimate sandwich", "A very fancy pigeon", "Monsters queueing for the loo", "The inside of a teacher's brain", "A road trip gone wrong", "The new national animal", "A robot learning to cook", "A beach day in a storm", "The world's tallest burger", "A ghost who is scared of people", "The best treehouse ever", "A fish with a full-time job", "Santa in the middle of summer", "Your group as superheroes"];
-
-  function makePaper(mode, scale) {
-    const canvas = h("canvas", { class: "paper", width: WIDE * scale, height: TALL[mode] * scale });
-    const x = canvas.getContext("2d");
-    x.setTransform(scale, 0, 0, scale, 0, 0); x.lineCap = x.lineJoin = "round";
-    const wipe = () => { x.fillStyle = "#fff"; x.fillRect(0, 0, WIDE, TALL[mode]); };
-    const line = (st, from = 0) => {                         // from: how many points were already on the page
-      const p = st.p; if (p.length < 2) return;
-      x.strokeStyle = INKS[st.c]; x.lineWidth = st.w; x.beginPath();
-      const i = Math.max(0, from - 1) * 2;
-      x.moveTo(p[i], p[i + 1]); x.lineTo(p[i], p[i + 1]);
-      for (let j = i + 2; j < p.length; j += 2) x.lineTo(p[j], p[j + 1]);
-      x.stroke();
-    };
-    wipe();
-    return { canvas, line, all(strokes) { wipe(); for (const s of strokes) line(s); } };
-  }
 
   /* ----- Host side ----- */
   const art = { key: "", strokes: new Map(), papers: new Map(), pens: new Map(), ready: Promise.resolve(), queue: [], timer: null, saver: null };
@@ -2243,7 +3233,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   function paperFor(s, player) {
     if (art.key !== artKey(s)) { art.key = artKey(s); art.papers.clear(); art.pens.clear(); }
     const k = onePage(s.mode) ? "all" : player;
-    if (!art.papers.has(k)) { const p = makePaper(s.mode, onePage(s.mode) ? 1 : .5); art.papers.set(k, p); p.all([...art.strokes.values()].filter(x => k === "all" || x.by === k)); }
+    if (!art.papers.has(k)) { const p = makePaper(TALL[s.mode], onePage(s.mode) ? 1 : .5); art.papers.set(k, p); p.all([...art.strokes.values()].filter(x => k === "all" || x.by === k)); }
     return art.papers.get(k);
   }
   const repaint = (s, player) => paperFor(s, player).all([...art.strokes.values()].filter(x => onePage(s.mode) || x.by === player));
@@ -2287,7 +3277,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   function pad(d, phone) {
     const L = phone.local;
     if (L.pad?.round === d.round && L.pad.mode === d.mode) return L.pad;
-    const P = L.pad = { round: d.round, mode: d.mode, strokes: new Map(), mine: [], paper: makePaper(d.mode, onePage(d.mode) ? 1 : .6), c: L.ink ?? 0, w: L.nib ?? 0 };
+    const P = L.pad = { round: d.round, mode: d.mode, strokes: new Map(), mine: [], paper: makePaper(TALL[d.mode], onePage(d.mode) ? 1 : .6), c: L.ink ?? 0, w: L.nib ?? 0 };
     const canvas = P.paper.canvas;
     let id = null, st = null, sent = 0, timer = null;
     const spot = e => { const b = canvas.getBoundingClientRect(); return [Math.round((e.clientX - b.left) / b.width * WIDE), Math.round((e.clientY - b.top) / b.height * TALL[d.mode])]; };
@@ -2306,10 +3296,13 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   }
 
   addGame({
-    id: "draw",
+    id: "draw", kind: "Drawing",
     name: "Draw together",
     blurb: "Everyone draws on their phone and it all appears on the main screen, live.",
 
+    overPhase: "done", how: ["Everyone draws the same thing at once, and it all shows up here.", "No points. Just art."],
+    auto(room) { room.state.mode = ["shared", "secret", "side"][Math.floor(Math.random() * 3)]; begin(room, pickFresh("draw", PROMPTS)); room.timer(80); },
+    onTime(room) { if (room.state.phase === "draw") room.state.phase = "done"; },
     start: () => ({ phase: "setup", round: Date.now() % 1e9, mode: "shared", prompt: "" }),
     resume(room) {
       const s = room.state;
@@ -2376,7 +3369,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
 
       const n = room.players.length, cols = n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : n <= 8 ? 4 : 5, live = s.phase === "draw";
       return h("main", { class: "stage tight" },
-        h("div", { class: "split" }, h("h1", { class: "title" }, s.prompt || "Draw anything"),
+        h("div", { class: "split" }, h("h1", { class: "title" }, s.prompt || "Draw anything"), s.until > 0 && h("div", { style: "width:18rem" }, mainClock(s)),
           h("div", { class: "row" },
             h("button", { class: "btn small", id: "go", "data-key": " ", onclick: () => { s.phase = live ? "done" : "draw"; room.changed(); } }, live ? "Pens down" : "Keep drawing", h("kbd", {}, "Space")),
             h("button", { class: "btn small quiet", onclick: () => savePicture(room) }, "Save picture"),
@@ -2386,7 +3379,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
           : h("div", { class: "panels", style: `--cols:${cols};--rows:${Math.ceil(n / cols) || 1}` }, room.players.map(p => h("figure", { colour: p.colour }, paperFor(s, p.id).canvas, h("figcaption", {}, p.name)))));
     },
 
-    phoneData: room => ({ phase: room.state.phase, round: room.state.round, mode: room.state.mode, prompt: room.state.phase === "setup" ? "" : room.state.prompt }),
+    phoneData: room => ({ phase: room.state.phase, round: room.state.round, mode: room.state.mode, prompt: room.state.phase === "setup" ? "" : room.state.prompt, until: room.state.until, total: room.state.total }),
 
     phoneScreen(d, phone) {
       if (d.phase === "setup") return h("div", { class: "mid" }, h("h1", { class: "big" }, "Draw together"), h("p", {}, "Wait for the host to choose what to draw."));
@@ -2394,7 +3387,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       if (d.phase === "done") return h("div", { class: "mid" }, h("h1", { class: "big", role: "status" }, "Pens down"), h("p", {}, "Look at the main screen."));
       const erase = keys => { keys.forEach(k => P.strokes.delete(k)); P.mine = P.mine.filter(k => !keys.includes(k)); P.paper.all(P.strokes.values()); phone.stream({ r: P.round, a: "del", k: keys }); phone.redraw(); };
       return h("div", { class: "pad", style: "--ratio:" + WIDE / TALL[d.mode] },
-        h("p", { style: "font-weight:800;text-align:center", class: "hint" }, d.prompt || "Draw anything"),
+        h("p", { style: "font-weight:800;text-align:center", class: "hint" }, d.prompt || "Draw anything"), phoneClock(d, phone),
         P.paper.canvas,
         h("div", { class: "tools" },
           INKS.map((c, i) => h("button", { class: "ink", id: "ink-" + i, style: "--i:" + c, "aria-label": INK_NAMES[i], "aria-pressed": String(P.c === i), onclick: () => { P.c = L.ink = i; phone.redraw(); } })),
@@ -2406,6 +3399,565 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   });
 }
 </script>
+<!-- Game: Cellar Beast -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const W = 21, H = 11, T = 16, S = 4;                        // cellar size in tiles, tile size in pixels, how big each pixel is drawn
+  const CLOSE_AT = 60, FUSE = 2.2, FLAME = .45, REVEAL = -3.2;
+  // The balance between hunter and hunted. Speeds are tiles a second, times are seconds.
+  // A round lasts roundBase + roundEach for every player being hunted, so small and big groups both get a real contest.
+  const RULES = { roundBase: 12, roundEach: 8.5, critter: 4.4, boots: .45, beast: 3.6, rage: .8, dash: 9, dashFor: .28, dashEvery: 5.5, smash: .7, headStart: 3, afterCatch: 2.5, stun: 3.2, daze: 1.2, crates: .28, startKegs: 1, hearts: 2, perHeart: 4 };
+  const DIR = [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0]];     // none, up, right, down, left
+  const MODES = {
+    beast: ["One Beast", "A random player turns into the Beast and hunts everyone else. Survive until time's up, or blow the Beast up with kegs."],
+    spread: ["It's catching", "Same hunt, but anyone who gets caught turns into a Beast too. Nobody sits out, and the last one caught scores."],
+    solo: ["Every critter for themselves", "No Beast. Blow each other up until one is left. The walls close in after a minute."],
+  };
+
+  /* ----- Pixel art ----- */
+  const INKS = { K: "#0A0E1C", W: "#FFFFFF", R: "#FF3B4E", Y: "#FFE066", B: "#6B2FA0", V: "#8E4FCB", N: "#4A1D73", w: "#A8703A", l: "#D39A56", d: "#6E4322", g: "#B9C4DA", s: "#59657F", o: "#FF8A1F", f: "#FFF6D6" };
+  const CRITTER = [
+    "..K......K..",
+    ".KCK....KCK.",
+    ".KCCKKKKCCK.",
+    ".KCLCCCCCCK.",
+    "KCLCCCCCCCCK",
+    "KCCCCCCCCCCK",
+    "KCCCCCCCCCCK",
+    "KCCCCCCCCCCK",
+    "KCCCCCCCCCDK",
+    ".KCCCCCCCDK.",
+    ".KDCCCCCDDK.",
+  ];
+  const CRITTER_FEET = [["..KDDKKDDK..", "..KKK..KKK.."], ["..KDDKKKK...", "..KKK......."], ["...KKKKDDK..", ".......KKK.."]];
+  const BEAST = [
+    ".KK..........KK.",
+    "KCCK........KCCK",
+    "KCCCK.KKKK.KCCCK",
+    ".KCCCKBBBBKCCCK.",
+    "..KKKVBBBBBKKK..",
+    "..KVVBBBBBBBBK..",
+    ".KVBBBBBBBBBBBK.",
+    ".KBBBBBBBBBBBBK.",
+    ".KBBBBBBBBBBBBK.",
+    "KVBKKKKKKKKKKBBK",
+    "KBBKWKWKKWKWKBBK",
+    "KBBKKKKKKKKKKBNK",
+    "KBBBKWKWWKWKBBNK",
+    ".KBBBBBBBBBBNNK.",
+  ];
+  const BEAST_FEET = [["..KNNNK..KNNNK..", "..KKKK....KKKK.."], ["..KNNNK..KKKK...", "..KKKK.........."], ["...KKKK..KNNNK..", "..........KKKK.."]];
+  const KEG = ["....KKKK....", "..KKlllwKK..", ".KgggggggsK.", ".KwllwwwwdK.", "KwllwwwwwwdK", "KgggggggggsK", "KwllwwwwwwdK", "KwllwwwwwwdK", ".KgggggggsK.", ".KwwwwwwddK.", "..KKdddddK..", "....KKKKK..."];
+  const PICKUPS = {
+    boots: ["..........", ".YYYY.....", ".YooY.....", ".YooY.....", ".YooY.....", ".YoooYYY..", ".YooooooY.", ".YYYYYYYY.", "..........", ".........."],
+    blast: ["....Y.....", ".Y..Y..Y..", "..YoooY...", "..oofoo...", "YYofffoYY.", "..oofoo...", "..YoooY...", ".Y..Y..Y..", "....Y.....", ".........."],
+    keg: ["...KKKK...", "..KllwdK..", ".KggggssK.", ".KllwwddK.", ".KllwwddK.", ".KggggssK.", "..KlwddK..", "...KKKK...", "..........", ".........."],
+  };
+  const shade = (hex, by) => "#" + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * by + (by > 1 ? 40 * (by - 1) : 0)))).toString(16).padStart(2, "0")).join("");
+  function paint(rows, colour = "#FFFFFF") {
+    const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+    const x = c.getContext("2d"), ink = { ...INKS, C: colour, L: shade(colour, 1.35), D: shade(colour, .68) };
+    rows.forEach((row, j) => [...row].forEach((k, i) => { if (ink[k]) { x.fillStyle = ink[k]; x.fillRect(i, j, 1, 1); } }));
+    return c;
+  }
+  const art = {};
+  const once8 = (key, make) => art[key] ||= make();
+  const gold = () => once8("gold", () => paint(KEG.map(row => row.replace(/[gw]/g, "Y").replace(/[ld]/g, "o"))));
+  function sprite(beast, colour, face, foot) {
+    return once8(beast + colour + face + foot, () => {
+      const c = paint([...(beast ? BEAST : CRITTER), ...(beast ? BEAST_FEET : CRITTER_FEET)[foot]], colour), x = c.getContext("2d");
+      const dot = (ink, ...r) => { x.fillStyle = INKS[ink]; x.fillRect(...r); };
+      if (face !== 1) for (const side of [0, 1]) {             // eyes, looking where they're going; none from behind
+        const lx = face === 2 ? 1 : face === 4 ? -1 : 0;
+        if (beast) { const ex = (side ? 9 : 4) + lx; dot("Y", ex, 5, 3, 3); dot("R", ex + 1 + lx, 6, 1, 2); dot("K", side ? ex + 1 : ex, 5, 2, 1); }
+        else { const ex = (side ? 7 : 3) + lx; dot("W", ex, 5, 2, 3); dot("K", ex + (lx > 0 ? 1 : lx < 0 ? 0 : side ? 0 : 1), 6, 1, 2); }
+      } else if (beast) { x.fillStyle = INKS.B; x.fillRect(3, 9, 10, 4); }
+      return c;
+    });
+  }
+  function tileArt(kind) {
+    return once8("tile" + kind, () => {
+      const c = document.createElement("canvas"); c.width = c.height = T;
+      const x = c.getContext("2d"), r = (f, ...a) => { x.fillStyle = f; x.fillRect(...a); };
+      if (kind === 1) { r("#2E3750", 0, 0, 16, 16); r("#5C6A8E", 0, 0, 15, 6); r("#5C6A8E", 0, 8, 7, 6); r("#5C6A8E", 9, 8, 7, 6); r("#8493B8", 0, 0, 15, 1); r("#8493B8", 0, 8, 7, 1); r("#8493B8", 9, 8, 7, 1); r("#495473", 0, 5, 15, 1); r("#495473", 0, 13, 7, 1); r("#495473", 9, 13, 7, 1); }
+      else if (kind === 2) { r("#1B2033", 0, 0, 16, 16); r("#4F2F18", 1, 1, 14, 14); r("#A8703A", 2, 2, 12, 12); r("#D39A56", 2, 2, 12, 1); r("#D39A56", 2, 2, 1, 12); r("#6E4322", 5, 3, 1, 10); r("#6E4322", 10, 3, 1, 10); r("#C08447", 2, 6, 12, 3); r("#6E4322", 2, 9, 12, 1); r("#4F2F18", 3, 7, 1, 1); r("#4F2F18", 12, 7, 1, 1); }
+      else { r(kind ? "#20263B" : "#1B2033", 0, 0, 16, 16); r("#161A2A", 15, 0, 1, 16); r("#161A2A", 0, 15, 16, 1); r("#293049", 3, 4, 2, 1); r("#293049", 10, 11, 2, 1); }
+      return c;
+    });
+  }
+
+  /* ----- The cellar ----- */
+  const SPOTS = [[1, 1], [W - 2, H - 2], [W - 2, 1], [1, H - 2], [7, 1], [13, H - 2], [13, 1], [7, H - 2], [1, 5], [W - 2, 5]], LAIR = [11, 5];
+  let sim = null;                                             // everything that moves lives here, not in room.state
+  function layout(even) {
+    for (;;) {
+      const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => x === 0 || y === 0 || x === W - 1 || y === H - 1 || (x % 2 === 0 && y % 2 === 0 && Math.random() < .85) ? 1 : 0));
+      for (let i = 0; i < 9; i++) {                            // a few longer walls, mirrored so no corner has it easier
+        const x = 2 + Math.floor(Math.random() * (W - 4)), y = 2 + Math.floor(Math.random() * (H - 4));
+        if ((x + y) % 2 && ![...SPOTS, LAIR].some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2)) { g[y][x] = 1; g[H - 1 - y][W - 1 - x] = 1; }
+      }
+      if (even) for (let k = 0; k < H * W / 2; k++) g[H - 1 - Math.floor(k / W)][W - 1 - k % W] = g[Math.floor(k / W)][k % W];
+      const seen = new Set(["1,1"]), todo = [[1, 1]];
+      while (todo.length) { const [x, y] = todo.pop(); for (const [dx, dy] of DIR.slice(1)) { const k = (x + dx) + "," + (y + dy); if (!g[y + dy][x + dx] && !seen.has(k)) { seen.add(k); todo.push([x + dx, y + dy]); } } }
+      if (seen.size === g.flat().filter(c => !c).length) return g;
+    }
+  }
+
+  function begin(room) {
+    const s = room.state, players = shuffle(room.online());
+    if (players.length < 2) return;
+    s.bag = (s.bag || []).filter(id => players.some(p => p.id === id));      // everyone gets a turn before anyone gets a second one
+    if (!s.bag.length) s.bag = players.map(p => p.id);
+    const chosen = s.mode === "solo" ? null : s.bag.splice(Math.floor(Math.random() * s.bag.length), 1)[0];
+    const grid = layout(), clear = [...SPOTS, LAIR].flatMap(([x, y]) => [[x, y], [x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]);
+    for (const [x, y] of [...SPOTS, LAIR]) grid[y][x] = 0;
+    grid.forEach((row, y) => row.forEach((c, x) => { if (!c && Math.random() < RULES.crates && !clear.some(([a, b]) => a === x && b === y)) row[x] = 2; }));
+    const ring = []; for (let r = 1; r < H / 2; r++) { for (let x = r; x < W - r; x++) ring.push([x, r]); for (let y = r + 1; y < H - r; y++) ring.push([W - 1 - r, y]); for (let x = W - 2 - r; x >= r; x--) ring.push([x, H - 1 - r]); for (let y = H - 2 - r; y > r; y--) ring.push([r, y]); }
+    s.round++; s.phase = "play"; s.result = null;
+    sim = { room, game: "beast", round: s.round, mode: s.mode, t: s.mode === "solo" ? -3 : -5.6, chosen, grid, kegs: [], flames: [], pickups: [], puffs: [], ring, dirty: true, last: 0, spare: 0, over: false, started: players.length, len: Math.max(25, Math.round(RULES.roundBase + RULES.roundEach * (players.length - 1))),
+      ents: players.map((p, i) => ({ id: p.id, name: p.name, colour: p.colour, x: SPOTS[i % 10][0], y: SPOTS[i % 10][1], dir: 0, face: 3, beast: false, alive: true, hp: 0, stun: 0, safe: 0, kegs: s.mode === "solo" ? 1 : RULES.startKegs, range: 2, boots: 0, dash: 0, cool: 0, smash: 0, step: 0, act: false, got: 0 })) };
+    room.changed();
+    requestAnimationFrame(loop);
+  }
+  // Keg heist: same cellar, two teams, and a golden keg at each end
+  const home = t => [t ? W - 2 : 1, 5], ROWS = [5, 3, 7, 1, 9], STEALS = 3;
+  function beginHeist(room) {
+    fairTeams(room, 1);
+    room.state = { ...teamGame(room, 1), phase: "play", mode: "heist", round: Date.now() % 1e9 }; const s = room.state, grid = layout(true);
+    for (let y = 1; y < H - 1; y++) for (let x = 3; x < W - 3; x++) if (y * W + x < H * W / 2 && !grid[y][x] && !grid[H - 1 - y][W - 1 - x] && Math.random() < .3) grid[y][x] = grid[H - 1 - y][W - 1 - x] = 2;
+    sim = { room, game: "heist", round: s.round, mode: "heist", t: -3, chosen: null, grid, kegs: [], flames: [], pickups: [], puffs: [], ring: [], dirty: true, last: 0, spare: 0, over: false, len: 120, flags: [{ by: null }, { by: null }],
+      ents: [0, 1].flatMap(t => here(room, crew(s, t)).map((id, i) => { const p = room.player(id); return { id, name: p.name, colour: p.colour, team: t, row: ROWS[i % 5], x: home(t)[0], y: ROWS[i % 5], dir: 0, face: t ? 4 : 2, beast: false, alive: true, hp: 0, stun: 0, safe: 0, kegs: 1, range: 2, boots: 0, dash: 0, cool: 0, smash: 0, step: 0, act: false, got: 0 }; })) };
+    room.sound.open(); room.changed(); requestAnimationFrame(loop);
+  }
+  const letGo = e => { if (sim.flags) for (const f of sim.flags) if (f.by === e.id) { f.by = null; sim.tell = true; } };
+  function heist() {
+    const s = sim.room.state, near = (e, [x, y]) => Math.hypot(e.x - x, e.y - y) < .62;
+    for (const e of sim.ents) {
+      const f = sim.flags[1 - e.team]; if (e.stun > 0) continue;
+      if (!f.by && near(e, home(1 - e.team))) { f.by = e.id; sim.tell = true; sound.up(); }
+      if (f.by === e.id && near(e, home(e.team))) { f.by = null; e.got++; s.score[e.team]++; sim.tell = true; sound.right(); sim.puffs.push({ x: e.x, y: e.y, t: .8, c: TEAMS[e.team].colour }); }
+      for (const o of sim.ents) if (o.team !== e.team && o.stun <= 0 && e.safe <= 0 && (o.team ? e.x > 10.4 : e.x < 9.6) && near(e, [o.x, o.y])) {      // caught on the other team's side: straight back home
+        sim.puffs.push({ x: e.x, y: e.y, t: .6, c: e.colour }); letGo(e); [e.x] = home(e.team); e.y = e.row; e.stun = 1.2; e.safe = 2.2; sound.tone(300, 0, .25, "square", .1, 90); break;
+      }
+    }
+  }
+  const ent = id => sim?.ents.find(e => e.id === id);
+  const free = (e, x, y) => sim.grid[y][x] === 0 && !sim.kegs.some(k => k.x === x && k.y === y && !k.in.has(e.id));
+  const speed = e => e.beast ? (e.dash > 0 ? RULES.dash : RULES.beast + RULES.rage * Math.max(0, sim.t) / sim.len) : (RULES.critter + e.boots * RULES.boots) * (sim.flags?.some(f => f.by === e.id) ? .86 : 1);
+
+  function breakCrate(x, y) {
+    sim.grid[y][x] = 0; sim.dirty = true; sim.puffs.push({ x, y, t: .35, c: "#D39A56" });
+    if (Math.random() < .32) sim.pickups.push({ x, y, kind: ["boots", "blast", "keg"][Math.floor(Math.random() * 3)] });
+  }
+  function move(e, dist, dt) {
+    const [dx, dy] = DIR[e.dir];
+    if (!dx && !dy) { e.smash = 0; return; }
+    e.face = e.dir; e.step += dist;
+    const along = dx ? "x" : "y", side = dx ? "y" : "x", way = dx || dy, open = (a, b) => dx ? free(e, a, b) : free(e, b, a);
+    const c = Math.round(e[along]); let r = Math.round(e[side]);
+    if (!open(c + way, r)) {                                   // near a corner? slide into the gap
+      const near = r + Math.sign(e[side] - r);
+      if (Math.abs(e[side] - r) > .08 && open(c, near) && open(c + way, near)) r = near;
+    }
+    const off = e[side] - r;
+    if (off) { const m = Math.min(dist, Math.abs(off)); e[side] = m === Math.abs(off) ? r : e[side] - Math.sign(off) * m; dist -= m; }
+    let to = e[along] + way * dist;
+    if ((to - c) * way > 0 && !open(c + way, r)) {
+      to = c;
+      const [bx, by] = dx ? [c + way, r] : [r, c + way];
+      if (e.beast && sim.grid[by][bx] === 2) { e.smash += dt; if (e.smash > RULES.smash || e.dash > 0) { e.smash = 0; breakCrate(bx, by); sound.tone(140, 0, .12, "square", .1, 60); } }
+    } else e.smash = 0;
+    e[along] = to;
+  }
+  function act(e) {
+    if (e.beast) { if (e.cool <= 0) { e.dash = RULES.dashFor; e.cool = RULES.dashEvery; sound.tone(220, 0, .22, "sawtooth", .1, 660); } return; }
+    const x = Math.round(e.x), y = Math.round(e.y);
+    if (sim.kegs.filter(k => k.by === e.id).length >= e.kegs || sim.kegs.some(k => k.x === x && k.y === y)) return;
+    sim.kegs.push({ x, y, by: e.id, range: e.range, fuse: FUSE, in: new Set(sim.ents.filter(o => o.alive && Math.abs(o.x - x) < .95 && Math.abs(o.y - y) < .95).map(o => o.id)) });
+    sound.tone(330, 0, .07, "square", .08);
+  }
+  function burst(k) {
+    sim.kegs.splice(sim.kegs.indexOf(k), 1);
+    const flame = (x, y) => sim.flames.push({ x, y, t: FLAME, by: k.by });
+    flame(k.x, k.y);
+    for (const [dx, dy] of DIR.slice(1)) for (let i = 1; i <= k.range; i++) {
+      const x = k.x + dx * i, y = k.y + dy * i;
+      if (sim.grid[y][x] === 1) break;
+      flame(x, y);
+      const next = sim.kegs.find(o => o.x === x && o.y === y); if (next) next.fuse = Math.min(next.fuse, .08);
+      if (sim.grid[y][x] === 2) { breakCrate(x, y); break; }
+    }
+    sound.tone(150, 0, .4, "sawtooth", .16, 35); sound.tone(70, 0, .35, "square", .1, 30);
+  }
+  function knockOut(e, by) {
+    const other = by && by !== e ? by : null;
+    if (other) { other.got++; if (other.beast) { other.stun = Math.max(other.stun, RULES.afterCatch); other.safe = Math.max(other.safe, RULES.afterCatch); other.dash = 0; } }
+    sim.puffs.push({ x: e.x, y: e.y, t: .7, c: e.colour });
+    if (sim.mode === "spread") { sim.lasted = e.id; e.beast = true; e.stun = 2; e.safe = 2.5; e.kegs = 1; } else e.alive = false;
+    sound.wrong(); sim.tell = true;
+  }
+
+  function tick(dt) {
+    const before = sim.t; sim.t += dt;
+    if (before < REVEAL && sim.t >= REVEAL && sim.chosen) {
+      const b = ent(sim.chosen);
+      if (b) { b.beast = true; sim.puffs.push({ x: b.x, y: b.y, t: .6, c: b.colour }); [b.x, b.y] = LAIR; b.hp = RULES.hearts + Math.floor((sim.started - 1) / RULES.perHeart); sim.puffs.push({ x: b.x, y: b.y, t: .8, c: b.colour }); }
+      sound.tone(90, 0, .8, "sawtooth", .16, 50); sim.tell = true;
+    }
+    if (before < REVEAL && sim.chosen && Math.floor(before * 9) !== Math.floor(sim.t * 9)) sound.tone(500 + Math.random() * 300, 0, .04, "square", .06);
+    for (const n of [-3, -2, -1]) if (before < n && sim.t >= n) sound.tone(440, 0, .1, "square", .12);
+    if (before < 0 && sim.t >= 0) sound.tone(880, 0, .3, "square", .14);
+    for (const p of [...sim.puffs]) if ((p.t -= dt) <= 0) sim.puffs.splice(sim.puffs.indexOf(p), 1);
+    if (sim.t < 0) return;
+
+    for (const e of sim.ents) {
+      if (!e.alive) continue;
+      if (!sim.room.player(e.id)?.online) e.dir = 0;
+      for (const k of ["stun", "safe", "dash", "cool"]) e[k] = Math.max(0, e[k] - dt);
+      if (e.stun > 0 || (e.id === sim.chosen && sim.t < RULES.headStart)) { e.act = false; continue; }
+      if (e.act) { e.act = false; act(e); }
+      move(e, speed(e) * dt, dt);
+      for (const k of sim.kegs) if (k.in.has(e.id) && (Math.abs(e.x - k.x) >= .95 || Math.abs(e.y - k.y) >= .95)) k.in.delete(e.id);
+      const i = sim.pickups.findIndex(p => Math.abs(p.x - e.x) < .6 && Math.abs(p.y - e.y) < .6);
+      if (i >= 0) {
+        const [p] = sim.pickups.splice(i, 1);
+        if (!e.beast) { if (p.kind === "boots") e.boots = Math.min(3, e.boots + 1); if (p.kind === "blast") e.range = Math.min(6, e.range + 1); if (p.kind === "keg") e.kegs = Math.min(4, e.kegs + 1); sound.up(); }
+      }
+    }
+    for (const k of [...sim.kegs]) if (sim.kegs.includes(k) && (k.fuse -= dt) <= 0) burst(k);
+    for (const f of [...sim.flames]) if ((f.t -= dt) <= 0) sim.flames.splice(sim.flames.indexOf(f), 1);
+    for (const e of sim.ents) {
+      if (!e.alive || e.safe > 0) continue;
+      const f = sim.flames.find(f => Math.abs(f.x - e.x) < .62 && Math.abs(f.y - e.y) < .62);
+      if (!f) continue;
+      if (!e.beast && sim.mode === "solo") knockOut(e, ent(f.by));
+      else if (!e.beast) { letGo(e); e.stun = RULES.daze; e.safe = RULES.daze + .8; sound.tone(300, 0, .2, "square", .08, 90); }     // with a Beast about, kegs only daze you
+      else {
+        e.stun = RULES.stun; e.safe = RULES.stun + 1.6; e.dash = 0; sound.tone(600, 0, .3, "square", .12, 120);
+        if (sim.mode === "beast" && --e.hp <= 0) { e.alive = false; sim.slayer = f.by; sim.puffs.push({ x: e.x, y: e.y, t: 1, c: e.colour }); }
+        sim.tell = true;
+      }
+    }
+    for (const b of sim.ents) if (b.alive && b.beast && b.stun <= 0 && (b.id !== sim.chosen || sim.t >= RULES.headStart))
+      for (const e of sim.ents) if (e.alive && !e.beast && e.id !== b.id && Math.hypot(e.x - b.x, e.y - b.y) < .62) knockOut(e, b);
+    if (sim.mode === "heist") { heist(); if (Math.max(...sim.room.state.score) >= STEALS || sim.t >= sim.len) { sim.over = true; draw(); teamEnd(sim.room, sim.ents.map(e => [e.id, e.got, e.got === 1 ? "a steal" : e.got + " steals"])); } return; }
+    if (sim.mode === "solo" && sim.t > CLOSE_AT) while (sim.ring.length && sim.t - CLOSE_AT > (sim.closed || 0) * .33) {
+      const [x, y] = sim.ring.shift(); sim.closed = (sim.closed || 0) + 1;
+      sim.grid[y][x] = 1; sim.dirty = true;
+      sim.kegs = sim.kegs.filter(k => k.x !== x || k.y !== y); sim.pickups = sim.pickups.filter(p => p.x !== x || p.y !== y);
+      for (const e of sim.ents) if (e.alive && Math.round(e.x) === x && Math.round(e.y) === y) knockOut(e, null);
+    }
+    const critters = sim.ents.filter(e => e.alive && !e.beast);
+    if (sim.mode === "solo" ? critters.length <= 1 : !critters.length || sim.slayer || sim.t >= sim.len) finish(critters);
+  }
+
+  function finish(left) {
+    const { room, mode, ents, chosen, slayer } = sim, s = room.state, b = ent(chosen), won = [];
+    sim.over = true;
+    const give = (e, n, why) => { if (n) { const x = won.find(w => w.id === e.id) || won[won.push({ id: e.id, name: e.name, n: 0, why: [] }) - 1]; x.n += n; x.why.push(why); } };
+    const some = (n, one, many) => n === 1 ? one : n + " " + many;
+    let title;
+    if (mode === "solo") {
+      title = left.length ? left[0].name + " is the last one standing!" : "Nobody made it out!";
+      if (left[0]) give(left[0], 5, "last one standing");
+      ents.forEach(e => give(e, e.got, some(e.got, "a knockout", "knockouts")));
+    } else {
+      title = slayer ? "The Beast has been blown up!" : left.length ? (left.length === 1 ? left[0].name + " survived!" : left.length + " critters survived!") : (mode === "spread" ? ent(sim.lasted).name + " held out the longest!" : b.name + " got everyone!");
+      left.forEach(e => give(e, 3, "survived"));
+      if (slayer && ent(slayer)) give(ent(slayer), 2, "blew up the Beast");
+      ents.forEach(e => { if (mode === "spread" || e === b) give(e, e.got, some(e.got, "a catch", "catches")); });
+      if (!left.length && !slayer) mode === "spread" ? give(ent(sim.lasted), 3, "last one caught") : give(b, 2, "a clean sweep");
+    }
+    won.sort((x, y) => y.n - x.n).forEach(w => room.addPoints(w.id, w.n));
+    s.phase = "over"; s.result = { title, won: won.map(w => ({ id: w.id, name: w.name, n: w.n, why: w.why.join(", ") })), alive: left.map(e => e.id) };
+    sound.right(); draw(); room.changed();
+  }
+
+  /* ----- Drawing it ----- */
+  let canvas = null, floor = null;
+  const hud = { who: h("b"), clock: h("b", { class: "ticks", role: "timer" }), left: h("b") };
+  const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  function screen() {
+    if (!canvas) { canvas = h("canvas", { class: "pixels", width: W * T * S, height: H * T * S, role: "img", "aria-label": "The cellar" }); floor = document.createElement("canvas"); floor.width = W * T; floor.height = H * T; }
+    return canvas;
+  }
+  function draw() {
+    const x = screen().getContext("2d"), px = (img, cx, cy, up = 0) => x.drawImage(img, Math.round(cx * T + T / 2 - img.width / 2), Math.round(cy * T + T / 2 - img.height / 2 - up));
+    if (sim.dirty) { sim.dirty = false; const f = floor.getContext("2d"); sim.grid.forEach((row, j) => row.forEach((c, i) => f.drawImage(tileArt(c || ((i + j) % 2 ? 0 : "b")), i * T, j * T))); }
+    x.setTransform(S, 0, 0, S, 0, 0); x.imageSmoothingEnabled = false;
+    x.drawImage(floor, 0, 0);
+    if (sim.flags) [0, 1].forEach(t => {                     // each side's half, base and golden keg
+      x.globalAlpha = .1; x.fillStyle = TEAMS[t].colour; x.fillRect(t ? W * T / 2 : 0, 0, W * T / 2, H * T); x.globalAlpha = 1;
+      const [bx, by] = home(t), f = sim.flags[t]; x.strokeStyle = TEAMS[t].colour; x.lineWidth = 1; x.strokeRect(bx * T + 1.5, by * T + 1.5, T - 3, T - 3); if (!f.by) px(gold(), bx, by);
+    });
+    for (const p of sim.pickups) px(once8(p.kind, () => paint(PICKUPS[p.kind])), p.x, p.y, Math.sin(sim.t * 5 + p.x) > 0 ? 1 : 0);
+    for (const k of sim.kegs) {
+      px(once8("kegs", () => paint(KEG)), k.x, k.y, k.fuse < .8 && Math.floor(k.fuse * 12) % 2 ? 1 : 0);
+      x.fillStyle = Math.floor(k.fuse * 14) % 2 ? "#FFE066" : "#FF8A1F"; x.fillRect(k.x * T + 9, k.y * T + 1, 2, 2); x.fillStyle = "#FFFFFF"; x.fillRect(k.x * T + 10, k.y * T, 1, 1);
+    }
+    for (const f of sim.flames) {                              // beer foam and fire
+      const g = f.t / FLAME, m = Math.round((1 - g) * 5), X = f.x * T, Y = f.y * T;
+      x.fillStyle = "#FF8A1F"; x.fillRect(X + m, Y + m, T - m * 2, T - m * 2); x.fillStyle = "#FFC93B"; x.fillRect(X + m + 2, Y + m + 1, T - m * 2 - 4, T - m * 2 - 2); x.fillStyle = "#FFF6D6"; x.fillRect(X + m + 4, Y + m + 4, Math.max(1, T - m * 2 - 8), Math.max(1, T - m * 2 - 8));
+    }
+    const showing = [...sim.ents].filter(e => e.alive).sort((a, b) => a.y - b.y);
+    for (const e of showing) {
+      const foot = e.dir && sim.t >= 0 && e.stun <= 0 ? 1 + Math.floor(e.step * 3) % 2 : 0, up = e.beast ? 2 : 1;
+      if (sim.flags) { x.fillStyle = TEAMS[e.team].colour; x.fillRect(Math.round(e.x * T) + 1, Math.round(e.y * T) + 13, 14, 3); }
+      if (e.beast && e.dash > 0) { x.globalAlpha = .35; px(sprite(true, e.colour, e.face, 0), e.x - DIR[e.face][0] * .7, e.y - DIR[e.face][1] * .7, up); x.globalAlpha = 1; }
+      if (e.safe > 0 && e.stun <= 0 && Math.floor(sim.t * 12) % 2) x.globalAlpha = .45;
+      px(sprite(e.beast, e.colour, e.stun > 0 ? 3 : e.face, foot), e.x, e.y, up); x.globalAlpha = 1;
+      if (sim.flags?.[1 - e.team].by === e.id) px(gold(), e.x, e.y, 13);
+      if (e.stun > 0) for (let i = 0; i < 3; i++) { const a = sim.t * 5 + i * 2.1; x.fillStyle = "#FFE066"; x.fillRect(Math.round(e.x * T + 7 + Math.cos(a) * 7), Math.round(e.y * T - 2 + Math.sin(a) * 2), 2, 2); }
+    }
+    for (const p of sim.puffs) for (let i = 0; i < 8; i++) { const a = i * .785, d = (1 - p.t) * 14 + 3; x.fillStyle = i % 2 ? p.c : "#FFFFFF"; x.fillRect(Math.round(p.x * T + 8 + Math.cos(a) * d) - 1, Math.round(p.y * T + 8 + Math.sin(a) * d) - 1, 3, 3); }
+
+    x.setTransform(1, 0, 0, 1, 0, 0); x.textAlign = "center"; x.textBaseline = "alphabetic"; x.lineJoin = "round";
+    const word = (t, cx, cy, size, fill) => { x.font = size + 'px "Press Start 2P", monospace'; x.lineWidth = Math.max(5, size / 4); x.strokeStyle = "#0A0E1C"; x.strokeText(t, cx, cy); x.fillStyle = fill; x.fillText(t, cx, cy); };
+    const P = T * S;
+    for (const e of showing) word(e.name, Math.min(W * P - e.name.length * 8, Math.max(e.name.length * 8, (e.x + .5) * P)), (e.y - (e.beast ? .2 : .06)) * P, 15, e.colour);
+    const cx = W * P / 2, cy = H * P * .3;
+    if (sim.t < REVEAL && sim.chosen) { word("AND THE BEAST IS", cx, cy - 60, 34, "#FFFFFF"); const all = sim.ents, e = sim.t > REVEAL - .7 ? ent(sim.chosen) : all[Math.floor(sim.t * 9 + 900) % all.length]; word(e.name + (sim.t > REVEAL - .7 ? "!" : "?"), cx, cy + 30, 64, e.colour); }
+    else if (sim.t < 0) word(String(Math.min(3, Math.ceil(-sim.t))), cx, cy + 50, 140, "#FFE066");
+    else if (sim.t < .9) word(!sim.chosen ? "GO!" : "RUN!", cx, cy + 50, 120, "#FFE066");
+
+    if (sim.flags) { const [a, b] = sim.room.state.score, n = Math.max(0, Math.ceil(sim.len - Math.max(0, sim.t))); put(hud.who, TEAMS[0].name + " " + a); put(hud.left, b + " " + TEAMS[1].name); put(hud.clock, Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")); return; }
+    const b = ent(sim.chosen), alive = sim.ents.filter(e => e.alive && !e.beast).length, secs = Math.max(0, Math.ceil(sim.mode === "solo" ? CLOSE_AT - Math.max(0, sim.t) : sim.len - Math.max(0, sim.t)));
+    put(hud.who, sim.t < REVEAL && b ? "Who's the Beast?" : !b ? "Last one standing" : sim.mode === "beast" ? b.name + " is the Beast " + "♥".repeat(Math.max(0, b.hp)) : b.name + " started it");
+    put(hud.clock, sim.mode === "solo" && !secs ? "Walls closing!" : Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0"));
+    put(hud.left, alive + (sim.mode === "solo" ? " standing" : alive === 1 ? " survivor" : " survivors"));
+  }
+  function loop(now) {
+    const room = sim?.room;
+    if (!room || room.gameId !== sim.game || room.state.phase !== "play" || room.state.round !== sim.round || sim.over) return;
+    sim.spare = Math.min(.15, sim.spare + Math.min(.15, (now - (sim.last || now)) / 1000)); sim.last = now;
+    while (sim.spare >= 1 / 60 && !sim.over) { tick(1 / 60); sim.spare -= 1 / 60; }
+    if (sim.over) return;
+    draw();
+    if (sim.tell) { sim.tell = false; room.changed(); }
+    requestAnimationFrame(loop);
+  }
+  function parade(room) {                                      // everyone lined up on the setup screen, with a Beast behind them
+    const ps = room.players, c = h("canvas", { class: "pixels parade", width: (ps.length + 2) * 18, height: 18, role: "img", "aria-label": "The players as critters" }), x = c.getContext("2d");
+    x.drawImage(sprite(true, "#F0E6D2", 2, 1), 2, 1);
+    ps.forEach((p, i) => x.drawImage(sprite(false, p.colour, 2, 1 + i % 2), 30 + i * 18, 4));
+    c.style.width = `min(100%, ${(ps.length + 2) * 4.2}rem)`;
+    return c;
+  }
+
+  /* ----- Phone: a thumb pad and one button ----- */
+  function controls(phone) {
+    const L = phone.local;
+    if (L.pad8) return L.pad8;
+    const pad = h("div", { class: "dpad", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")), say = h("p", { class: "say", role: "status" }), btn = h("button", { class: "fire", "aria-label": "Action" }), left = h("div", { class: "thumb" }, pad);
+    const el = h("div", { class: "ctrl", "data-live": true, oncontextmenu: e => e.preventDefault() }, say, left, h("div", { class: "thumb" }, btn));
+    const me = L.pad8 = { el, say, btn, dir: 0, role: "", steer(d) { if (d === me.dir) return; me.dir = d; pad.dataset.dir = d; phone.stream({ d }); } };
+    let id = null;
+    const aim = e => {
+      const b = pad.getBoundingClientRect(), dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2, ax = Math.abs(dx), ay = Math.abs(dy);
+      if (Math.max(ax, ay) < 12) return;
+      const flat = me.dir === 2 || me.dir === 4 ? ax * 1.25 > ay : ax > ay * 1.25;     // a little sticky, so thumbs don't flicker between two ways
+      me.steer(flat ? (dx > 0 ? 2 : 4) : (dy > 0 ? 3 : 1));
+    };
+    left.addEventListener("pointerdown", e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; left.setPointerCapture(id); aim(e); });
+    left.addEventListener("pointermove", e => { if (e.pointerId === id) aim(e); });
+    left.addEventListener("lostpointercapture", e => { if (e.pointerId === id) { id = null; me.steer(0); } });
+    me.fire = () => { if (me.role === "beast") { if (btn.classList.contains("cool")) return; btn.classList.add("cool"); setTimeout(() => btn.classList.remove("cool"), RULES.dashEvery * 1000); } navigator.vibrate?.(15); phone.stream({ a: 1 }); };
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); me.fire(); });
+    return me;
+  }
+  const KEYS = { ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, ArrowLeft: 4, w: 1, d: 2, s: 3, a: 4 }, down = [];
+  for (const type of ["keydown", "keyup"]) document.addEventListener(type, e => {       // for anyone playing on a laptop
+    const pad = phone.local.pad8; if (!pad?.el.isConnected) return;
+    if (e.key === " ") { e.preventDefault(); if (type === "keydown" && !e.repeat) pad.fire(); return; }
+    const d = KEYS[e.key] || KEYS[e.key.toLowerCase()]; if (!d) return;
+    e.preventDefault(); const i = down.indexOf(d); if (i >= 0) down.splice(i, 1); if (type === "keydown") down.push(d);
+    pad.steer(down[down.length - 1] || 0);
+  });
+  function dress(pad, d) {
+    if (pad.role !== d.role) { if (pad.role) navigator.vibrate?.(d.role === "beast" ? [80, 60, 200] : 200); pad.role = d.role; pad.btn.classList.remove("cool"); }
+    pad.el.classList.toggle("beastly", d.role === "beast");
+    put(pad.btn, d.role === "beast" ? "Dash" : "Keg");
+    put(pad.say, d.team ? (d.carry ? "You've got it! Get it home!" : d.team + ". Steal the other golden keg!") : d.soon ? "Get ready…" : d.role === "beast" ? "You're the Beast! Catch them." : d.beast ? "Run! " + d.beast + " is the Beast." : "Blow up the others. Not yourself.");
+  }
+
+  const HEIST = ["Two teams, one golden keg each. Grab the other team's keg and get it back to your end.", "If you're touched on their side, you're sent home. Exploding kegs daze everyone, and make a thief drop the loot. First to 3 wins."];
+  addGame({
+    id: "heist", kind: "8-bit", name: "Keg heist", minPlayers: 2, how: HEIST, blurb: "Teams. 8-bit capture the keg. Best with 4 or more.",
+    start: room => (fairTeams(room, 1), { phase: "setup" }), auto(room) { sortTeams(room, true); beginHeist(room); }, look: () => sim,
+    resume(room) { if (room.state.phase === "play") room.state = { phase: "setup" }; },
+    renamed(old, id) { const e = ent(old); if (e) e.id = id; sim?.flags?.forEach(f => { if (f.by === old) f.by = id; }); },
+    onStream(room, player, m) { const e = room.state.phase === "play" && ent(player.id); if (!e || !m) return; if (DIR[m.d]) e.dir = m.d; if (m.a) e.act = true; },
+    hostScreen(room) {
+      const s = room.state, slow = room.slow().map(p => p.name); if (s.phase === "setup") return teamIntro(room, "Keg heist", HEIST, () => beginHeist(room), 1, slow.length > 0 && h("p", { class: "note" }, slow.join(", ") + (slow.length === 1 ? " is" : " are") + " on the slower backup connection, so their moves will lag."));
+      if (s.phase === "over" && !sim) return teamOver(room, () => beginHeist(room));
+      return h("main", { class: "stage tight arcade" }, h("div", { class: "hud" }, hud.who, hud.clock, hud.left), h("div", { class: "arena" }, screen(), s.phase === "over" && h("div", { class: "verdict" }, h("h1", { class: "title" }, s.title), h("p", {}, wonLine(s.won)), !room.auto && h("div", { class: "row" }, h("button", { class: "btn", id: "go", "data-key": " ", onclick: () => beginHeist(room) }, "Play again", h("kbd", {}, "Space")), h("button", { class: "btn quiet", onclick: () => { room.state = { phase: "setup" }; room.changed(); } }, "Change the teams")))));
+    },
+    phoneData(room, player) { const s = room.state, e = s.phase === "play" && ent(player.id), d = { phase: s.phase }; if (s.phase === "play") { d.round = s.round; d.role = e ? "critter" : "watch"; if (e) { d.team = TEAMS[e.team].name; d.carry = sim.flags[1 - e.team].by === e.id; } } if (s.phase === "over") d.title = s.title; return d; },
+    phoneUpdate(d, phone) { if (d.phase !== "play" || d.role !== "critter" || phone.local.round8 !== d.round) return false; dress(phone.local.pad8, d); return true; },
+    phoneScreen(d, phone) { if (d.phase === "setup") return mid("Keg heist", h("p", {}, "Wait for the host to sort the teams.")); if (d.phase === "over") return mid(d.title); if (d.role === "watch") return mid("Next round", h("p", {}, "You'll be in when this one finishes.")); if (phone.local.round8 !== d.round) { phone.local.round8 = d.round; phone.local.pad8 = null; } const pad = controls(phone); dress(pad, d); return pad.el; },
+  });
+
+  addGame({
+    id: "beast", kind: "8-bit",
+    name: "Cellar Beast",
+    blurb: "8-bit chase. One random player is the Beast, and everyone else has exploding kegs.",
+    minPlayers: 2,
+
+    start: () => ({ phase: "setup", mode: "beast", round: 0, bag: [], result: null }),
+    resume(room) { if (room.state.phase === "play") { room.state.phase = "setup"; room.state.cut = true; } if (room.state.phase === "over" && !sim) room.state.phase = "setup"; },
+    renamed(old, id) { const e = ent(old); if (e) { e.id = id; if (sim.chosen === old) sim.chosen = id; } },
+    how: ["One player turns into the Beast and hunts the rest. Move with the pad, and drop kegs to stun the Beast.", "The Beast smashes crates by walking into them, and can dash. Survive until time runs out."],
+    auto(room) { const n = room.online().length; room.state.mode = n < 4 ? "solo" : ["beast", "beast", "spread", "solo"][Math.floor(Math.random() * 4)]; begin(room); },
+    look: () => sim, step: tick, rules: RULES,                               // for testing
+
+    onStream(room, player, m) {
+      const e = room.state.phase === "play" && ent(player.id);
+      if (!e || !m) return;
+      if (DIR[m.d]) e.dir = m.d;
+      if (m.a) e.act = true;
+    },
+
+    hostScreen(room) {
+      const s = room.state, start = label => h("button", { class: "btn", id: "go", "data-key": " ", disabled: room.online().length < 2, onclick: () => { s.cut = false; begin(room); } }, label, h("kbd", {}, "Space"));
+      if (s.phase === "setup") {
+        const slow = room.slow().map(p => p.name);
+        return h("main", { class: "stage tight" }, parade(room), h("h1", { class: "title" }, "Who's hunting who?"), room.online().length < 4 && h("p", { class: "dim" }, "The hunting games are best with 4 or more players."),
+          h("div", { style: "display:grid;gap:.8rem" }, Object.entries(MODES).map(([k, [name, what]]) => h("label", { class: "choice", style: "align-items:start" }, h("input", { type: "radio", name: "mode", checked: s.mode === k, onchange: () => { s.mode = k; room.changed(); } }), h("span", { style: "max-width:60ch" }, h("b", {}, name + ". "), what)))),
+          h("p", { class: "dim", style: "max-width:65ch" }, "Kegs smash crates, and crates can hide boots (faster), a bigger blast or a spare keg. The Beast smashes crates by walking into them, and can dash. With a Beast around, a keg blast only leaves critters dazed, but that's a bad time to be dazed."),
+          s.cut && h("p", { class: "note" }, "That round stopped because this page was refreshed. No points were lost."),
+          slow.length > 0 && h("p", { class: "note" }, slow.join(", ") + (slow.length === 1 ? " is" : " are") + " on the slower backup connection, so their moves will lag. Same Wi-Fi as this screen, or a refresh, may fix it."),
+          h("div", { class: "row" }, start("Start the round")));
+      }
+      const r = s.phase === "over" && s.result;
+      return h("main", { class: "stage tight arcade" },
+        h("div", { class: "hud" }, hud.who, hud.clock, hud.left, !r && h("button", { class: "btn small quiet", onclick: () => { s.phase = "setup"; room.changed(); } }, "End round")),
+        h("div", { class: "arena" }, screen(), r && h("div", { class: "verdict" }, h("h1", { class: "title" }, r.title),
+          r.won.length > 0 && h("p", {}, r.won.map(w => w.name + " +" + w.n + " (" + w.why + ")").join(", ")),
+          h("div", { class: "row" }, start("Play again"), h("button", { class: "btn quiet", onclick: () => { s.phase = "setup"; room.changed(); } }, "Change the rules")))));
+    },
+
+    phoneData(room, player) {
+      const s = room.state, e = ent(player.id), d = { phase: s.phase };
+      if (s.phase === "play" && sim) { d.round = s.round; d.role = !e ? "watch" : !e.alive ? "out" : e.beast ? "beast" : "critter"; d.soon = !!sim.chosen && sim.t < REVEAL; d.beast = !d.soon && sim.chosen !== player.id && ent(sim.chosen)?.name || ""; }
+      if (s.phase === "over") { const w = s.result.won.find(x => x.id === player.id); d.title = s.result.title; d.n = w?.n || 0; d.why = w?.why || ""; }
+      return d;
+    },
+    phoneUpdate(d, phone) {                                   // change the controls in place, so a thumb that's down stays down
+      if (d.phase !== "play" || !["beast", "critter"].includes(d.role) || phone.local.round8 !== d.round) return false;
+      dress(phone.local.pad8, d); return true;
+    },
+    phoneScreen(d, phone) {
+      const mid = (big, line) => h("div", { class: "mid" }, h("h1", { class: "big", role: "status" }, big), h("p", {}, line));
+      if (d.phase === "setup") return mid("Cellar Beast", "Wait for the host to start the round.");
+      if (d.phase === "over") return mid(d.n ? "+" + d.n : "No points", d.n ? "For: " + d.why + "." : d.title);
+      if (d.role === "watch") return mid("Next round", "You'll be in when this one finishes.");
+      if (d.role === "out") return mid("You're out", "Watch the main screen, and heckle.");
+      if (phone.local.round8 !== d.round) { phone.local.round8 = d.round; phone.local.pad8 = null; }
+      const pad = controls(phone); dress(pad, d); return pad.el;
+    },
+  });
+}
+</script>
+
+<!-- Game: Too many captains -->
+<script>
+"use strict";      // keeps each game's own functions to itself
+{
+  const HOW = ["Two ships, one crew each, and everybody controls just one part: steering, rowing or the cannon.", "Sink the other ship to score. First to 3 wins. Jobs swap around every 20 seconds, so keep shouting."];
+  const W = 336, H = 176, HP = 4, LAST = 150, SWAP = 20;
+  const JOBS = { left: "Turn left", right: "Turn right", go: "Row", fire: "Fire", guard: "Shield" };
+  const SPLIT = [[], [["left", "right", "go", "fire"]], [["left", "right"], ["go", "fire"]], [["left", "right"], ["go"], ["fire"]], [["left"], ["right"], ["go"], ["fire"]], [["left"], ["right"], ["go"], ["fire"], ["guard"]]];
+  let sea = null, canvas = null, back = null;
+  const hud = { a: h("b"), clock: h("b", { class: "ticks", role: "timer" }), b: h("b") }, put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const berth = t => t ? { x: W - 45, y: H / 2, a: Math.PI } : { x: 45, y: H / 2, a: 0 };
+  function hands(room) {                                      // who does what right now
+    const s = room.state; sea.jobs = {};
+    [0, 1].forEach(t => { const on = here(room, crew(s, t)), split = SPLIT[Math.min(5, on.length)]; on.forEach((id, i) => { sea.jobs[id] = split[(i + sea.swap) % split.length]; }); });
+  }
+  function begin(room) {
+    fairTeams(room, 1);
+    room.state = { ...teamGame(room, 1), phase: "play", round: Date.now() % 1e9 }; const s = room.state;
+    sea = { room, round: s.round, t: -3.5, swap: 0, balls: [], bits: [], held: {}, last: 0, spare: 0, over: false, jobs: {}, sinks: [0, 0],
+      ships: [0, 1].map(t => ({ t, ...berth(t), vx: 0, vy: 0, hp: HP, cool: 0, guard: 0, rest: 0, sunk: 0, safe: 1 })),
+      rocks: [[W / 2, 40], [W / 2, H - 40], [W / 2 - 62, H / 2 + 34], [W / 2 + 62, H / 2 - 34], [W / 2, H / 2]].map(([x, y]) => ({ x, y, r: 9 })) };
+    hands(room); room.sound.open(); room.changed(); requestAnimationFrame(loop);
+  }
+  const has = (t, job) => Object.entries(sea.jobs).some(([id, jobs]) => sea.room.state.teams[id] === t && jobs.includes(job) && sea.held[id]?.[job]);
+  function tick(dt) {
+    const was = sea.t, { ships } = sea, s = sea.room.state; sea.t += dt;
+    for (const n of [-3, -2, -1]) if (was < n && sea.t >= n) sound.tone(440, 0, .1, "square", .12); if (was < 0 && sea.t >= 0) sound.tone(880, 0, .3, "square", .14);
+    if (sea.t < 0) return;
+    if (Math.floor(sea.t / SWAP) !== sea.swap) { sea.swap = Math.floor(sea.t / SWAP); sea.held = {}; hands(sea.room); sea.cry = 1.6; sound.tone(520, 0, .1, "square", .14); sound.tone(780, .12, .2, "square", .14); sea.tell = true; }
+    const crewed = here(sea.room, Object.keys(s.teams)).join(); if (sea.crewed !== undefined && crewed !== sea.crewed) { sea.held = {}; hands(sea.room); sea.tell = true; } sea.crewed = crewed;      // someone dropped out: share their job
+    sea.cry = Math.max(0, (sea.cry || 0) - dt);
+    for (const p of ships) {
+      for (const k of ["cool", "rest", "safe"]) p[k] = Math.max(0, p[k] - dt); p.guard = Math.max(0, p.guard - dt);
+      if (p.sunk > 0) { if ((p.sunk -= dt) <= 0) Object.assign(p, berth(p.t), { vx: 0, vy: 0, hp: HP, sunk: 0, safe: 2 }); continue; }
+      p.a += ((has(p.t, "right") ? 1 : 0) - (has(p.t, "left") ? 1 : 0)) * 2.3 * dt;
+      if (has(p.t, "go")) { p.vx += Math.cos(p.a) * 75 * dt; p.vy += Math.sin(p.a) * 75 * dt; if (Math.random() < .4) sea.bits.push({ x: p.x - Math.cos(p.a) * 9, y: p.y - Math.sin(p.a) * 9, t: .5, c: "#CFE6EE" }); }
+      if (has(p.t, "guard") && !p.rest) { p.guard = 1.6; p.rest = 6; sound.tone(300, 0, .3, "triangle", .14, 600); }
+      if (has(p.t, "fire") && !p.cool) { p.cool = .9; sea.balls.push({ t: p.t, x: p.x + Math.cos(p.a) * 17, y: p.y + Math.sin(p.a) * 17, vx: Math.cos(p.a) * 135 + p.vx * .4, vy: Math.sin(p.a) * 135 + p.vy * .4, life: 1.5 }); p.vx -= Math.cos(p.a) * 9; p.vy -= Math.sin(p.a) * 9; sound.tone(180, 0, .15, "square", .12, 60); }
+      const drag = Math.pow(.32, dt); p.vx *= drag; p.vy *= drag; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < 14 || p.x > W - 14) { p.vx *= -.6; p.x = Math.max(14, Math.min(W - 14, p.x)); } if (p.y < 14 || p.y > H - 14) { p.vy *= -.6; p.y = Math.max(14, Math.min(H - 14, p.y)); }
+      for (const o of sea.rocks) { const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1, min = o.r + 11; if (d < min) { p.x = o.x + dx / d * min; p.y = o.y + dy / d * min; const n = (p.vx * dx + p.vy * dy) / d; if (n < 0) { p.vx -= 1.5 * n * dx / d; p.vy -= 1.5 * n * dy / d; } } }
+    }
+    const [a, b] = ships, gap = Math.hypot(a.x - b.x, a.y - b.y); if (!a.sunk && !b.sunk && gap < 25) { const nx = (a.x - b.x) / (gap || 1), ny = (a.y - b.y) / (gap || 1); a.x += nx; a.y += ny; b.x -= nx; b.y -= ny; a.vx += nx * 8; a.vy += ny * 8; b.vx -= nx * 8; b.vy -= ny * 8; }
+    for (const m of [...sea.balls]) {
+      m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt; let gone = m.life <= 0 || m.x < 0 || m.y < 0 || m.x > W || m.y > H || sea.rocks.some(o => Math.hypot(m.x - o.x, m.y - o.y) < o.r + 1);
+      const p = ships[1 - m.t]; if (!gone && !p.sunk && Math.hypot(m.x - p.x, m.y - p.y) < 13) {
+        gone = true; if (p.guard > 0) sound.tone(900, 0, .1, "triangle", .15); else if (!p.safe) { p.hp--; p.safe = .5; p.vx += m.vx * .15; p.vy += m.vy * .15; sound.tone(130, 0, .25, "sawtooth", .15, 50); if (p.hp <= 0) { p.sunk = 3; sea.balls = []; for (let i = 0; i < 26; i++) sea.bits.push({ x: p.x + (Math.random() - .5) * 26, y: p.y + (Math.random() - .5) * 26, t: .5 + Math.random(), c: ["#FFC93B", "#FF8A1F", "#A8703A"][i % 3] }); s.score[m.t]++; sound.right(); sea.tell = true; } }
+      }
+      if (gone) { sea.balls = sea.balls.filter(x => x !== m); sea.bits.push({ x: m.x, y: m.y, t: .4, c: "#FFFFFF" }); }
+    }
+    for (const x of [...sea.bits]) if ((x.t -= dt) <= 0) sea.bits.splice(sea.bits.indexOf(x), 1);
+    if (Math.max(...s.score) >= 3 || sea.t >= LAST) { sea.over = true; draw(); teamEnd(sea.room); }
+  }
+  function draw() {
+    canvas ||= h("canvas", { class: "pixels", width: W, height: H, role: "img", "aria-label": "The sea" }); const x = canvas.getContext("2d"), r = (c, ...a) => { x.fillStyle = c; x.fillRect(...a); };
+    if (!back) { back = document.createElement("canvas"); back.width = W; back.height = H; const b = back.getContext("2d"); b.fillStyle = "#14506B"; b.fillRect(0, 0, W, H); for (let i = 0; i < 150; i++) { b.fillStyle = i % 3 ? "#1B6280" : "#2A7D9C"; b.fillRect(Math.floor(Math.random() * W), Math.floor(Math.random() * H), 3 + i % 4, 1); } }
+    x.drawImage(back, 0, 0);
+    for (const o of sea.rocks) { const X = Math.round(o.x), Y = Math.round(o.y); r("#0D3B50", X - 9, Y - 5, 18, 14); r("#59657F", X - 8, Y - 7, 16, 13); r("#8493B8", X - 6, Y - 8, 10, 5); r("#3A4563", X - 8, Y + 2, 16, 4); }
+    for (const b of sea.bits) r(b.c, Math.round(b.x), Math.round(b.y), 2, 2);
+    for (const p of sea.ships) {
+      if (p.sunk > 0) continue; if (p.safe > .5 && Math.floor(sea.t * 10) % 2) x.globalAlpha = .5;
+      x.save(); x.translate(Math.round(p.x), Math.round(p.y)); x.rotate(Math.round(p.a / (Math.PI / 16)) * Math.PI / 16); x.scale(1.4, 1.4); const c = TEAMS[p.t].colour;
+      r("#3A2413", -11, -6, 19, 12); r("#3A2413", 8, -4, 3, 8); r("#3A2413", 11, -2, 2, 4); r("#A8703A", -10, -5, 18, 10); r("#D39A56", -10, -5, 18, 2); r("#A8703A", 8, -3, 3, 6); r("#6E4322", -8, -1, 15, 1); r(c, -3, -8, 5, 16); r("#FFFFFF", -2, -8, 1, 16); r("#0A0E1C", 9, -1, 5, 2);
+      x.restore(); x.globalAlpha = 1; if (p.guard > 0) { x.strokeStyle = "#CFF4FF"; x.beginPath(); x.lineWidth = 1; x.arc(Math.round(p.x), Math.round(p.y), 20, 0, 7); x.stroke(); }
+      for (let i = 0; i < HP; i++) r(i < p.hp ? "#FF5A6E" : "#0D3B50", Math.round(p.x) - HP * 2 + i * 4, Math.round(p.y) - 22, 3, 3);
+    }
+    for (const m of sea.balls) { r("#0A0E1C", Math.round(m.x) - 1, Math.round(m.y) - 1, 4, 4); r("#FFFFFF", Math.round(m.x), Math.round(m.y), 1, 1); }
+    const s = sea.room.state, secs = Math.max(0, Math.ceil(LAST - Math.max(0, sea.t))); put(hud.a, TEAMS[0].name + " " + s.score[0]); put(hud.b, s.score[1] + " " + TEAMS[1].name); put(hud.clock, sea.t < 0 ? String(Math.min(3, Math.ceil(-sea.t))) : sea.cry > 0 ? "ALL CHANGE!" : Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0"));
+  }
+  function loop(now) {
+    const room = sea?.room; if (!room || room.gameId !== "ships" || room.state.phase !== "play" || room.state.round !== sea.round || sea.over) return;
+    sea.spare = Math.min(.15, sea.spare + Math.min(.15, (now - (sea.last || now)) / 1000)); sea.last = now; while (sea.spare >= 1 / 60 && !sea.over) { tick(1 / 60); sea.spare -= 1 / 60; } if (sea.over) return; draw(); if (sea.tell) { sea.tell = false; room.changed(); } requestAnimationFrame(loop);
+  }
+  function wheel(phone) {
+    const L = phone.local; if (L.wheel) return L.wheel; const el = h("div", { class: "ctrl jobs", "data-live": true, oncontextmenu: e => e.preventDefault() }), me = L.wheel = { el, key: "", down: {} };
+    me.dress = (d, force) => {
+      if (me.key === d.jobs.join() + d.team && !force) return; if (me.key) navigator.vibrate?.([60, 40, 60]); me.key = d.jobs.join() + d.team; me.down = {};
+      el.replaceChildren(h("p", { class: "say", role: "status" }, d.team + ". Your job: " + d.jobs.map(j => JOBS[j].toLowerCase()).join(" and ") + "."), h("div", { class: "levers" }, d.jobs.map(j => { const set = v => { if (!!me.down[j] === v) return; me.down[j] = v; phone.stream({ held: me.down }); }; return h("button", { class: "fire job-" + j, onpointerdown: e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); set(true); }, onlostpointercapture: () => set(false) }, { left: "↺", right: "↻" }[j] || "", h("span", {}, JOBS[j])); })));
+    };
+    return me;
+  }
+  addGame({
+    id: "ships", kind: "8-bit", name: "Too many captains", minPlayers: 2, how: HOW, blurb: "Teams. One ship each, but everyone controls a different part of it. Best with 4 or more.",
+    start: room => (fairTeams(room, 1), { phase: "setup" }), auto(room) { sortTeams(room, true); begin(room); }, look: () => sea, step: tick,
+    resume(room) { if (room.state.phase === "play") room.state = { phase: "setup" }; },
+    onStream(room, player, m) { if (room.state.phase === "play" && sea && m?.held && typeof m.held === "object") sea.held[player.id] = m.held; },
+    hostScreen(room) {
+      const s = room.state, slow = room.slow().map(p => p.name); if (s.phase === "setup") return teamIntro(room, "Too many captains", HOW, () => begin(room), 1, slow.length > 0 && h("p", { class: "note" }, slow.join(", ") + (slow.length === 1 ? " is" : " are") + " on the slower backup connection, so their controls will lag."));
+      if (s.phase === "over") return teamOver(room, () => begin(room)); draw();
+      return h("main", { class: "stage tight arcade" }, h("div", { class: "hud" }, hud.a, hud.clock, hud.b), h("div", { class: "arena sea" }, canvas), h("div", { class: "crews" }, [0, 1].map(t => h("p", { colour: TEAMS[t].colour }, here(room, crew(s, t)).map(id => room.player(id).name + ": " + (sea.jobs[id] || []).map(j => JOBS[j].toLowerCase()).join(" + ")).join(", ")))));
+    },
+    phoneData(room, player) { const s = room.state, d = { phase: s.phase }; if (s.phase === "play") { if (!(player.id in s.teams) || !sea?.jobs[player.id]) return { phase: "sit" }; d.round = s.round; d.team = TEAMS[s.teams[player.id]].name; d.jobs = sea.jobs[player.id]; } if (s.phase === "over") d.title = s.title; return d; },
+    phoneUpdate(d, phone) { if (d.phase !== "play" || phone.local.sea !== d.round) return false; phone.local.wheel.dress(d); return true; },
+    phoneScreen(d, phone) { if (d.phase === "setup") return mid("Too many captains", h("p", {}, "Wait for the host to sort the crews.")); if (d.phase === "sit") return mid("Next time", h("p", {}, "You'll be in the next battle.")); if (d.phase === "over") return mid(d.title); if (phone.local.sea !== d.round) { phone.local.sea = d.round; phone.local.wheel = null; } const w = wheel(phone); w.dress(d); return w.el; },
+  });
+}
+</script>
+
 <!-- Pictures for the ready-made Picture quiz. Flags: flag-icons (MIT licence). Shapes and maps: Natural Earth (public domain). -->
 <script>
 const QUIZ_ART = {
