@@ -124,10 +124,12 @@ dialog .row { margin-top: 1rem; }
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"></script>
 
 <!-- ===================== 2. SETTINGS ===================== -->
 <script>
 const SETTINGS = {
+  version: 2,            // shown on the first screen, so you can tell which copy a device has loaded
   name: "Party Room",
   maxPlayers: 10,
   nameLength: 12,
@@ -136,6 +138,9 @@ const SETTINGS = {
   keepRoomHours: 8,      // how long a closed room can be reopened on the host's computer
   peerId: "partyroom1-", // goes in front of the room code on the connection service
   peerOptions: {},       // leave empty to use the free PeerJS connection service
+  // Backup route for networks that stop devices connecting directly to each other.
+  // These are free public message relays: fine for nicknames and party answers, not for anything private.
+  relays: ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"],
 };
 </script>
 
@@ -238,9 +243,32 @@ const sound = {
 const GAMES = [];
 function addGame(game) { GAMES.push(game); }
 
+/* ---------- Connections ----------
+   Phones connect straight to the host when the network allows it. If not, messages go through a relay.
+   A RelayLink behaves like a PeerJS connection, so the rest of the engine doesn't care which it has. */
+class RelayLink {
+  constructor(client, topic) { this.client = client; this.topic = topic; this.open = true; this.fns = {}; this.viaRelay = true; }
+  on(name, fn) { (this.fns[name] ||= []).push(fn); }
+  fire(name, value) { (this.fns[name] || []).forEach(fn => fn(value)); }
+  raw(obj) { if (this.client.connected) this.client.publish(this.topic, JSON.stringify(obj)); }
+  send(msg) { if (!this.client.connected) throw new Error("relay offline"); this.raw({ m: msg }); }
+  drop() { if (this.open) { this.open = false; this.fire("close"); } }
+  close() { if (this.open) { this.raw({ x: 1 }); this.drop(); } }
+}
+function openRelay(url, topic, onMessage, onState) {
+  if (typeof mqtt === "undefined") return null;
+  const client = mqtt.connect(url, { clean: true, keepalive: 20, connectTimeout: 8000, reconnectPeriod: 3000, resubscribe: false });
+  client.on("connect", () => client.subscribe(topic, err => { if (!err) onState(true); }));
+  client.on("close", () => onState(false));
+  client.on("error", () => {});
+  client.on("message", (t, bytes) => { let msg; try { msg = JSON.parse(bytes.toString()); } catch { return; } if (msg && typeof msg === "object") onMessage(msg, t); });
+  return client;
+}
+
 /* ---------- Host ---------- */
 const host = {
   peer: null, status: "starting", error: "", links: new Map(), run: 0, lastView: new Map(),
+  relays: [], relayUp: [], lastCheck: 0, ended: false,
   room: null, game: null,
 
   open(saved) {
@@ -255,6 +283,8 @@ const host = {
       player: id => room.players.find(p => p.id === id),
       online: () => room.players.filter(p => p.online),
       addPoints(id, n) { const p = room.player(id); if (p) p.score += n; },
+      // How long to wait for slower connections before deciding who was first.
+      grace: () => Math.min(1200, Math.max(250, 150 + Math.max(0, ...room.online().map(p => host.links.get(p.id)?.trip || 0)))),
       changed: () => host.changed(),                      // call after changing room.state
       after(ms, fn) { const run = host.run; setTimeout(() => { if (run === host.run) { fn(); host.changed(); } }, ms); },
       sound,
@@ -264,10 +294,16 @@ const host = {
     if (!this.game) { room.gameId = null; room.state = null; }
     history.replaceState(null, "", location.pathname + "#host");
     this.connect(saved ? 12 : 0);
+    this.openRelays();
     this.game?.resume?.(room);
     setInterval(() => this.checkAway(), 1000);
-    addEventListener("pagehide", () => this.peer?.destroy());
+    addEventListener("pagehide", () => { for (const l of this.links.values()) if (l.conn.viaRelay) l.conn.close(); this.peer?.destroy(); });
     addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+    document.addEventListener("visibilitychange", () => {          // back from another app: reconnect straight away
+      if (document.hidden) return;
+      if (this.peer?.disconnected && !this.peer.destroyed) try { this.peer.reconnect(); } catch {}
+      this.relays.forEach(c => { if (!c.connected) c.reconnect(); });
+    });
     stayAwake();
     this.changed();
   },
@@ -287,7 +323,7 @@ const host = {
       if (err.type === "unavailable-id") {
         peer.destroy();
         if (retries > 0) setTimeout(() => this.connect(retries - 1), 1500);       // our old page is still letting go of the code
-        else { this.room.code = makeCode(); this.save(); this.connect(5); }
+        else { this.room.code = makeCode(); this.save(); this.connect(5); this.openRelays(); }
       } else if (["network", "server-error", "socket-error", "socket-closed"].includes(err.type)) {
         if (this.status === "open") return;
         this.status = "failed"; this.error = "Can't reach the connection service. Checking again every few seconds.";
@@ -297,11 +333,41 @@ const host = {
     });
   },
 
+  openRelays() {
+    this.relays.forEach(c => c.end(true));
+    const base = SETTINGS.peerId + this.room.code;
+    this.relayUp = [];
+    this.relays = SETTINGS.relays.map((url, i) => {
+      const links = new Map();
+      const client = openRelay(url, base + "/up/+", (msg, topic) => {
+        const id = topic.split("/").pop();
+        let link = links.get(id);
+        if (msg.hi) {                                              // a phone is asking to connect
+          if (!link) {
+            link = new RelayLink(client, base + "/down/" + id);
+            links.set(id, link);
+            link.on("close", () => links.delete(id));
+            this.newLink(link);
+          }
+          link.raw({ hi: 1 });
+        } else if (!link) client.publish(base + "/down/" + id, JSON.stringify({ x: 1 }));   // from before a refresh: ask it to rejoin
+        else if (msg.x) link.drop();
+        else if (msg.m) link.fire("data", msg.m);
+      }, up => {
+        if (this.relays[i] !== client) return;
+        if (up) [...links.values()].forEach(l => l.close());       // we may have missed messages, so everyone rejoins
+        if (!!this.relayUp[i] !== up) { this.relayUp[i] = up; this.draw(); }
+      });
+      return client;
+    }).filter(Boolean);
+  },
+  ready() { return this.status === "open" || this.relayUp.some(Boolean); },
+
   newLink(conn) {
     let me = null;
     conn.on("data", msg => {
       if (!msg || typeof msg !== "object") return;
-      if (msg.t === "ping") { if (me) this.alive(me); send(conn, { t: "pong", c: msg.c, s: Date.now() }); return; }
+      if (msg.t === "ping") { if (me) { this.alive(me); const l = this.links.get(me.id); if (l && l.conn === conn && msg.trip >= 0) l.trip = msg.trip; } send(conn, { t: "pong", c: msg.c, s: Date.now() }); return; }
       if (msg.t === "join") { me = this.join(conn, msg) || me; return; }
       if (!me || this.links.get(me.id)?.conn !== conn) return;
       this.alive(me);
@@ -352,6 +418,9 @@ const host = {
   alive(p) { const l = this.links.get(p.id); if (l) { l.last = Date.now(); if (!p.online) { p.online = true; this.changed(); } } },
   checkAway() {
     let moved = false;
+    const now = Date.now(), paused = now - this.lastCheck > 4000;      // this page was asleep: give everyone a fresh start
+    this.lastCheck = now;
+    if (paused) this.links.forEach(l => { l.last = now; });
     for (const p of this.room.players) {
       const l = this.links.get(p.id);
       if (p.online && (!l || Date.now() - l.last > 7000)) { p.online = false; moved = true; }
@@ -373,11 +442,11 @@ const host = {
   toLobby() { this.run++; this.game = null; this.room.gameId = null; this.room.state = null; this.changed(); },
   endRoom() {
     for (const l of this.links.values()) send(l.conn, { t: "bye", why: "The host closed the room. Thanks for playing!" });
-    store.del("party-room");
+    this.ended = true; store.del("party-room");
     setTimeout(() => location.replace(location.pathname), 400);
   },
 
-  save() { const { code, players, gameId, state } = this.room; store.set("party-room", { code, players, gameId, state, when: Date.now() }); },
+  save() { if (this.ended) return; const { code, players, gameId, state } = this.room; store.set("party-room", { code, players, gameId, state, when: Date.now() }); },
 
   // Everything flows through here: save, tell each phone what it should show, redraw the big screen.
   changed() {
@@ -397,8 +466,9 @@ const host = {
   link() { return location.origin + location.pathname + "?room=" + this.room.code; },
   statusNote() {
     if (location.protocol === "file:") return h("p", { class: "note bad" }, "This page is open from a file, so phones can't reach it. Put it on GitHub Pages and open it from there.");
+    if (this.ready()) return null;
     if (this.status === "failed") return h("p", { class: "note bad" }, this.error);
-    if (this.status === "rejoining") return h("p", { class: "note" }, "Reconnecting to the joining service. Anyone already in can keep playing.");
+    if (this.status === "rejoining") return h("p", { class: "note" }, "Reconnecting to the joining service. Anyone already in can keep playing for now.");
     if (this.status === "starting") return h("p", { class: "note" }, "Opening the room…");
     return null;
   },
@@ -412,7 +482,8 @@ const host = {
             h("p", { class: "url" }, location.host + location.pathname.replace(/index\.html$/, "")),
             h("div", { class: "row", style: "margin-top:.8rem" },
               h("button", { class: "btn small quiet", id: "copy", onclick: e => copy(this.link(), e.currentTarget) }, "Copy invite link")))),
-        h("div", { style: "margin-top:1rem", role: "status" }, this.statusNote())),
+        h("div", { style: "margin-top:1rem", role: "status" }, this.statusNote()),
+        matchMedia("(pointer: coarse)").matches && h("p", { class: "dim", style: "margin-top:1rem" }, "Keep this page on screen. If you switch to another app, the room pauses until you come back.")),
       h("section", {},
         h("h2", {}, room.players.length ? room.players.length + (room.players.length === 1 ? " player" : " players") : "Waiting for players"),
         h("div", { class: "people" }, room.players.map(p => this.personTile(p)), Array.from({ length: seats }, () => h("div", { class: "seat" })))),
@@ -447,6 +518,7 @@ const host = {
     if (!p) return closeDialog();
     const bump = n => { p.score += n; this.changed(); this.personDialog(id); };
     openDialog(h("h2", {}, p.name), h("p", {}, "Score: ", h("b", {}, p.score)),
+      h("p", { class: "dim" }, !p.online ? "Not connected right now" : this.links.get(id)?.conn.viaRelay ? "Connected through the backup route" : "Connected directly"),
       h("div", { class: "row" }, [-10, -1, 1, 10].map(n => h("button", { class: "btn small", onclick: () => bump(n) }, (n > 0 ? "+" : "−") + Math.abs(n)))),
       h("div", { class: "row" }, h("button", { class: "btn small quiet", onclick: closeDialog }, "Done"),
         h("button", { class: "btn small quiet", onclick: () => { closeDialog(); this.remove(id); } }, "Remove from room")));
@@ -476,10 +548,10 @@ function qr(text) {
 const phone = {
   code: "", name: "", peer: null, conn: null, joined: false, view: null, lost: false,
   local: {},              // scratch space for the current game on this phone
-  samples: [], offset: 0, lastHeard: 0, attempt: 0, timer: null,
+  samples: [], offset: 0, trip: -1, lastHeard: 0, attempt: 0, timer: null, relays: [], relayFirst: false, began: 0, hint: "",
 
   begin(code, name) {
-    this.code = code; this.name = name;
+    this.code = code; this.name = name; this.began = Date.now(); this.hint = "";
     store.set("party-name", name);
     history.replaceState(null, "", location.pathname + "?room=" + code);
     if (this.timer === null) {
@@ -488,62 +560,115 @@ const phone = {
         if (document.hidden || !this.name) return;
         this.samples = []; this.lastHeard = Date.now() - 4000; this.sync();    // the phone was asleep: check quickly
       });
-      addEventListener("pagehide", () => this.peer?.destroy());
+      addEventListener("pagehide", () => this.hangUp());
       addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
     }
     this.connect();
   },
 
-  connect() {
-    if (typeof Peer === "undefined") return homeScreen("The connection library didn't load. Check you're online, then reload the page.");
-    const mine = ++this.attempt;
-    this.peer?.destroy(); this.conn = null;
-    this.draw();
-    const peer = this.peer = new Peer(SETTINGS.peerOptions);
-    const current = () => mine === this.attempt;
-    const fail = why => {
-      if (!current()) return;
-      if (!this.joined) { this.stop(why); return; }
-      this.lost = true; this.draw();
-      this.attempt++;                                   // ignore anything else from this try
-      const next = this.attempt;
-      setTimeout(() => { if (next === this.attempt && this.name) this.connect(); }, 1500);
-    };
-    const slow = setTimeout(() => fail("Found the service but couldn't connect to the host. Make sure this phone is on the same Wi-Fi, then try again."), 12000);
-    peer.on("open", () => {
-      if (!current()) return;
-      const conn = this.conn = peer.connect(SETTINGS.peerId + this.code, { reliable: true, serialization: "json" });
-      conn.on("open", () => { if (current()) { this.lastHeard = Date.now(); send(conn, { t: "join", id: sessionId(), name: this.name }); this.sync(); } });
-      conn.on("data", msg => {
-        if (!current()) return;
-        clearTimeout(slow); this.lastHeard = Date.now(); this.hear(msg);
-      });
-      conn.on("close", () => { clearTimeout(slow); fail("The host closed the connection. Try again."); });
-    });
-    peer.on("error", err => {
-      if (err.type === "peer-unavailable") { clearTimeout(slow); fail("There's no open room with the code " + this.code + ". Check the code on the main screen."); }
-      else if (!this.conn?.open) { clearTimeout(slow); fail("Couldn't connect. Check this phone is online, then try again."); }
-    });
+  hangUp() {
+    this.conn?.close(); this.conn = null;
+    this.peer?.destroy(); this.peer = null;
+    this.relays.forEach(c => c.end()); this.relays = [];
   },
-  stop(why) { this.attempt++; this.peer?.destroy(); this.peer = this.conn = null; this.name = ""; this.joined = false; this.lost = false; this.view = null; homeScreen(why, this.code); },
+
+  // Try to connect directly, and through the relays a moment later. Whichever gets through first is used.
+  connect() {
+    const mine = ++this.attempt, started = Date.now(), code = this.code, base = SETTINGS.peerId + code;
+    const current = () => mine === this.attempt;
+    const saw = { service: false, missing: false, answered: false, relay: false };
+    this.hangUp(); this.draw();
+
+    const won = conn => {
+      if (!current() || this.conn) return conn.close();
+      this.conn = conn; this.lastHeard = Date.now(); this.samples = [];
+      this.relayFirst = !!conn.viaRelay;
+      if (conn.viaRelay) { this.peer?.destroy(); this.peer = null; this.relays = this.relays.filter(c => c === conn.client || void c.end()); }
+      else { this.relays.forEach(c => c.end()); this.relays = []; }
+      conn.on("data", msg => { if (current() && msg && typeof msg === "object") { this.lastHeard = Date.now(); this.hear(msg); } });
+      conn.on("close", () => { if (current()) this.retry(); });
+      send(conn, { t: "join", id: sessionId(), name: this.name });
+      this.sync();
+    };
+
+    if (typeof Peer !== "undefined") {
+      const peer = this.peer = new Peer(SETTINGS.peerOptions);
+      peer.on("open", () => {
+        if (!current() || this.conn) return;
+        saw.service = true;
+        const conn = peer.connect(base, { reliable: true, serialization: "json" });
+        conn.on("open", () => won(conn));
+        conn.on("error", () => {});
+        saw.check = () => { if (conn.peerConnection?.remoteDescription) saw.answered = true; };
+      });
+      peer.on("error", err => { if (err.type === "peer-unavailable") saw.missing = true; });
+    }
+    setTimeout(() => {
+      if (!current() || this.conn) return;
+      const id = Math.random().toString(36).slice(2, 12);
+      SETTINGS.relays.forEach(url => {
+        let link = null;
+        const client = openRelay(url, base + "/down/" + id, msg => {
+          if (msg.hi) { if (!link && !this.conn) { link = new RelayLink(client, base + "/up/" + id); won(link); } }
+          else if (msg.x) link?.drop();
+          else if (msg.m) link?.fire("data", msg.m);
+        }, up => {
+          if (!up) { link?.drop(); return; }
+          saw.relay = true;
+          const hello = () => { if (current() && !link && !this.conn && client.connected) { client.publish(base + "/up/" + id, '{"hi":1}'); setTimeout(hello, 1500); } };
+          hello();
+        });
+        if (client) this.relays.push(client);
+      });
+    }, this.relayFirst ? 0 : 3000);
+
+    const watch = setInterval(() => {
+      if (!current() || this.conn) return clearInterval(watch);
+      saw.check?.();
+      const spent = Date.now() - started, gone = saw.missing && spent > 9000;
+      if (!gone && spent < 16000) return;
+      clearInterval(watch);
+      if (this.joined || (!gone && Date.now() - this.began < 30000)) {
+        this.hint = "Still trying. Make sure Party Room is open on the host's screen.";
+        return this.retry();
+      }
+      const why = gone ? "There's no open room with the code " + code + " right now. Check the code, and that Party Room is open on the host's screen."
+        : !saw.service && !saw.relay ? "Couldn't reach the joining service. Check this device is online, then try again."
+        : saw.answered ? "The host answered, but this network is blocking the connection. Put both devices on the same Wi-Fi and turn off any VPN, then try again."
+        : "The room isn't answering. Bring Party Room to the front on the host's screen, keep it there, then try again.";
+      const yes = b => b ? "yes" : "no";
+      this.stop(why, `Details: service ${yes(saw.service)}, host answered ${yes(saw.answered)}, backup ${yes(saw.relay)}`);
+    }, 400);
+  },
+  retry() {
+    if (this.joined) this.lost = true;
+    const next = ++this.attempt;                         // ignore anything else from the last try
+    this.hangUp(); this.draw();
+    setTimeout(() => { if (next === this.attempt && this.name) this.connect(); }, 1200);
+  },
+  stop(why, details) {
+    this.attempt++; const c = this.conn; this.name = ""; this.joined = false; this.lost = false; this.view = null;
+    this.conn = c; this.hangUp(); homeScreen(why, this.code, details);
+  },
 
   hear(msg) {
     if (msg.t === "pong") {
       const now = Date.now(), trip = now - msg.c;
       this.samples.push({ trip, offset: msg.s - (msg.c + trip / 2) });
       if (this.samples.length > 20) this.samples.shift();
-      this.offset = this.samples.reduce((a, b) => b.trip < a.trip ? b : a).offset;   // quickest round trip is the most accurate
+      const best = this.samples.reduce((a, b) => b.trip < a.trip ? b : a);
+      this.offset = best.offset; this.trip = best.trip;   // quickest round trip is the most accurate
     } else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; stayAwake(); }
     else if (msg.t === "view") {
       if (this.view?.game !== msg.game) this.local = {};
       this.view = msg; this.draw();
     } else if (msg.t === "no" || msg.t === "bye") this.stop(msg.why);
   },
-  sync() { for (let i = 0; i < 6; i++) setTimeout(() => send(this.conn, { t: "ping", c: Date.now() }), i * 120); },
+  sync() { for (let i = 0; i < 6; i++) setTimeout(() => send(this.conn, { t: "ping", c: Date.now(), trip: this.trip }), i * 120); },
   tick() {
     if (!this.joined || document.hidden) return;
-    send(this.conn, { t: "ping", c: Date.now() });
-    if (!this.lost && Date.now() - this.lastHeard > 6500) { this.lost = true; this.connect(); }
+    send(this.conn, { t: "ping", c: Date.now(), trip: this.trip });
+    if (this.conn && Date.now() - this.lastHeard > 6500) this.retry();
   },
 
   // What games can use on the phone:
@@ -552,7 +677,7 @@ const phone = {
 
   draw() {
     if (!this.name) return;
-    if (!this.view) return show(h("main", { class: "phone" }, h("div", { class: "mid", role: "status" }, h("h1", { class: "big" }, "Joining " + this.code + "…"))));
+    if (!this.view) return show(h("main", { class: "phone" }, h("div", { class: "mid", role: "status" }, h("h1", { class: "big" }, "Joining " + this.code + "…"), this.hint && h("p", {}, this.hint))));
     const { me, game, data } = this.view, g = GAMES.find(x => x.id === game);
     show(this.lost && h("div", { class: "lost", role: "status" }, "Lost the main screen. Reconnecting…"),
       h("main", { class: "phone", colour: me.colour },
@@ -562,7 +687,7 @@ const phone = {
 };
 
 /* ---------- First screen ---------- */
-function homeScreen(error, code) {
+function homeScreen(error, code, details) {
   const invited = code || (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
   const saved = store.get("party-room"), canReopen = !invited && saved && Date.now() - saved.when < SETTINGS.keepRoomHours * 36e5;
   const submit = e => {
@@ -580,8 +705,9 @@ function homeScreen(error, code) {
     h("form", { class: invited ? "" : "or", onsubmit: submit },
       h("label", {}, "Room code", h("input", { type: "text", id: "code", class: "code-in", maxlength: 4, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: invited })),
       h("label", {}, "Your name", h("input", { type: "text", id: "name", maxlength: SETTINGS.nameLength, autocomplete: "off", value: store.get("party-name") || "" })),
-      error && h("p", { class: "note bad", role: "alert" }, error),
-      h("button", { class: "btn" + (invited ? "" : " quiet") }, "Join room"))));
+      error && h("div", { class: "note bad", role: "alert" }, h("p", {}, error), details && h("p", { class: "dim", style: "font-size:.9rem;margin-top:.4rem" }, details)),
+      h("button", { class: "btn" + (invited ? "" : " quiet") }, "Join room")),
+    h("p", { class: "dim", style: "font-size:.9rem" }, "Version " + SETTINGS.version)));
 }
 
 addEventListener("DOMContentLoaded", () => {
@@ -606,15 +732,12 @@ addEventListener("DOMContentLoaded", () => {
   })
 
   On the host, change room.state, then call room.changed(). Scores: room.addPoints(player.id, 5).
-  Timers: room.after(1000, () => { ... }). Give text boxes an id so typing survives a redraw.
+  Timers: room.after(1000, () => { ... }). For races, wait room.grace() so slower connections count. Give text boxes an id so typing survives a redraw.
 -->
 
 <!-- Game: Buzzer -->
 <script>
 {
-  // Wait this long after the first buzz before naming a winner, so a slower connection can't cost anyone the round.
-  const GRACE = 250;
-
   const waiting = s => s.buzzes.filter(b => !b.wrong);
   const current = s => s.settled ? waiting(s)[0] : null;
   const byTime = (a, b) => a.at - b.at;
@@ -667,7 +790,9 @@ addEventListener("DOMContentLoaded", () => {
       if (s.settled) {                                          // someone is already answering: line up behind them
         const i = s.buzzes.findIndex(b => !b.wrong) + 1;
         s.buzzes = [...s.buzzes.slice(0, i), ...s.buzzes.slice(i).sort(byTime)];
-      } else if (!s.counting) { s.counting = true; room.after(GRACE, () => settle(room)); }
+      } else if (!s.counting) {                                 // give slower connections a moment before naming the first
+        s.counting = true; room.after(room.grace(), () => settle(room));
+      }
     },
 
     hostScreen(room) {
