@@ -23,6 +23,9 @@
 -->
 
 <style>
+/* TV browsers can be a few years old: --dvh and the @supports blocks are for them */
+:root { --dvh: 1vh; }
+@supports (height: 1dvh) { :root { --dvh: 1dvh; } }
 :root {
   --felt: #123C3A; --felt-up: #1C504D; --felt-line: #3B716D;
   --ink: #0B2423; --chalk: #F3FAF7; --chalk-dim: #B4CFCA; --alert: #FFB3A8;
@@ -32,7 +35,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body { background: var(--felt); color: var(--chalk); font: 400 1.125rem/1.45 var(--body); -webkit-text-size-adjust: 100%; }
-#app { min-height: 100dvh; display: flex; flex-direction: column; }
+#app { min-height: calc(100 * var(--dvh)); display: flex; flex-direction: column; }
 h1, h2, .big { font-family: var(--display); font-weight: 400; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; touch-action: manipulation; }
@@ -97,6 +100,7 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk)
 .pop { transform-origin: left center; animation: pop .28s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pop { from { transform: scale(.86); } }
 .queue { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: clamp(1.1rem, 1.7vw, 1.7rem); font-weight: 600; min-height: 1.45em; }
+.queue:empty { display: none; }
 .queue .out { text-decoration: line-through; opacity: .6; }
 .scores { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; padding: .8rem clamp(1rem, 2.5vw, 2rem) 1.2rem; }
 
@@ -110,7 +114,7 @@ input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
 
 /* Countdown */
 .clock { display: flex; align-items: center; gap: .8rem; width: min(34rem, 100%); font: 400 clamp(1.5rem, 3vw, 3rem)/1 var(--display); }
-.clock i { flex: 1; height: .5em; border-radius: .25em; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; }
+.clock i { flex: 1; height: .5em; border-radius: .25em; background: rgb(128 128 128 / .35); background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; }
 .clock i::after { content: ""; display: block; height: 100%; background: currentColor; transform-origin: left; animation: drain var(--total) linear var(--gone) both; }
 .clock.over i { display: none; }
 @keyframes drain { to { transform: scaleX(0); } }
@@ -129,16 +133,32 @@ input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
 .board .tile:disabled { background: transparent; border: 2px dashed var(--felt-up); cursor: default; }
 .stage .clue { font-size: clamp(1.6rem, 4.2vw, 4.6rem); font-weight: 800; line-height: 1.15; text-wrap: balance; max-width: 26em; }
 .stage .solution { font-family: var(--display); font-weight: 400; }
+.shot { display: grid; place-items: center; }
+.shot img { display: block; max-width: 100%; border-radius: .6rem; background: #fff; }
+.shot.emoji { line-height: 1.15; }
+.stage.pictured { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3.5rem); align-items: center; align-content: center; }
+.stage.pictured .shot img { width: 100%; height: calc(62 * var(--dvh)); object-fit: contain; }
+.stage.pictured .shot.emoji { font-size: clamp(4rem, 11vw, 13rem); text-align: center; }
+.stage.pictured .side { display: flex; flex-direction: column; gap: 1.3rem; min-width: 0; }
+.stage.pictured .clue { font-size: clamp(1.4rem, 2.8vw, 3.2rem); }
+@media (max-width: 800px) { .stage.pictured { grid-template-columns: minmax(0, 1fr); } .stage.pictured .shot img { height: calc(34 * var(--dvh)); } }
+.phone .shot img { width: min(100%, calc(36 * var(--dvh))); max-height: calc(27 * var(--dvh)); object-fit: contain; } .phone .shot.emoji { font-size: clamp(3rem, 17vw, 5rem); }
+.phone .mid:has(.shot) { gap: 1rem; } .phone .mid:has(.shot) .dome { width: min(58vw, calc(31 * var(--dvh)), 30rem); }
+.qcat { background: var(--felt-up); border-radius: .6rem; padding: 1rem; display: grid; gap: .7rem; }
+.edit .qcat li, .edit .qfinal { display: grid; grid-template-columns: 3.4rem 3.4rem 1.5fr 1fr; gap: .5rem; align-items: center; }
+.edit .qcat .addpic, .edit .qfinal .addpic { background: var(--felt); }
+.edit input[type=text] { font-size: 1.05rem; }
+@media (max-width: 800px) { .edit .qcat li, .edit .qfinal { grid-template-columns: 2.8rem 3.4rem 1fr; } .edit .qcat li > :last-child, .edit .qfinal > :last-child { grid-column: 3; } }
 .ask-small { font-weight: 800; font-size: 1.15rem; line-height: 1.25; }
-.phone .mid:has(.ask-small) .dome { width: min(72vw, 44dvh, 30rem); }
+.phone .mid:has(.ask-small) .dome { width: min(72vw, calc(44 * var(--dvh)), 30rem); }
 .sheetform { display: grid; gap: .9rem; width: min(22rem, 100%); text-align: left; }
 .panel > .btn.tile { flex: 1 1 16%; min-height: 3rem; padding: .2em; font-size: 1rem; }
 .answer { background: var(--chalk); color: var(--ink); border-radius: .6rem; padding: .7rem 1rem; font-weight: 800; width: 100%; text-align: left; }
 
 /* Rank it: main screen */
 .cards { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: .7rem; }
-.card { background: var(--chalk); color: var(--ink); border-radius: .6rem; padding: .6rem; display: flex; flex-direction: column; justify-content: center; gap: .4rem; min-height: 15dvh; text-align: center; font-weight: 800; font-size: clamp(1rem, 1.7vw, 1.8rem); line-height: 1.15; position: relative; overflow-wrap: anywhere; }
-.card img { width: 100%; height: 14dvh; object-fit: contain; display: block; }
+.card { background: var(--chalk); color: var(--ink); border-radius: .6rem; padding: .6rem; display: flex; flex-direction: column; justify-content: center; gap: .4rem; min-height: calc(15 * var(--dvh)); text-align: center; font-weight: 800; font-size: clamp(1rem, 1.7vw, 1.8rem); line-height: 1.15; position: relative; overflow-wrap: anywhere; }
+.card img { width: 100%; height: calc(14 * var(--dvh)); object-fit: contain; display: block; }
 .card .n { position: absolute; top: .2em; left: .4em; font: 400 1.3em/1 var(--display); background: var(--ink); color: var(--chalk); border-radius: .3em; padding: .15em .35em; }
 .card.placed { padding-top: 2em; }
 .card.gap { background: transparent; border: 2px dashed var(--felt-line); color: var(--chalk-dim); }
@@ -166,13 +186,13 @@ input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
 
 /* Draw together */
 .paper { display: block; background: #fff; border-radius: .4rem; width: 100%; height: auto; }
-.sheet { position: relative; margin-inline: auto; width: min(100%, calc((100dvh - 19rem) * 1.6)); }
+.sheet { position: relative; margin-inline: auto; width: min(100%, calc((calc(100 * var(--dvh)) - 19rem) * 1.6)); }
 .sheet .pen { position: absolute; transform: translate(.6rem, -50%); background: var(--c); color: var(--ink); font-weight: 800; padding: .1em .5em; border-radius: .3em; pointer-events: none; transition: opacity .4s; white-space: nowrap; }
-.panels { display: grid; justify-content: center; gap: .8rem; grid-template-columns: repeat(var(--cols), min(calc((100vw - 8rem) / var(--cols)), calc((100dvh - 20rem) / var(--rows) - 2.4rem))); }
+.panels { display: grid; justify-content: center; gap: .8rem; grid-template-columns: repeat(var(--cols), min(calc((100vw - 8rem) / var(--cols)), calc((calc(100 * var(--dvh)) - 20rem) / var(--rows) - 2.4rem))); }
 .panels figcaption { font-weight: 800; background: var(--c); color: var(--ink); padding: .1rem .6rem; border-radius: 0 0 .4rem .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panels .paper { border-radius: .4rem .4rem 0 0; }
 .pad { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .8rem; }
-.pad .paper { touch-action: none; margin-inline: auto; max-width: calc((100dvh - 15rem) * var(--ratio)); cursor: crosshair; }
+.pad .paper { touch-action: none; margin-inline: auto; max-width: calc((calc(100 * var(--dvh)) - 15rem) * var(--ratio)); cursor: crosshair; }
 .tools { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; justify-content: center; }
 .ink { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--i); border: 3px solid var(--felt-line); padding: 0; }
 .ink[aria-pressed=true] { border-color: var(--chalk); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--chalk); }
@@ -180,7 +200,7 @@ input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
 .nib i { display: block; border-radius: 50%; background: var(--chalk); }
 .nib[aria-pressed=true] { background: var(--chalk); } .nib[aria-pressed=true] i { background: var(--ink); }
 @media (orientation: landscape) and (max-height: 520px) {
-  .pad { flex-direction: row; align-items: center; } .pad .paper { max-width: calc((100dvh - 4.5rem) * var(--ratio)); margin: 0; }
+  .pad { flex-direction: row; align-items: center; } .pad .paper { max-width: calc((calc(100 * var(--dvh)) - 4.5rem) * var(--ratio)); margin: 0; }
   .pad .tools { width: 13rem; flex: none; } .pad .hint { display: none; }
 }
 
@@ -193,10 +213,16 @@ input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
 .lost { background: var(--alert); color: var(--ink); font-weight: 800; padding: .6rem 1rem; text-align: center; }
 
 /* The buzzer: a real arcade-style dome that sinks when pressed */
-.dome { width: min(80vw, 56dvh, 30rem); aspect-ratio: 1; border-radius: 50%; --face: var(--c); background: var(--face); color: var(--ink); font: 400 clamp(2.4rem, 13vw, 4.6rem)/1 var(--display); box-shadow: 0 1.5rem 0 color-mix(in srgb, var(--face) 55%, black), 0 1.5rem 0 1rem var(--ink); margin-bottom: 1.5rem; }
-.dome:active, .dome.down { transform: translateY(1.1rem); box-shadow: 0 .4rem 0 color-mix(in srgb, var(--face) 55%, black), 0 .4rem 0 1rem var(--ink); }
+.dome { width: min(80vw, calc(56 * var(--dvh)), 30rem); aspect-ratio: 1; border-radius: 50%; --face: var(--c); background: var(--face); color: var(--ink); font: 400 clamp(2.4rem, 13vw, 4.6rem)/1 var(--display); box-shadow: 0 1.5rem 0 rgb(0 0 0 / .45), 0 1.5rem 0 1rem var(--ink); margin-bottom: 1.5rem; }
+.dome:active, .dome.down { transform: translateY(1.1rem); box-shadow: 0 .4rem 0 rgb(0 0 0 / .45), 0 .4rem 0 1rem var(--ink); }
 .dome:disabled { cursor: default; }
-.dome.off { transform: none; --face: color-mix(in srgb, var(--c) 28%, var(--felt)); color: var(--chalk-dim); font-size: clamp(1.6rem, 8vw, 2.8rem); }
+.dome.off { --face: var(--felt-up); }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .dome { box-shadow: 0 1.5rem 0 color-mix(in srgb, var(--face) 55%, black), 0 1.5rem 0 1rem var(--ink); }
+  .dome:active, .dome.down { box-shadow: 0 .4rem 0 color-mix(in srgb, var(--face) 55%, black), 0 .4rem 0 1rem var(--ink); }
+}
+@supports (color: color-mix(in srgb, red, blue)) { .dome.off { --face: color-mix(in srgb, var(--c) 28%, var(--felt)); } }
+.dome.off { transform: none; color: var(--chalk-dim); font-size: clamp(1.6rem, 8vw, 2.8rem); }
 
 /* Second host: the controls on a phone */
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-bottom: .8rem; }
@@ -232,7 +258,7 @@ dialog .row { margin-top: 1rem; }
 <!-- ===================== 2. SETTINGS ===================== -->
 <script>
 const SETTINGS = {
-  version: 6,            // shown on the first screen, so you can tell which copy a device has loaded
+  version: 7,            // go up by 1 with every change: phones with an older copy then update themselves
   name: "Party Room",
   maxPlayers: 10,
   nameLength: 12,
@@ -250,6 +276,7 @@ const SETTINGS = {
 <!-- ===================== 3. THE ENGINE ===================== -->
 <script>
 "use strict";
+if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /* ---------- Small helpers, also used by the games ---------- */
 
@@ -306,7 +333,7 @@ const vault = {
   async set(k, v) { try { await this.run("readwrite", o => o.put(v, k)); return true; } catch { return false; } },
 };
 // Turn a photo into a large copy for the main screen and a small one for the phones.
-async function shrink(file) {
+async function shrink(file, big = 560, small = 150) {
   const bmp = await createImageBitmap(file);
   const at = max => {
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
@@ -314,8 +341,11 @@ async function shrink(file) {
     const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", .8);
   };
-  return { big: at(560), small: at(150) };
+  return { big: at(big), small: at(small) };
 }
+function pickFiles(accept, many, fn) { const i = h("input", { type: "file", accept, multiple: many }); i.addEventListener("change", () => { if (i.files.length) fn([...i.files]); }); i.click(); }
+// A photo's file name makes a good label, unless it's one a camera made up.
+function nameFromFile(f) { const n = f.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " ").trim(); return /^(img|dsc|pxl|mvimg|image|photo|screenshot|whatsapp|signal|received|fb|\d)/i.test(n) ? "" : n.slice(0, 60); }
 function download(name, blob) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 function newId() { return Math.random().toString(36).slice(2, 10); }
 function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -404,7 +434,7 @@ function openRelay(url, topic, onMessage, onState) {
 /* ---------- Host ---------- */
 const host = {
   peer: null, status: "starting", error: "", links: new Map(), run: 0, lastView: new Map(),
-  relays: [], relayUp: [], lastCheck: 0, ended: false, pics: {}, picEls: new Map(),
+  relays: [], relayUp: [], lastCheck: 0, ended: false, behind: false, pics: {}, picEls: new Map(),
   remotes: new Set(), pin: store.get("party-pin") || "", wrongPins: 0, pinLock: 0, mirrorTimer: null,
   room: null, game: null,
 
@@ -472,6 +502,8 @@ const host = {
         peer.destroy();
         if (retries > 0) setTimeout(() => this.connect(retries - 1), 1500);       // our old page is still letting go of the code
         else { this.room.code = makeCode(); this.save(); this.connect(5); this.openRelays(); }
+      } else if (err.type === "browser-incompatible") {
+        this.status = "failed"; this.error = "This browser can't connect to phones by itself, and the backup route isn't answering yet."; this.draw();
       } else if (["network", "server-error", "socket-error", "socket-closed"].includes(err.type)) {
         if (this.status === "open") return;
         this.status = "failed"; this.error = "Can't reach the connection service. Checking again every few seconds.";
@@ -515,9 +547,18 @@ const host = {
     let me = null, remote = null, nonce = "";
     const bag = new Map();
     conn.on("data", raw => {
+      if (remote) remote.last = Date.now();
       const msg = whole(bag, raw);
       if (!msg) return;
-      if (remote) remote.last = Date.now();
+      if (msg.t === "join" || msg.t === "hostask") {
+        const v = +msg.v || 0;
+        if (v > SETTINGS.version && !this.behind) { this.behind = true; this.draw(); }
+        if (v < SETTINGS.version) {
+          send(conn, { t: "old", v: SETTINGS.version });         // newer pages reload by themselves; very old ones only understand "no"
+          if (v < 7) send(conn, { t: "no", why: "This device has an old copy of the game. Refresh this page, then join again. If you still see this, wait a few minutes and refresh once more." });
+          return;
+        }
+      }
       if (msg.t === "hostask") { nonce = newId() + newId(); send(conn, { t: "nonce", n: nonce }); return; }
       if (msg.t === "host") {
         const proof = msg.h, key = nonce; nonce = "";
@@ -532,6 +573,11 @@ const host = {
           remote = { conn, last: Date.now(), json: "" }; this.remotes.add(remote);
           send(conn, { t: "hostok" }); this.draw();
         });
+        return;
+      }
+      if (msg.t === "give") {
+        if (!remote || !this.remotes.has(remote)) return;
+        Promise.resolve(GAMES.find(g => g.id === msg.game)?.receive?.(msg.item)).then(() => true, () => false).then(ok => { send(conn, { t: "gave", ok }); this.draw(); });
         return;
       }
       if (msg.t === "cmd") { if (remote && this.remotes.has(remote)) this.command(msg); return; }
@@ -661,7 +707,7 @@ const host = {
     this.mirrorTimer = setTimeout(() => {
       this.mirrorTimer = null;
       const { items, flood, at } = this.scan();
-      const view = { t: "controls", items, flood, at, step: this.room.step, players: this.room.players.map(p => ({ name: p.name, colour: p.colour, score: p.score, online: p.online })) };
+      const view = { t: "controls", items, flood, at, idle: !this.game || this.room.state.phase === "setup", step: this.room.step, players: this.room.players.map(p => ({ name: p.name, colour: p.colour, score: p.score, online: p.online })) };
       for (const l of this.remotes) {
         const player = this.room.players.find(p => this.links.get(p.id)?.conn === l.conn) || null;      // this host is playing too
         view.notes = this.game?.hostNotes?.(this.room, player) || "";
@@ -704,6 +750,7 @@ const host = {
 
   link() { return location.origin + location.pathname + "?room=" + this.room.code; },
   statusNote() {
+    if (this.behind) return h("p", { class: "note bad" }, "There's a newer version of the game. Refresh this page to get it. Your room and scores will still be here.");
     if (location.protocol === "file:") return h("p", { class: "note bad" }, "This page is open from a file, so phones can't reach it. Put it on GitHub Pages and open it from there.");
     if (this.ready()) return null;
     if (this.status === "failed") return h("p", { class: "note bad" }, this.error);
@@ -729,7 +776,7 @@ const host = {
       h("section", { class: "games" },
         h("h2", {}, "Pick a game"),
         h("div", { class: "pick" }, GAMES.map(g => {
-          const need = (g.minPlayers || 1) - room.players.length;
+          const need = (g.minPlayers ?? 1) - room.players.length;
           return h("button", { id: "game-" + g.id, disabled: need > 0, onclick: () => this.startGame(g) }, h("b", {}, g.name), need > 0 ? "Needs " + need + " more " + (need === 1 ? "player" : "players") : g.blurb);
         }))),
       h("div", { class: "foot row" }, this.stepButton(), this.soundButton(), this.fullButton(),
@@ -743,7 +790,7 @@ const host = {
       h("header", { class: "bar" },
         h("span", {}, h("span", { class: "dim" }, "Join with code "), h("b", {}, room.code)),
         h("div", { class: "row" }, this.stepButton(), this.soundButton(), this.fullButton(), h("button", { class: "btn small quiet", onclick: () => this.toLobby() }, "Back to lobby"))),
-      this.status !== "open" && h("div", { style: "padding:0 1rem" }, this.statusNote()),
+      (this.status !== "open" || this.behind) && h("div", { style: "padding:0 1rem" }, this.statusNote()),
       this.game.hostScreen(room),
       h("footer", { class: "scores", style: "--n:" + (room.players.length > 6 ? Math.ceil(room.players.length / 2) : Math.max(4, room.players.length)) }, room.players.map(p => this.personTile(p))),
     ];
@@ -788,14 +835,28 @@ function send(conn, msg) {
     return true;
   } catch { return false; }
 }
+// The same, but paced, for sending whole quizzes with photos without choking the connection.
+async function sendSlowly(conn, msg, onProgress) {
+  const text = JSON.stringify(msg), size = 4000, n = Math.ceil(text.length / size), id = newId(), wait = ms => new Promise(ok => setTimeout(ok, ms));
+  for (let i = 0; i < n; i++) {
+    if (!conn.open) throw new Error("closed");
+    conn.send({ t: "part", id, i, n, s: text.slice(i * size, (i + 1) * size) });
+    if (i % 16 === 15) {
+      onProgress((i + 1) / n);
+      await wait(conn.viaRelay ? 250 : 0);
+      while (conn.open && (conn.dataChannel?.bufferedAmount || 0) > 1e6) await wait(20);
+    }
+  }
+}
 function whole(bag, msg) {                              // gives back a complete message, or null while parts are still coming
   if (!msg || typeof msg !== "object") return null;
   if (msg.t !== "part") return msg;
-  if (!(msg.n > 0 && msg.n < 3000 && msg.i >= 0 && msg.i < msg.n)) return null;
-  if (!bag.has(msg.id)) { if (bag.size > 30) bag.clear(); bag.set(msg.id, []); }
-  const parts = bag.get(msg.id);
+  if (!(msg.n > 0 && msg.n < 20000 && msg.i >= 0 && msg.i < msg.n)) return null;
+  if (!bag.has(msg.id)) { if (bag.size > 30) bag.clear(); bag.set(msg.id, { parts: [], got: 0 }); }
+  const b = bag.get(msg.id), parts = b.parts;
+  if (parts[msg.i] === undefined) b.got++;
   parts[msg.i] = String(msg.s);
-  if (Object.keys(parts).length < msg.n) return null;
+  if (b.got < msg.n) return null;
   bag.delete(msg.id);
   try { return JSON.parse(parts.join("")); } catch { return null; }
 }
@@ -821,13 +882,13 @@ const phone = {
   code: "", name: "", peer: null, conn: null, joined: false, view: null, lost: false,
   local: {},              // scratch space for the current game on this phone
   samples: [], offset: 0, trip: -1, lastHeard: 0, attempt: 0, timer: null, relays: [], relayFirst: false, began: 0, hint: "", pics: new Map(), wanting: new Set(), held: false, late: false,
-  active: false, pin: "", isHost: false, tab: "host", controls: null,
+  active: false, stash: [], giving: "", gave: null, pin: "", isHost: false, tab: "host", controls: null,
 
   begin(code, name, pin = "") {
     this.active = true; this.pin = pin; this.isHost = false; this.controls = null; this.tab = "host";
     this.code = code; this.name = name; this.began = Date.now(); this.hint = "";
     if (name) store.set("party-name", name);
-    history.replaceState(null, "", location.pathname + "?room=" + code);
+    history.replaceState(null, "", location.pathname + "?room=" + code + (/[?&]v=\d+/.exec(location.search)?.[0].replace("?", "&") || ""));
     if (this.timer === null) {
       this.timer = setInterval(() => this.tick(), 2000);
       document.addEventListener("visibilitychange", () => {
@@ -840,7 +901,7 @@ const phone = {
     this.connect();
   },
 
-  joinGame() { send(this.conn, { t: "join", id: sessionId(), name: this.name }); },
+  joinGame() { send(this.conn, { t: "join", v: SETTINGS.version, id: sessionId(), name: this.name }); },
   hangUp() {
     this.conn?.close(); this.conn = null;
     this.peer?.destroy(); this.peer = null;
@@ -863,7 +924,7 @@ const phone = {
       const bag = new Map();
       conn.on("data", raw => { if (!current()) return; this.lastHeard = Date.now(); const msg = whole(bag, raw); if (msg) this.hear(msg); });
       conn.on("close", () => { if (current()) this.retry(); });
-      if (this.pin) send(conn, { t: "hostask" }); else this.joinGame();
+      if (this.pin) send(conn, { t: "hostask", v: SETTINGS.version }); else this.joinGame();
       this.sync();
     };
 
@@ -922,6 +983,14 @@ const phone = {
     this.hangUp(); this.draw();
     setTimeout(() => { if (next === this.attempt && this.active) this.connect(); }, 1200);
   },
+  // This copy is older than the host's: fetch the new one and walk straight back in.
+  update(v) {
+    const tried = new URLSearchParams(location.search).get("v");
+    if (tried === String(v)) return this.stop("The new version of the game isn't on this device yet. Wait a few minutes, refresh, then join again.");
+    try { sessionStorage.setItem("party-return", JSON.stringify({ code: this.code, name: this.name, pin: this.pin })); } catch {}
+    this.attempt++; this.active = false; this.hangUp();
+    location.replace(location.pathname + "?room=" + this.code + "&v=" + v);
+  },
   stop(why, details) {
     this.attempt++; const c = this.conn; this.active = false; this.isHost = false; this.controls = null; this.joined = false; this.held = false; this.lost = false; this.view = null;
     this.conn = c; this.hangUp(); closeDialog(); homeScreen(why, this.code, details, !!this.pin);
@@ -934,8 +1003,10 @@ const phone = {
       if (this.samples.length > 20) this.samples.shift();
       const best = this.samples.reduce((a, b) => b.trip < a.trip ? b : a);
       this.offset = best.offset; this.trip = best.trip;   // quickest round trip is the most accurate
-    } else if (msg.t === "nonce") digest(msg.n + this.pin).then(proof => send(this.conn, { t: "host", h: proof }));
-    else if (msg.t === "hostok") { this.isHost = true; store.set("party-hostpin", this.pin); if (this.name) this.joinGame(); else { this.joined = true; this.lost = false; stayAwake(); } this.draw(); }
+    } else if (msg.t === "gave") this.gave?.(msg.ok);
+    else if (msg.t === "old") this.update(msg.v);
+    else if (msg.t === "nonce") digest(msg.n + this.pin).then(proof => send(this.conn, { t: "host", h: proof }));
+    else if (msg.t === "hostok") { this.isHost = true; store.set("party-hostpin", this.pin); this.findStash(); if (this.name) this.joinGame(); else { this.joined = true; this.lost = false; stayAwake(); } this.draw(); }
     else if (msg.t === "controls") { this.controls = msg; if (this.tab === "host" || !this.name) this.draw(); }
     else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; this.held = false; this.wanting.clear(); stayAwake(); }
     else if (msg.t === "c") { if (msg.game === this.view?.game) GAMES.find(g => g.id === msg.game)?.onCast?.(msg.d, this); }
@@ -984,6 +1055,25 @@ const phone = {
 };
 
 Object.assign(phone, {
+  // Quizzes and lists made on this device, which a second host can send to the main screen.
+  async findStash() {
+    const all = [];
+    for (const g of GAMES) if (g.mine) for (const item of await g.mine()) all.push({ game: g.id, item });
+    this.stash = all; if (this.controls) this.draw();
+  },
+  async sendStash() {
+    if (this.giving.startsWith("Sending")) return;
+    const conn = this.conn, all = this.stash; let sent = 0, shown = "";
+    const say = t => { if (t !== shown) { shown = this.giving = t; this.draw(); } };
+    try {
+      for (const [i, x] of all.entries()) {
+        const done = new Promise((ok, no) => { this.gave = ok; const t = setInterval(() => { if (!conn.open) { clearInterval(t); no(); } }, 500); setTimeout(() => clearInterval(t), 180000); });
+        await sendSlowly(conn, { t: "give", ...x }, f => say(`Sending ${i + 1} of ${all.length}: ${Math.floor(f * 10) * 10}%`));
+        if (await done) sent++;
+      }
+      say(sent === all.length ? "Sent. They're on the main screen now." : `Sent ${sent} of ${all.length}. The rest couldn't be read.`);
+    } catch { say("The connection dropped. Try sending them again."); }
+  },
   tabs() {
     const tab = (id, label) => h("button", { "aria-pressed": String(this.tab === id), onclick: () => { this.tab = id; this.draw(); scrollTo(0, 0); } }, label);
     return h("div", { class: "tabs" }, tab("host", "Host controls"), tab("play", "My game"));
@@ -1015,7 +1105,10 @@ Object.assign(phone, {
         h("button", { class: "pm", "aria-label": "Take " + v.step + " from " + p.name, onclick: () => tell({ who: p.name, bump: -v.step }) }, "−"),
         h("button", { class: "who", onclick: () => who(p) }, h("span", {}, p.name), h("span", {}, p.online ? p.score : "away")),
         h("button", { class: "pm", "aria-label": "Give " + v.step + " to " + p.name, onclick: () => tell({ who: p.name, bump: v.step }) }, "+")))),
-      h("section", { class: "row" }, v.items.filter(x => x.sys).map(make))));
+      h("section", { class: "row" }, v.items.filter(x => x.sys).map(make)),
+      v.idle && this.stash.length > 0 && h("section", { style: "display:grid;gap:.5rem" },
+        h("button", { class: "btn small quiet", id: "sendstash", onclick: () => this.sendStash() }, "Send the " + this.stash.length + (this.stash.length === 1 ? " quiz or list" : " quizzes and lists") + " made on this device"),
+        this.giving && h("p", { role: "status" }, this.giving))));
   },
 });
 
@@ -1051,7 +1144,11 @@ addEventListener("DOMContentLoaded", () => {
   document.title = SETTINGS.name;
   const saved = store.get("party-room");
   if (location.hash === "#host" && saved) host.open(saved);      // host refreshed the page: pick up where it left off
-  else homeScreen();
+  else {
+    let back = null;
+    try { back = JSON.parse(sessionStorage.getItem("party-return")); sessionStorage.removeItem("party-return"); } catch {}
+    if (back?.code) phone.begin(back.code, back.name, back.pin); else homeScreen();
+  }
 });
 </script>
 
@@ -1068,6 +1165,7 @@ addEventListener("DOMContentLoaded", () => {
     hostNotes(room, player)                   optional: private text for a second host's phone, such as the answer.
                                               "player" is set if that host is playing too, so you can hold it back
     resume(room)                              optional: the host page was refreshed mid-game
+    mine() and receive(item)                  optional: things saved in this browser (such as quizzes) that a second host can send over
     onStream(room, player, data)              optional: quick updates sent with phone.stream(data), such as drawing
     onCast(data, phone)                       optional: quick updates sent to a phone with room.cast(player.id, data)
     A second host's phone copies the words and buttons in hostScreen by itself. Add "data-local": true to anything it should skip.
@@ -1230,8 +1328,8 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
     if (c && c.until > room.now()) room.after(c.until - room.now(), () => { if (room.state.clock?.until === c.until) room.sound.wrong(); });
   }
   const limitButton = room => h("button", { class: "btn small quiet", id: "limit", onclick: () => { const s = room.state; s.limit = LIMITS[(LIMITS.indexOf(s.limit) + 1) % LIMITS.length]; room.changed(); } }, room.state.limit ? "Time to answer: " + room.state.limit + "s" : "Time to answer: no limit");
-  const tell = (room, p) => { const s = room.state; s.told = [...(s.told || []), p.id]; s.clock = null; room.changed(); };
-  const cat = (category, dd, ...qa) => ({ category, clues: qa.map(([clue, solution], i) => ({ clue, solution, dailyDouble: i === dd })) });
+  const tell = (room, p) => { const s = room.state; s.told = [...(s.told || []), p.id]; s.saw = (s.saw || []).filter(id => id !== p.id); s.clock = null; room.changed(); };
+  const cat = (category, dd, ...qa) => ({ category, clues: qa.map(([clue, solution, look], i) => ({ clue, solution, dailyDouble: i === dd, ...look })) });
   const values = (cats, step) => cats.map(c => ({ ...c, clues: c.clues.map((q, i) => ({ value: step * (i + 1), ...q })) }));
   // Same layout as a game file: { single, double, final }. Values go up with difficulty.
   const BUILT_IN = [{ id: "mixed-1", title: "Mixed bag", builtIn: true, game: {
@@ -1312,22 +1410,386 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
         ["King John put his seal on this document at Runnymede in 1215.", "What is Magna Carta?"]),
     ], 400),
     final: { category: "Australian inventions", clue: "David Warren came up with this in the 1950s after investigating a series of plane crashes. Now every airliner carries one.", solution: "What is the black box (flight recorder)?" },
+  } },
+  { id: "pictures-1", title: "Picture quiz", builtIn: true, game: {
+    single: values([
+      cat("Name the flag", -1,
+        ["Which country flies this flag?", "What is Brazil?", { art: "fBrazil" }],
+        ["Which country flies this flag?", "What is South Korea?", { art: "fKorea" }],
+        ["Which country flies this flag?", "What is South Africa?", { art: "fSA" }],
+        ["Which country flies this flag?", "What is Jamaica?", { art: "fJamaica" }],
+        ["Which country flies this flag?", "What is Kenya?", { art: "fKenya" }]),
+      cat("Country shapes", 3,
+        ["Which country has this shape?", "What is Italy?", { art: "sItaly" }],
+        ["Which country has this shape?", "What is New Zealand?", { art: "sNZ" }],
+        ["Which country has this shape?", "What is Chile?", { art: "sChile" }],
+        ["Which country has this shape?", "What is Vietnam?", { art: "sVietnam" }],
+        ["Which country has this shape?", "What is Croatia?", { art: "sCroatia" }]),
+      cat("Emoji movies", -1,
+        ["Name the movie.", "What is 'The Lion King'?", { emoji: "🦁👑" }],
+        ["Name the movie.", "What is 'Spider-Man'?", { emoji: "🕷️👨" }],
+        ["Name the movie.", "What is 'Edward Scissorhands'?", { emoji: "✂️✋" }],
+        ["Name the movie.", "What is 'The Silence of the Lambs'?", { emoji: "🤫🐑🐑🐑" }],
+        ["Name the movie.", "What is 'A Clockwork Orange'?", { emoji: "⏰⚙️🍊" }]),
+      cat("Emoji sayings", -1,
+        ["Name the saying.", "What is 'It's raining cats and dogs'?", { emoji: "🌧️🐱🐶" }],
+        ["Name the saying.", "What is 'Break the ice'?", { emoji: "🔨🧊" }],
+        ["Name the saying.", "What is 'The elephant in the room'?", { emoji: "🐘🛋️" }],
+        ["Name the saying.", "What is 'Kill two birds with one stone'?", { emoji: "🪨🐦🐦" }],
+        ["Name the saying.", "What is 'Let the cat out of the bag'?", { emoji: "🐈👜" }]),
+    ], 200),
+    double: values([
+      cat("Trickier flags", -1,
+        ["Which country flies this flag?", "What is Greece?", { art: "fGreece" }],
+        ["Which country flies this flag?", "What is Norway?", { art: "fNorway" }],
+        ["Which country flies this flag?", "What is Cuba?", { art: "fCuba" }],
+        ["Which country flies this flag?", "What is Thailand?", { art: "fThailand" }],
+        ["Which country flies this flag?", "What is the Seychelles?", { art: "fSeychelles" }]),
+      cat("On the map", 2,
+        ["Which country is orange?", "What is Spain?", { art: "mSpain" }],
+        ["Which country is orange?", "What is Poland?", { art: "mPoland" }],
+        ["Which country is orange?", "What is Mongolia?", { art: "mMongolia" }],
+        ["Which country is orange?", "What is Laos?", { art: "mLaos" }],
+        ["Which country is orange?", "What is Paraguay?", { art: "mParaguay" }]),
+      cat("Emoji songs", 3,
+        ["Name the song.", "What is 'Dancing Queen' (ABBA)?", { emoji: "💃👑" }],
+        ["Name the song.", "What is 'Umbrella' (Rihanna)?", { emoji: "☂️" }],
+        ["Name the song.", "What is 'Yellow Submarine' (The Beatles)?", { emoji: "🟡🌊🚢" }],
+        ["Name the song.", "What is 'Ring of Fire' (Johnny Cash)?", { emoji: "💍🔥" }],
+        ["Name the song.", "What is 'Bridge over Troubled Water' (Simon & Garfunkel)?", { emoji: "🌉😟🌊" }]),
+      cat("Emoji places", -1,
+        ["Name the country.", "What is Turkey (Türkiye)?", { emoji: "🦃" }],
+        ["Name the country.", "What is Iceland?", { emoji: "🧊🗺️" }],
+        ["Name the city, in England or in NSW.", "What is Newcastle?", { emoji: "🆕🏰" }],
+        ["Name the country.", "What is Ivory Coast (Côte d'Ivoire)?", { emoji: "🐘🦷🏖️" }],
+        ["Name this place at the bottom of South America, in its own language.", "What is Tierra del Fuego?", { emoji: "🌍🔥" }]),
+    ], 400),
+    final: { category: "Upside down", clue: "This country has been turned upside down. Which one is it?", solution: "What is Mexico?", art: "upMexico" },
+  } },
+  { id: "world-1", title: "Around the world", builtIn: true, game: {
+    single: values([
+      cat("Know your flags", -1,
+        ["This country's flag is a red circle on a white background.", "What is Japan?"],
+        ["Canada's flag shows a leaf from this tree.", "What is the maple?"],
+        ["It's the only country whose national flag isn't a rectangle or a square.", "What is Nepal?"],
+        ["A cedar tree stands in the middle of this Middle Eastern country's flag.", "What is Lebanon?"],
+        ["Mozambique's flag is famous for including this modern weapon.", "What is an AK-47 (Kalashnikov rifle)?"]),
+      cat("Rivers, lakes and seas", -1,
+        ["This river runs through the middle of London.", "What is the Thames?"],
+        ["The Nile flows into this sea.", "What is the Mediterranean?"],
+        ["Vienna, Budapest and Belgrade all sit on this river.", "What is the Danube?"],
+        ["It's the deepest lake in the world, and it's in Siberia.", "What is Lake Baikal?"],
+        ["Lake Titicaca sits on the border between these two countries.", "What are Peru and Bolivia?"]),
+      cat("Street food", -1,
+        ["This Vietnamese noodle soup is often eaten for breakfast.", "What is pho?"],
+        ["These deep-fried balls are made from ground chickpeas or broad beans.", "What are falafel?"],
+        ["The name of this Turkish favourite comes from a word meaning 'turning'.", "What is a doner kebab?"],
+        ["These round Japanese snacks have a piece of octopus in the middle.", "What are takoyaki?"],
+        ["Arepas are a staple in these two neighbouring South American countries.", "What are Colombia and Venezuela?"]),
+      cat("Famous buildings", -1,
+        ["This Italian bell tower is famous for not standing up straight.", "What is the Leaning Tower of Pisa?"],
+        ["Shah Jahan built this white marble tomb in Agra for his wife.", "What is the Taj Mahal?"],
+        ["When it opened in Dubai in 2010, it was the tallest building in the world.", "What is the Burj Khalifa?"],
+        ["This architect designed Barcelona's Sagrada Família.", "Who was Antoni Gaudí?"],
+        ["Jørn Utzon, who designed the Sydney Opera House, came from this country.", "What is Denmark?"]),
+      cat("How do you say it?", -1,
+        ["'Gracias' means 'thank you' in this language.", "What is Spanish?"],
+        ["'Auf Wiedersehen' means this in English.", "What is goodbye?"],
+        ["'Kia ora' is a greeting in this language.", "What is Māori?"],
+        ["'Hakuna matata' comes from this African language.", "What is Swahili?"],
+        ["Scandinavians shout 'Skål!' while doing this.", "What is making a toast (drinking, saying cheers)?"]),
+      cat("Island hopping", 3,
+        ["Bali is part of this country.", "What is Indonesia?"],
+        ["Reykjavik is the capital of this island country.", "What is Iceland?"],
+        ["Nearly 1,000 giant stone figures called moai stand on this Pacific island.", "What is Easter Island (Rapa Nui)?"],
+        ["Wild lemurs come from this island country off the coast of Africa.", "What is Madagascar?"],
+        ["Napoleon died in exile on this remote South Atlantic island.", "What is Saint Helena?"]),
+    ], 200),
+    double: values([
+      cat("World leaders", 3,
+        ["He spent 27 years in prison before becoming President of South Africa.", "Who was Nelson Mandela?"],
+        ["In 1979 she became Britain's first female Prime Minister.", "Who was Margaret Thatcher?"],
+        ["Before leading India's independence movement, he worked as a lawyer in South Africa.", "Who was Mahatma Gandhi?"],
+        ["This Prime Minister of New Zealand had a baby while in office in 2018.", "Who is Jacinda Ardern?"],
+        ["In 1960, Sirimavo Bandaranaike became the world's first female Prime Minister, in this country.", "What is Sri Lanka (then called Ceylon)?"]),
+      cat("Festivals", -1,
+        ["Munich hosts this huge beer festival every year.", "What is Oktoberfest?"],
+        ["People throw coloured powder at each other during this Hindu spring festival.", "What is Holi?"],
+        ["Every August, thousands of people in Buñol, Spain, throw these at each other.", "What are tomatoes?"],
+        ["Songkran, a nationwide water fight, celebrates the new year in this country.", "What is Thailand?"],
+        ["Mexican families build altars called ofrendas for this celebration.", "What is Day of the Dead (Día de los Muertos)?"]),
+      cat("World music", 2,
+        ["This Swedish group won Eurovision in 1974 with 'Waterloo'.", "Who are ABBA?"],
+        ["This singer took reggae from Jamaica to the rest of the world.", "Who was Bob Marley?"],
+        ["Psy, who sang 'Gangnam Style', comes from this country.", "What is South Korea?"],
+        ["Ravi Shankar was a master of this Indian stringed instrument, and taught George Harrison to play it.", "What is the sitar?"],
+        ["This mournful style of singing comes from Portugal.", "What is fado?"]),
+      cat("The ancient world", -1,
+        ["Gladiators fought in the Colosseum in this city.", "What is Rome?"],
+        ["Thousands of clay soldiers were buried near this country's first emperor.", "What is China?"],
+        ["This civilisation built Machu Picchu.", "Who were the Inca?"],
+        ["This ancient city in Jordan was carved into rose-coloured rock.", "What is Petra?"],
+        ["Angkor Wat was built by this empire.", "What is the Khmer Empire?"]),
+      cat("World sport", -1,
+        ["The All Blacks are this country's men's rugby union team.", "What is New Zealand?"],
+        ["The overall leader of this bike race wears a yellow jersey.", "What is the Tour de France?"],
+        ["The sprinter Usain Bolt ran for this country.", "What is Jamaica?"],
+        ["This footballer scored the 'Hand of God' goal for Argentina in 1986.", "Who was Diego Maradona?"],
+        ["Kabaddi, a mix of tag and wrestling, is this country's national sport.", "What is Bangladesh?"]),
+      cat("Wild things", -1,
+        ["This black and white bear eats almost nothing but bamboo.", "What is the giant panda?"],
+        ["It's the fastest land animal.", "What is the cheetah?"],
+        ["Polar bears live around the North Pole, and these birds live around the South Pole. They never meet.", "What are penguins?"],
+        ["This seabird has the widest wingspan of any living bird.", "What is the (wandering) albatross?"],
+        ["The axolotl, a salamander that never quite grows up, comes from this country.", "What is Mexico?"]),
+    ], 400),
+    final: { category: "Countries", clue: "This whole country is completely surrounded by South Africa.", solution: "What is Lesotho?" },
+  } },
+  { id: "pub-1", title: "Pub trivia", builtIn: true, game: {
+    single: values([
+      cat("On the telly", -1,
+        ["This Australian soap about the residents of Ramsay Street began in 1985.", "What is 'Neighbours'?"],
+        ["In this South Korean series, people in debt play deadly versions of children's games.", "What is 'Squid Game'?"],
+        ["Basil, Sybil, Polly and Manuel run this terrible hotel.", "What is Fawlty Towers?"],
+        ["Del Boy and Rodney Trotter are the stars of this British sitcom.", "What is 'Only Fools and Horses'?"],
+        ["Father Ted and his fellow priests are stuck on this fictional Irish island.", "What is Craggy Island?"]),
+      cat("Bookworms", 3,
+        ["Ron and Hermione are the best friends of this boy wizard.", "Who is Harry Potter?"],
+        ["This detective lives at 221B Baker Street.", "Who is Sherlock Holmes?"],
+        ["Agatha Christie created this Belgian detective with a very neat moustache.", "Who is Hercule Poirot?"],
+        ["Big Brother is always watching in this George Orwell novel.", "What is 'Nineteen Eighty-Four' (1984)?"],
+        ["This Colombian author wrote 'One Hundred Years of Solitude'.", "Who was Gabriel García Márquez?"]),
+      cat("Cheese, please", -1,
+        ["You'll find this crumbly white cheese in a Greek salad.", "What is feta?"],
+        ["This squeaky cheese from Cyprus can be grilled without melting.", "What is halloumi?"],
+        ["Gouda comes from this country.", "What is the Netherlands?"],
+        ["Traditional Italian mozzarella is made from the milk of this animal.", "What is a (water) buffalo?"],
+        ["This blue French cheese is made from sheep's milk and aged in caves.", "What is Roquefort?"]),
+      cat("The answer is a number", -1,
+        ["It's how many sides a hexagon has.", "What is 6?"],
+        ["It's how many squares there are on a chessboard, not counting the bigger ones they make together.", "What is 64?"],
+        ["The Roman numeral L stands for this.", "What is 50?"],
+        ["A ruby wedding anniversary celebrates this many years of marriage.", "What is 40?"],
+        ["Add up every dot on a pair of ordinary dice and you get this.", "What is 42?"]),
+      cat("Science, but easy", -1,
+        ["H₂O is better known as this.", "What is water?"],
+        ["Plants take in this gas to make their food.", "What is carbon dioxide?"],
+        ["This gemstone is the hardest natural material commonly found on Earth.", "What is diamond?"],
+        ["Au is the chemical symbol for this metal.", "What is gold?"],
+        ["This Polish-born scientist won Nobel Prizes in both physics and chemistry.", "Who was Marie Curie?"]),
+      cat("Rock and pop", -1,
+        ["The Beatles came from this English city.", "What is Liverpool?"],
+        ["Freddie Mercury was the lead singer of this band.", "Who are Queen?"],
+        ["Her albums '19', '21', '25' and '30' are named after her age.", "Who is Adele?"],
+        ["This Icelandic singer had a hit with 'It's Oh So Quiet'.", "Who is Björk?"],
+        ["He became AC/DC's singer in 1980 and made his debut on 'Back in Black'.", "Who is Brian Johnson?"]),
+    ], 200),
+    double: values([
+      cat("Art attack", -1,
+        ["The 'Mona Lisa' hangs in this Paris museum.", "What is the Louvre?"],
+        ["This Dutch painter of sunflowers famously cut off part of his own ear.", "Who was Vincent van Gogh?"],
+        ["This Mexican painter is known for self-portraits with flowers in her hair.", "Who was Frida Kahlo?"],
+        ["This Norwegian artist painted 'The Scream'.", "Who was Edvard Munch?"],
+        ["Picasso's 'Guernica' shows the bombing of a town during this war.", "What is the Spanish Civil War?"]),
+      cat("Firsts and inventions", 3,
+        ["Karl Benz patented an early petrol-powered version of this in 1886.", "What is the car?"],
+        ["This Scottish-born inventor was awarded the first US patent for the telephone.", "Who was Alexander Graham Bell?"],
+        ["In 1961, this Soviet cosmonaut became the first human in space.", "Who was Yuri Gagarin?"],
+        ["Edmund Hillary first reached the top of Mount Everest with this Sherpa climber.", "Who was Tenzing Norgay?"],
+        ["This British computer scientist invented the World Wide Web.", "Who is Tim Berners-Lee?"]),
+      cat("Cheers!", -1,
+        ["Japanese sake is made from this grain.", "What is rice?"],
+        ["Ouzo and sambuca both taste of this.", "What is aniseed (anise or liquorice)?"],
+        ["Gin gets its main flavour from these berries.", "What are juniper berries?"],
+        ["The caipirinha is the national cocktail of this country.", "What is Brazil?"],
+        ["By law, Scotch whisky has to be aged for at least this many years.", "What is 3?"]),
+      cat("Money talks", -1,
+        ["You'd spend yen in this country.", "What is Japan?"],
+        ["Germans used this currency before the euro.", "What is the Deutsche Mark?"],
+        ["It's the currency of South Africa.", "What is the rand?"],
+        ["It's the currency of Thailand.", "What is the baht?"],
+        ["It's the currency of Poland.", "What is the złoty?"]),
+      cat("Myths and monsters", -1,
+        ["This Scottish monster is said to live in a loch near Inverness.", "What is the Loch Ness Monster (Nessie)?"],
+        ["Medusa had these instead of hair.", "What are snakes?"],
+        ["This half-man, half-bull lived in a labyrinth on Crete.", "What is the Minotaur?"],
+        ["It's the name of Thor's hammer.", "What is Mjölnir?"],
+        ["In Greek myth, he ferried the dead across the river to the underworld.", "Who is Charon?"]),
+      cat("Game night", 2,
+        ["You have to shout this game's name when you've only got one card left.", "What is Uno?"],
+        ["Colonel Mustard, in the library, with the candlestick. You're playing this game.", "What is Cluedo (Clue)?"],
+        ["It's the only chess piece that can jump over other pieces.", "What is the knight?"],
+        ["In English Scrabble, these two letters are worth the most, at 10 points each.", "What are Q and Z?"],
+        ["This ancient Chinese strategy game is played with black and white stones.", "What is Go?"]),
+    ], 400),
+    final: { category: "Royals", clue: "This French king reigned for 72 years, longer than any other king or queen of an independent country on record.", solution: "Who was Louis XIV (the Sun King)?" },
+  } },
+  { id: "everything-1", title: "A bit of everything", builtIn: true, game: {
+    single: values([
+      cat("When we were kids", -1,
+        ["Pokémon started in this country.", "What is Japan?"],
+        ["This toy brand's name comes from the Danish words for 'play well'.", "What is LEGO?"],
+        ["This egg-shaped digital pet from the 1990s needed feeding, cleaning and constant attention.", "What is a Tamagotchi?"],
+        ["Paddington Bear came to London from this country.", "What is Peru?"],
+        ["Thomas the Tank Engine lives on this fictional island.", "What is Sodor?"]),
+      cat("Wild weather", -1,
+        ["Sunlight passing through raindrops makes one of these.", "What is a rainbow?"],
+        ["It's the name for the calm centre of a cyclone.", "What is the eye?"],
+        ["The Richter scale was invented to measure these.", "What are earthquakes?"],
+        ["Magma gets this new name once it reaches the surface.", "What is lava?"],
+        ["Aurora borealis is the scientific name for this light show.", "What are the Northern Lights?"]),
+      cat("Shall we dance?", -1,
+        ["This dramatic dance for two was born around Buenos Aires.", "What is the tango?"],
+        ["This ballroom dance is always counted in threes, and is closely tied to Vienna.", "What is the waltz?"],
+        ["Los del Río, the duo behind the 'Macarena', come from this country.", "What is Spain?"],
+        ["This Russian composer wrote the music for 'Swan Lake'.", "Who was Tchaikovsky?"],
+        ["Capoeira, which mixes dance and martial arts, comes from this country.", "What is Brazil?"]),
+      cat("On the road", -1,
+        ["This Japanese company makes the HiLux and the LandCruiser.", "What is Toyota?"],
+        ["Ferrari and Lamborghini come from this country.", "What is Italy?"],
+        ["This German car company's name means 'people's car'.", "What is Volkswagen?"],
+        ["Volvo began in this country.", "What is Sweden?"],
+        ["The carmaker Škoda is from this country.", "What is the Czech Republic (Czechia)?"]),
+      cat("Beyond Hollywood", 3,
+        ["Peter Jackson filmed 'The Lord of the Rings' in this country.", "What is New Zealand?"],
+        ["It's the nickname for the Hindi film industry based in Mumbai.", "What is Bollywood?"],
+        ["This Japanese studio made 'Spirited Away' and 'My Neighbour Totoro'.", "What is Studio Ghibli?"],
+        ["In 2020, this South Korean film became the first not in English to win the Oscar for best picture.", "What is 'Parasite'?"],
+        ["Audrey Tautou plays a shy Paris waitress in this 2001 French film.", "What is 'Amélie'?"]),
+      cat("The answer is a colour", -1,
+        ["The biggest animal that has ever lived is this kind of whale.", "What is blue?"],
+        ["In China, this colour stands for good luck.", "What is red?"],
+        ["The Netherlands' football teams play in this colour.", "What is orange?"],
+        ["It's the most valuable ball on a snooker table, worth seven points.", "What is black?"],
+        ["Roman emperors wore this colour, from an expensive dye made with sea snails.", "What is purple?"]),
+    ], 200),
+    double: values([
+      cat("Back in the day", -1,
+        ["The Great Fire of 1666 burned much of this city.", "What is London?"],
+        ["Constantinople is the old name of this city.", "What is Istanbul?"],
+        ["On 14 July 1789, a Paris crowd stormed this prison.", "What is the Bastille?"],
+        ["Britain and Argentina went to war over these islands in 1982.", "What are the Falkland Islands (Las Malvinas)?"],
+        ["In 1893, this became the first self-governing country to give women the vote in national elections.", "What is New Zealand?"]),
+      cat("Borrowed words", 3,
+        ["The name of this giant wave comes from the Japanese for 'harbour wave'.", "What is a tsunami?"],
+        ["'Kindergarten' is German for this.", "What is children's garden?"],
+        ["This word for a machine comes from a Czech word for forced labour.", "What is 'robot'?"],
+        ["English got the word 'shampoo' from this Indian language.", "What is Hindi?"],
+        ["The 'oke' in 'karaoke' is short for the Japanese version of this English word.", "What is 'orchestra'?"]),
+      cat("What to wear", -1,
+        ["This traditional Japanese robe is tied with a wide sash called an obi.", "What is a kimono?"],
+        ["Kilts are usually made in this criss-cross pattern.", "What is tartan?"],
+        ["This Swedish clothing chain is known by two initials.", "What is H&M?"],
+        ["The bikini is named after an atoll in this ocean.", "What is the Pacific?"],
+        ["The fez hat is named after a city in this country.", "What is Morocco?"]),
+      cat("Under the sea", 2,
+        ["This sea creature has eight arms and three hearts.", "What is an octopus?"],
+        ["It's the largest coral reef system in the world.", "What is the Great Barrier Reef?"],
+        ["The males of this fish carry the babies and give birth.", "What is the seahorse?"],
+        ["The deepest known point in the ocean is in this trench.", "What is the Mariana Trench?"],
+        ["This French ocean explorer made films and TV shows from his ship, the Calypso.", "Who was Jacques Cousteau?"]),
+      cat("Sweet tooth", -1,
+        ["Tiramisu gets its kick from this drink.", "What is coffee?"],
+        ["Australia and New Zealand both claim this dessert, named after a Russian ballerina.", "What is pavlova?"],
+        ["Marzipan is made from sugar and this nut.", "What are almonds?"],
+        ["Baklava is made with layers of this very thin pastry.", "What is filo?"],
+        ["The original pastéis de nata, or Portuguese tarts, come from this city's Belém district.", "What is Lisbon?"]),
+      cat("Record breakers", -1,
+        ["It's the largest country in the world by area.", "What is Russia?"],
+        ["It's the smallest country in the world.", "What is Vatican City?"],
+        ["In 2023, this country overtook China as the most populous in the world.", "What is India?"],
+        ["The smallest bird in the world is a bee-sized type of this.", "What is a hummingbird?"],
+        ["The largest desert in the world isn't the Sahara. It's this icy continent.", "What is Antarctica?"]),
+    ], 400),
+    final: { category: "Capital cities", clue: "No other country's capital city is further south than this one.", solution: "What is Wellington?" },
   } }];
 
   let mine = null;                                            // games loaded from files, kept in this browser
   const loadMine = () => vault.get("quizzes").then(q => { mine = q || []; if (host.room) host.draw(); });
   const note = text => openDialog(h("p", {}, text), h("div", { class: "row" }, h("button", { class: "btn small", onclick: closeDialog }, "OK")));
-  async function addFile(file) {
-    try {
-      const raw = JSON.parse(await file.text()), g = raw.game || raw;
-      const round = cats => (cats || []).slice(0, 6).map(c => ({ category: String(c.category), clues: c.clues.slice(0, 6).map(q => { if (!q.clue || !q.solution || !(q.value > 0)) throw 0; return { value: +q.value, clue: String(q.clue), solution: String(q.solution), dailyDouble: !!q.dailyDouble }; }) }));
-      const game = { single: round(g.single), double: round(g.double), final: g.final?.clue ? { category: String(g.final.category), clue: String(g.final.clue), solution: String(g.final.solution) } : null };
-      if (!game.single.length) throw 0;
-      mine = [...mine, { id: newId(), title: file.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " "), game }];
-      if (!await vault.set("quizzes", mine)) note("This browser wouldn't save the game. It will work until you close the page.");
-      host.draw();
-    } catch { note("That file isn't a quiz game I can read. It needs the same layout as your Jeopardy game files."); }
+  const isPic = p => p && /^data:image\//.test(p.big) && /^data:image\//.test(p.small);
+  const look = q => ({ ...(isPic(q.pic) ? { pic: { big: q.pic.big, small: q.pic.small } } : {}), ...(q.emoji ? { emoji: String(q.emoji).slice(0, 40) } : {}), ...(Object.hasOwn(QUIZ_ART, q.art) ? { art: q.art } : {}) });
+  const saveMine = async () => { if (!await vault.set("quizzes", mine)) note("This browser wouldn't save the quiz. It will work until you close the page."); };
+  function readQuiz(raw, title) {
+    const g = raw.game || raw;
+    const round = cats => (cats || []).slice(0, 6).map(c => ({ category: String(c.category), clues: c.clues.slice(0, 6).map(q => { if (!q.clue || !q.solution || !(q.value > 0)) throw new Error("not a quiz"); return { value: +q.value, clue: String(q.clue), solution: String(q.solution), dailyDouble: !!q.dailyDouble, ...look(q) }; }) }));
+    const game = { single: round(g.single), double: round(g.double), final: g.final?.clue ? { category: String(g.final.category), clue: String(g.final.clue), solution: String(g.final.solution), ...look(g.final) } : null };
+    if (!game.single.length) throw new Error("not a quiz");
+    return { id: raw.id ? String(raw.id) : newId(), title: String(raw.title || title || "My quiz"), autoDD: !!raw.autoDD, game };
   }
+  async function keepQuiz(q) {                                 // adds it, or replaces an older copy
+    if (!mine) mine = await vault.get("quizzes") || [];
+    const i = mine.findIndex(x => x.id === q.id);
+    if (i < 0) mine.push(q); else mine[i] = q;
+    await saveMine();
+  }
+  async function addFile(file) {
+    let q;
+    try { q = readQuiz(JSON.parse(await file.text()), nameFromFile(file)); } catch { return note("That file isn't a quiz game I can read. It needs the same layout as your Jeopardy game files."); }
+    await keepQuiz(q); host.draw();
+  }
+
+  /* ----- Making your own ----- */
+  let draft = null;
+  addEventListener("beforeunload", e => { if (draft) e.preventDefault(); });
+  const row = q => ({ clue: "", solution: "", ...q, id: newId() });
+  const column = c => ({ id: newId(), category: c?.category || "", clues: Array.from({ length: 5 }, (_, i) => row(c?.clues[i])) });
+  function startEdit(q) {
+    draft = { id: q?.id || newId(), title: q?.title || "", autoDD: q ? !!q.autoDD : true, isNew: !q,
+      rounds: [q ? q.game.single.map(column) : [column()], (q?.game.double || []).map(column)], final: { category: "", ...row(q?.game.final) } };
+    host.draw(); scrollTo(0, 0);
+  }
+  async function addPic(q, file) {
+    try { q.pic = await shrink(file, 1100, 420); delete q.art; delete q.emoji; } catch { note("That picture couldn't be opened. Try a JPG or PNG."); }
+    host.draw();
+  }
+  const hasLook = q => q.pic || q.emoji || q.art;
+  function saveDraft() {
+    const d = draft;
+    if (!d.title.trim()) return note("Give the quiz a name first.");
+    for (const c of d.rounds.flat()) for (const [i, q] of c.clues.entries()) if ((q.clue.trim() || hasLook(q)) && !q.solution.trim()) return note("Question " + (i + 1) + " in " + (c.category.trim() || "a category with no name") + " still needs an answer.");
+    const tidy = (cats, step) => cats.map(c => ({ category: c.category.trim() || "Pictures", clues: c.clues.filter(q => q.solution.trim() && (q.clue.trim() || hasLook(q))).map((q, i) => ({ value: step * (i + 1), clue: q.clue.trim() || "What's this?", solution: q.solution.trim(), dailyDouble: !!q.dailyDouble, ...look(q) })) })).filter(c => c.clues.length);
+    const f = d.final, game = { single: tidy(d.rounds[0], 200), double: tidy(d.rounds[1], 400), final: f.solution.trim() && (f.clue.trim() || hasLook(f)) ? { category: f.category.trim() || "The final question", clue: f.clue.trim() || "What's this?", solution: f.solution.trim(), ...look(f) } : null };
+    if (!game.single.length) return note("Add at least one question and answer to round 1.");
+    const saved = { id: d.id, title: d.title.trim(), autoDD: d.autoDD, game }, i = mine.findIndex(x => x.id === d.id);
+    if (i < 0) mine.push(saved); else mine[i] = saved;
+    draft = null; saveMine(); host.draw(); scrollTo(0, 0);
+  }
+  function editScreen() {
+    const d = draft;
+    const text = (o, key, id, label, max, more) => h("input", { type: "text", id, maxlength: max, placeholder: label, "aria-label": label, value: o[key], oninput: e => { o[key] = e.target.value; }, ...more });
+    const parts = q => [
+      hasLook(q) ? h("button", { class: "addpic", title: "Remove picture", "aria-label": "Remove picture", onclick: () => { delete q.pic; delete q.emoji; delete q.art; host.draw(); } }, q.emoji || h("img", { alt: "", src: q.pic ? q.pic.small : artUrl(q.art) }))
+        : h("button", { class: "addpic", onclick: () => pickFiles("image/*", false, ([f]) => addPic(q, f)) }, "Add picture"),
+      text(q, "clue", "q-" + q.id, "Question (can be blank with a picture)", 200, { onpaste: e => { const f = [...e.clipboardData.files].find(x => x.type.startsWith("image/")); if (f) { e.preventDefault(); addPic(q, f); } } }),
+      text(q, "solution", "a-" + q.id, "Answer", 100)];
+    const several = c => pickFiles("image/*", true, async files => {
+      for (const f of files) {
+        const q = c.clues.find(x => !x.clue.trim() && !x.solution.trim() && !hasLook(x));
+        if (!q) { note("Each category holds 5. Add another category for the rest."); break; }
+        q.solution = nameFromFile(f); const el = document.getElementById("a-" + q.id); if (el) el.value = q.solution;
+        await addPic(q, f);
+      }
+    });
+    return h("main", { class: "stage", style: "justify-content:flex-start" }, h("h1", { class: "title" }, d.isNew ? "Make a quiz" : "Edit your quiz"),
+      h("div", { class: "edit", "data-local": true, style: "width:min(75rem,100%)" },
+        h("label", {}, "Quiz name", text(d, "title", "title-" + d.id, "How well do you know us?", 60)),
+        h("p", { class: "dim" }, "Put the easiest question first in each category. Everything here shows on this screen, answers included, so make it before people arrive."),
+        d.rounds.map((cats, n) => [h("h2", {}, "Round " + (n + 1) + (n ? " (optional)" : "")), cats.map(c => h("section", { class: "qcat" },
+          h("div", { class: "row" }, h("div", { style: "flex:1 1 14rem" }, text(c, "category", "c-" + c.id, "Category name", 40)),
+            h("button", { class: "btn small quiet", onclick: () => several(c) }, "Add several pictures"),
+            h("button", { class: "btn small quiet", onclick: () => { const go = () => { cats.splice(cats.indexOf(c), 1); host.draw(); }; c.category || c.clues.some(q => q.clue || q.solution || hasLook(q)) ? ask("Remove this category and its questions?", "Remove", go) : go(); } }, "Remove")),
+          h("ol", {}, c.clues.map((q, i) => h("li", {}, h("b", {}, num((n ? 400 : 200) * (i + 1))), parts(q)))))),
+          cats.length < 6 && h("div", {}, h("button", { class: "btn small quiet", id: "addcat-" + n, onclick: () => { cats.push(column()); host.draw(); } }, "Add a category to round " + (n + 1)))]),
+        h("h2", {}, "Final question (optional)"),
+        text(d.final, "category", "fc-" + d.id, "Category name", 40), h("div", { class: "qfinal" }, h("b", {}, "Final"), parts(d.final)),
+        h("label", { class: "choice" }, h("input", { type: "checkbox", id: "autodd", checked: d.autoDD, onchange: e => { d.autoDD = e.target.checked; } }), "Hide Daily Doubles on the board for me"),
+        h("p", { class: "dim" }, "You can also copy a picture from a website and paste it into a question box."),
+        h("div", { class: "row" }, h("button", { class: "btn", onclick: saveDraft }, "Save quiz"),
+          h("button", { class: "btn quiet", onclick: () => ask("Leave without saving your changes?", "Leave", () => { draft = null; host.draw(); }) }, "Cancel"),
+          !d.isNew && h("button", { class: "btn quiet", onclick: () => ask("Delete this quiz from this browser?", "Delete quiz", () => { mine = mine.filter(x => x.id !== d.id); draft = null; saveMine(); host.draw(); }) }, "Delete quiz"))));
+  }
+  const artUrl = key => "data:image/svg+xml," + encodeURIComponent(QUIZ_ART[key].replace("<svg ", '<svg width="640" height="480" '));
 
   const num = n => n.toLocaleString("en-AU");
   const clueOf = s => s.rounds[s.r].cats[s.cur.c].clues[s.cur.q];
@@ -1338,13 +1800,17 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
 
   function play(room, quiz, small) {
     const k = small ? 1 / 200 : 1, cut = v => Math.max(1, Math.round(v * k)), g = quiz.game;
-    const rounds = [g.single, g.double].filter(r => r?.length).map(r => ({ cats: r.map(c => ({ name: c.category, clues: c.clues.map(q => ({ v: cut(q.value), q: q.clue, a: q.solution, dd: !!q.dailyDouble, used: false })) })) }));
-    room.state = { phase: "board", title: quiz.title, rounds, r: 0, cur: null, picker: shuffle(room.online())[0]?.id || null, final: g.final || null, b: bz.fresh(), wager: null, fin: null, small, limit: room.state.limit ?? 10, clock: null, told: [] };
+    const pics = {}, show = q => { const p = q.pic || (q.art && { big: artUrl(q.art), small: artUrl(q.art) }); if (!p) return { emoji: q.emoji }; const id = newId(); pics[id] = p; return { pic: id }; };
+    const rounds = [g.single, g.double].filter(r => r?.length).map(r => ({ cats: r.map(c => ({ name: c.category, clues: c.clues.map(q => ({ v: cut(q.value), q: q.clue, a: q.solution, dd: !!q.dailyDouble, used: false, ...show(q) })) })) }));
+    if (quiz.autoDD) rounds.forEach((r, n) => { const all = r.cats.flatMap(c => c.clues.slice(1)); r.cats.forEach(c => c.clues.forEach(q => { q.dd = false; })); shuffle(all).slice(0, n + 1).forEach(q => { q.dd = true; }); });
+    const last = g.final ? { category: g.final.category, clue: g.final.clue, solution: g.final.solution, ...show(g.final) } : null;
+    room.setPics(pics);
+    room.state = { phase: "board", title: quiz.title, rounds, r: 0, cur: null, picker: shuffle(room.online())[0]?.id || null, final: last, b: bz.fresh(), wager: null, fin: null, small, limit: room.state.limit ?? 10, clock: null, told: [] };
     room.sound.right(); room.changed();
   }
   function choose(room, c, q) {
     const s = room.state;
-    s.cur = { c, q }; s.wager = null; s.clock = null; s.told = []; s.b = { ...bz.fresh(), round: s.b.round };
+    s.cur = { c, q }; s.wager = null; s.clock = null; s.told = []; s.saw = []; s.b = { ...bz.fresh(), round: s.b.round };
     if (clueOf(s).dd) { s.phase = "bet"; room.sound.right(); } else { s.phase = "clue"; room.sound.tone(520, 0, .1, "triangle", .2); }
     room.changed();
   }
@@ -1372,17 +1838,23 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
     room.changed();
   }
 
+  const shotOf = (q, img) => q.pic ? h("div", { class: "shot" }, img(q.pic)) : q.emoji ? h("div", { class: "shot emoji", role: "img", "aria-label": "Emoji puzzle: " + q.emoji }, q.emoji) : null;
+
   addGame({
     id: "quiz",
     name: "Quiz board",
-    blurb: "Pick a category and a value, then race to buzz in. Two rounds and a final question.",
+    minPlayers: 0,          // so you can make quizzes before anyone arrives
+    blurb: "Pick a category and a value, then race to buzz in. Has picture rounds, or make your own.",
 
     start: () => ({ phase: "setup", small: false, limit: 10, b: bz.fresh() }),
+    mine: async () => await vault.get("quizzes") || [],
+    receive: item => keepQuiz(readQuiz(item)),
     resume(room) { bz.resume(room); armClock(room); },
 
     onAction(room, player, action, data, at) {
       const s = room.state;
       if (action === "buzz" && s.phase === "clue") bz.press(room, player, data, at);
+      else if (action === "saw" && s.told?.includes(player.id)) { if (!s.saw.includes(player.id)) s.saw.push(player.id); }
       else if (action === "bet" && s.phase === "bet" && player.id === s.picker) placeBet(room, data);
       else if (action === "bet" && s.phase === "finalbet") s.fin.bets[player.id] = bet(s, player, data);
       else if (action === "answer" && s.phase === "finalclue") s.fin.answers[player.id] = String(data || "").trim().slice(0, 80);
@@ -1397,7 +1869,11 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
     },
 
     hostScreen(room) {
-      const s = room.state, go = (label, fn, quiet) => h("button", { class: "btn" + (quiet ? " quiet" : ""), id: "go", "data-key": " ", onclick: fn }, label, h("kbd", {}, "Space"));
+      const s = room.state;
+      if (s.phase === "setup" && draft) return editScreen();
+      // A question with a picture gets the picture on the left and everything else on the right.
+      const asked = (q, attrs, ...kids) => { const shot = shotOf(q, id => room.pic(id)); return h("main", { ...attrs, class: "stage ask" + (shot ? " pictured" : "") + (attrs.class || "") }, shot, shot ? h("div", { class: "side" }, kids) : kids); };
+      const go = (label, fn, quiet) => h("button", { class: "btn" + (quiet ? " quiet" : ""), id: "go", "data-key": " ", onclick: fn }, label, h("kbd", {}, "Space"));
       const extra = (label, fn) => h("button", { class: "btn quiet", onclick: fn }, label);
       if (s.phase === "setup") {
         if (!mine) loadMine();
@@ -1408,8 +1884,9 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
           h("div", { class: "lists" }, [...BUILT_IN, ...(mine || [])].map(q => h("div", {},
             h("div", {}, h("h2", { style: "font-size:1.4rem" }, q.title), h("p", { class: "dim" }, [...q.game.single, ...(q.game.double || [])].map(c => c.category).join(", "))),
             h("div", { class: "row" }, h("button", { class: "btn small", "data-say": "Play " + q.title, onclick: () => play(room, q, s.small) }, "Play"),
-              !q.builtIn && h("button", { class: "btn small quiet", "data-local": true, onclick: () => ask("Delete this quiz from this browser?", "Delete quiz", () => { mine = mine.filter(x => x.id !== q.id); vault.set("quizzes", mine); host.draw(); }) }, "Delete"))))),
-          h("div", { class: "row", "data-local": true }, h("button", { class: "btn small quiet", onclick: () => { const i = h("input", { type: "file", accept: ".json,application/json" }); i.addEventListener("change", () => i.files[0] && addFile(i.files[0])); i.click(); } }, "Load a game file"), h("span", { class: "dim" }, "Uses the same files as your classroom Jeopardy game.")),
+              !q.builtIn && [h("button", { class: "btn small quiet", "data-local": true, onclick: () => startEdit(q) }, "Edit"),
+                h("button", { class: "btn small quiet", "data-local": true, onclick: () => download(q.title.replace(/[^\p{L}\p{N} ]/gu, "").trim() + ".json", new Blob([JSON.stringify({ title: q.title, autoDD: q.autoDD, game: q.game })], { type: "application/json" })) }, "Save to a file")])))),
+          h("div", { class: "row", "data-local": true }, h("button", { class: "btn", onclick: () => startEdit() }, "Make your own quiz"), h("button", { class: "btn small quiet", onclick: () => pickFiles(".json,application/json", false, ([f]) => addFile(f)) }, "Load a game file"), h("span", { class: "dim" }, "Works with classroom Jeopardy files too.")),
           !host.remotes.size && h("p", { class: "note", "data-local": true }, "Tip: log in as a second host on your phone and the answers show there, not on this screen."));
       }
 
@@ -1441,12 +1918,12 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
         const peek = !ans && matchMedia("(pointer: coarse)").matches && h("button", { class: "btn quiet hold", "data-local": true, oncontextmenu: e => e.preventDefault(),
           onpointerdown: e => { const b = e.currentTarget, box = document.getElementById("peek"); b.setPointerCapture(e.pointerId); box.textContent = q.a; box.hidden = false; b.addEventListener("lostpointercapture", () => { box.hidden = true; box.textContent = ""; }, { once: true }); } }, "Hold to peek");
         const head = ans ? (p ? p.name + " got it" : "Nobody got it") : p ? p.name : stuck ? "Nobody got it" : open ? "Buzzers open" : "Buzzers locked";
-        return h("main", { class: "stage ask" + (p ? " flood" : ""), colour: p?.colour },
+        return asked(q, { class: p ? " flood" : "", colour: p?.colour },
           h("p", { class: "sub" }, s.rounds[s.r].cats[s.cur.c].name + " for " + num(solo || (ans && s.wager !== null) ? s.wager : q.v)),
           h("p", { class: "clue" }, q.q),
           ans && h("p", { class: "clue solution " + once(room.code + "a" + s.r + s.cur.c + s.cur.q, "pop") }, q.a),
           h("h1", { class: "title", "aria-live": "assertive" }, head),
-          up && (told ? h("p", { class: "sub" }, p.name + " can see the answer. Did they get it?") : s.clock && countdown(s.clock.until, s.clock.total)),
+          up && (told ? h("p", { class: "sub" }, s.saw?.includes(p.id) ? p.name + " can see the answer. Did they get it?" : "Sending the answer to " + p.name + "'s phone…") : s.clock && countdown(s.clock.until, s.clock.total)),
           up && !solo && bz.queue(room),
           peek && h("p", { class: "answer peek", id: "peek", hidden: true, "data-local": true }),
           h("div", { class: "row" }, ans ? go("Back to the board", () => { s.phase = "board"; s.cur = null; room.changed(); })
@@ -1459,7 +1936,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       const f = s.fin, on = room.online(), inn = map => on.filter(p => map[p.id] !== undefined).length;
       if (s.phase === "finalbet") return h("main", { class: "stage ask" }, h("p", { class: "sub" }, "The final question is about…"), h("h1", { class: "big " + once(room.code + "final", "pop") }, s.final.category),
         h("p", { class: "sub dim" }, "Bet on your phone, before you see the question. " + inn(f.bets) + " of " + on.length + " in."), h("div", { class: "row" }, go("Show the question", () => { s.phase = "finalclue"; room.sound.open(); room.changed(); }, inn(f.bets) < on.length)));
-      if (s.phase === "finalclue") return h("main", { class: "stage ask" }, h("p", { class: "sub" }, s.final.category), h("p", { class: "clue" }, s.final.clue), h("h1", { class: "title" }, "Type your answer"),
+      if (s.phase === "finalclue") return asked(s.final, {}, h("p", { class: "sub" }, s.final.category), h("p", { class: "clue" }, s.final.clue), h("h1", { class: "title" }, "Type your answer"),
         h("p", { class: "sub dim" }, inn(f.answers) + " of " + on.length + " in."), h("div", { class: "row" }, go("See the answers", () => startReveal(room), inn(f.answers) < on.length)));
       if (s.phase === "finalreveal") {
         const p = room.player(f.order[f.i]);
@@ -1479,19 +1956,19 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       if (s.phase === "board") { d.phase = "closed"; d.idle = !left(s) ? "End of the round." : who?.id === player.id ? "Your pick! Call out a category and a value." : (who ? who.name + " picks the next question." : "Waiting for the next question."); }
       if (["clue", "betclue"].includes(s.phase)) {
         const q = clueOf(s), up = s.phase === "betclue" ? who?.id === player.id : d.answering;
-        d.q = q.q; d.points = num(q.v);
+        d.q = q.q; d.points = num(q.v); d.pic = q.pic; d.emoji = q.emoji;
         if (s.told?.includes(player.id)) d.tell = q.a;
         else if (up && s.clock) d.clock = s.clock;
       }
       if (["bet", "betclue"].includes(s.phase)) { d.phase = "closed"; d.me = who?.id === player.id; d.who = who?.name || ""; d.max = most(s, player); d.bet = s.wager; }
-      if (s.phase === "answer") { d.a = clueOf(s).a; d.points = num(s.wager ?? clueOf(s).v); d.phase = "won"; }
+      if (s.phase === "answer") { const q = clueOf(s); d.pic = q.pic; d.emoji = q.emoji; d.a = q.a; d.points = num(s.wager ?? clueOf(s).v); d.phase = "won"; }
       if (s.phase === "finalbet") { d.cat = s.final.category; d.max = most(s, player); d.bet = s.fin.bets[player.id] ?? null; }
-      if (s.phase === "finalclue") { d.q = s.final.clue; d.mine = s.fin.answers[player.id] ?? null; }
+      if (s.phase === "finalclue") { d.q = s.final.clue; d.pic = s.final.pic; d.emoji = s.final.emoji; d.mine = s.fin.answers[player.id] ?? null; }
       return d;
     },
 
     phoneScreen(d, phone) {
-      const L = phone.local, small = t => h("p", { class: "ask-small" }, t);
+      const L = phone.local, shot = shotOf(d, id => phone.pic(id)), small = t => [shot, h("p", { class: "ask-small" }, t)];
       const middle = (title, ...rest) => h("div", { class: "mid" }, h("h1", { class: "big" }, title), rest);
       const betForm = label => h("form", { class: "sheetform", onsubmit: e => { e.preventDefault(); const v = document.getElementById("bet").value; if (v !== "") phone.act("bet", v); } },
         h("label", {}, "Your bet, up to " + num(d.max), h("input", { type: "number", id: "bet", inputmode: "numeric", min: 0, max: d.max })), h("button", { class: "btn" }, label));
@@ -1504,6 +1981,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       if (d.k === "finalreveal" || d.k === "end") return middle(d.k === "end" ? "That's the quiz!" : "Pens down", h("p", {}, "Look at the main screen."));
       if (d.k === "bet") return bz.phoneScreen(d, phone, { idle: d.who + " has the Daily Double." });
       const clock = d.clock && countdown(d.clock.until - phone.offset, d.clock.total);
+      if (d.tell && d.k !== "answer") { if (L.saw !== d.q && phone.act("saw")) L.saw = d.q; }
       if (d.tell && d.k !== "answer") return h("div", { class: "mid" }, small(d.q), h("p", {}, d.wrong ? "The answer was" : "The answer is"), h("h1", { class: "big", style: "color:var(--c)" }, d.tell),
         h("p", { role: "status" }, d.wrong ? "Keep it to yourself. The others are still guessing." : "Only you can see this. Tell the host if you got it, but don't say the answer."));
       if (d.k === "betclue") return d.me ? h("div", { class: "mid" }, small(d.q), h("h1", { class: "big", style: "color:var(--c)" }, "Say your answer"), clock, h("p", {}, "You bet " + num(d.bet) + ".")) : bz.phoneScreen(d, phone, { above: small(d.q), idle: "This one is " + d.who + "'s to answer." });
@@ -1578,21 +2056,25 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
       h("div", { class: "lists" }, lists.map(l => h("div", {},
         h("div", {}, h("h2", { style: "font-size:1.4rem" }, l.title), h("p", { class: "dim" }, used(l).length + " things. " + (l.mode === "right" ? "There's a right order." : "The group decides."))),
         h("div", { class: "row" }, h("button", { class: "btn small", onclick: () => play(room, l) }, "Play"),
-          h("button", { class: "btn small quiet", onclick: () => { draft = structuredClone(l); fillRows(); room.changed(); } }, "Edit"))))),
+          h("button", { class: "btn small quiet", onclick: () => { draft = JSON.parse(JSON.stringify(l)); fillRows(); room.changed(); } }, "Edit"))))),
       h("div", { class: "row" },
         h("span", { class: "dim" }, "Lists are saved in this browser. To move them to another device:"),
         h("button", { class: "btn small quiet", "data-local": true, onclick: () => download("party-room-lists.json", new Blob([JSON.stringify(lists)], { type: "application/json" })) }, "Save lists to a file"),
         h("button", { class: "btn small quiet", "data-local": true, onclick: () => pickFiles(".json,application/json", false, ([f]) => importLists(f)) }, "Load lists from a file")));
   }
-  async function importLists(file) {
-    try {
-      const pic = p => p && /^data:image\//.test(p.big) && /^data:image\//.test(p.small) ? { big: p.big, small: p.small } : undefined;
-      const fresh = JSON.parse(await file.text()).map(l => ({ id: String(l.id), title: String(l.title), mode: l.mode === "right" ? "right" : "group", top: String(l.top || ""), bottom: String(l.bottom || ""), items: l.items.slice(0, MAX).map(i => ({ id: String(i.id), text: String(i.text || ""), pic: pic(i.pic) })) }));
-      lists = [...lists.filter(l => !fresh.some(f => f.id === l.id)), ...fresh];
-      await saveLists(); host.draw();
-    } catch { problem("That file doesn't look like a saved set of lists."); }
+  function readList(l) {
+    const pic = p => p && /^data:image\//.test(p.big) && /^data:image\//.test(p.small) ? { big: p.big, small: p.small } : undefined;
+    return { id: String(l.id), title: String(l.title), mode: l.mode === "right" ? "right" : "group", top: String(l.top || ""), bottom: String(l.bottom || ""), items: l.items.slice(0, MAX).map(i => ({ id: String(i.id), text: String(i.text || ""), pic: pic(i.pic) })) };
   }
-  function pickFiles(accept, many, fn) { const i = h("input", { type: "file", accept, multiple: many }); i.addEventListener("change", () => { if (i.files.length) fn([...i.files]); }); i.click(); }
+  async function keepLists(fresh) {
+    if (!lists) lists = await vault.get("lists") || STARTERS();
+    lists = [...lists.filter(l => !fresh.some(f => f.id === l.id)), ...fresh];
+    await saveLists();
+  }
+  async function importLists(file) {
+    try { await keepLists(JSON.parse(await file.text()).map(readList)); host.draw(); } catch { problem("That file doesn't look like a saved set of lists."); }
+  }
+  const gist = l => l.title + l.items.map(i => i.text + !!i.pic).join();
   function fillRows() { while (draft.items.length < MAX) draft.items.push({ id: newId(), text: "" }); }
   async function addPic(item, file) {
     try { item.pic = await shrink(file); } catch { problem("That picture couldn't be opened. Try a JPG or PNG."); }
@@ -1624,7 +2106,7 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
           saveLists(); close();
         } }, "Save list"),
         h("button", { class: "btn quiet", "data-local": true, onclick: () => pickFiles("image/*", true, async files => {
-          for (const f of files) { const row = d.items.find(i => !i.text.trim() && !i.pic); if (!row) break; row.text = f.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " ").slice(0, 40); const el = document.getElementById("item-" + row.id); if (el) el.value = row.text; await addPic(row, f); }
+          for (const f of files) { const row = d.items.find(i => !i.text.trim() && !i.pic); if (!row) break; row.text = nameFromFile(f).slice(0, 40); const el = document.getElementById("item-" + row.id); if (el) el.value = row.text; await addPic(row, f); }
         }) }, "Add several pictures"),
         h("button", { class: "btn quiet", onclick: close }, "Cancel"),
         lists.some(l => l.id === d.id) && h("button", { class: "btn quiet", onclick: () => ask("Delete this list?", "Delete list", () => { lists = lists.filter(l => l.id !== d.id); saveLists(); close(); }) }, "Delete list"))));
@@ -1633,9 +2115,12 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
   addGame({
     id: "rank",
     name: "Rank it",
+    minPlayers: 0,          // so you can make lists before anyone arrives
     blurb: "Everyone puts up to 10 things in order. Make your own lists, with pictures.",
 
     start: () => { draft = null; return { phase: "setup", round: 0 }; },
+    mine: async () => { const plain = STARTERS().map(gist); return (await vault.get("lists") || []).filter(l => !plain.includes(gist(l))); },
+    receive: item => keepLists([readList(item)]),
 
     onAction(room, player, action, data) {
       const s = room.state;
@@ -1920,6 +2405,32 @@ function buzzing(of, onTurn = () => {}) {                 // onTurn(room, player
     },
   });
 }
+</script>
+<!-- Pictures for the ready-made Picture quiz. Flags: flag-icons (MIT licence). Shapes and maps: Natural Earth (public domain). -->
+<script>
+const QUIZ_ART = {
+  fBrazil: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#229e45\" d=\"M0 0h640v480H0z\"/> <path fill=\"#f8e509\" d=\"M58.3 240 320 58.3 581.7 240 320 421.7z\"/> <circle cx=\"320\" cy=\"240\" r=\"120\" fill=\"#2b49a3\"/> <g stroke-width=\"1pt\"> <path fill=\"#ffffef\" fill-rule=\"evenodd\" d=\"m280.3 311.8-3.8-2.2-3.7 2 .8-4.3-3-3.2 4.2-.5 2-3.7 1.9 4 4.1.7-3 2.8m80.9 24.7L357 330l-3.8 1.9.8-4.3-3-3 4.3-.6 2-3.8 1.9 4 4 .7-3.1 3m-34-28.3-3.3-2-3.3 1.8.8-3.7-2.7-2.7 3.8-.4 1.7-3.4 1.5 3.5 3.7.7-2.8 2.5m81.8-8-3.2-1.9-3.3 1.7.8-3.7-2.5-2.6 3.6-.4 1.7-3.3 1.5 3.4 3.6.7-2.7 2.4m-82.2-20.7-3.8-2-3.7 1.8.7-4.3-2.9-3 4.3-.6 2-3.8 1.8 4 4.2.7-3.2 3m-98.5-33-3.8-2-3.7 1.9 1-4.4-3.2-3 4.3-.5 2-3.9 1.8 4 4.1.7-3 3m12.5 53.8-3.8-2.2-3.8 1.9.9-4.3-3-3 4.2-.6 2-3.8 1.9 4 4.1.7-3.1 3M361 208.1l-3.4-1.9-3.3 1.7.7-3.8-2.6-2.8 3.7-.5 1.8-3.3 1.6 3.5 3.8.7-2.8 2.5m-6.3 36-2.6-1.4-2.7 1.3.6-3-2.1-2.2 3-.4 1.4-2.6 1.2 2.8 2.9.5-2.1 2M220 284.9l-2.5-1.4-2.5 1.2.5-2.8-2-2 2.9-.5 1.3-2.5 1.2 2.6 2.8.6-2.1 1.9M408 296.3l-2-1-2.1.9.4-2.2-1.6-1.5 2.3-.3 1.1-1.8 1 1.8 2.3.5-1.8 1.4\"/> <path fill=\"#ffffef\" fill-rule=\"evenodd\" d=\"m220 284.8-2.5-1.4-2.5 1.2.5-2.8-2-2 2.9-.5 1.3-2.5 1.2 2.6 2.8.6-2.1 1.9\"/> <path fill=\"#ffffef\" fill-rule=\"evenodd\" d=\"m220 284.8-2.5-1.4-2.5 1.2.5-2.8-2-2 2.9-.5 1.3-2.5 1.2 2.6 2.8.6-2.1 1.9m39.8 2.8-2.5-1.3-2.5 1.2.6-2.8-2-2 2.8-.5 1.3-2.5 1.3 2.6 2.8.5-2.2 2m-4.5 16-2.5-1.4-2.5 1.3.6-2.8-2-2.2 2.8-.4 1.3-2.5 1.3 2.6 2.8.6-2.2 1.9m82.3-21-2.5-1.4-2.6 1.3.6-2.8-2-2.2 2.9-.3 1.3-2.5 1.1 2.6 2.9.5-2.1 2m-23.6 2.8-2.6-1.4-2.5 1.3.6-2.8-2-2.2 2.9-.3 1.3-2.6 1.1 2.7 2.9.5-2.1 2m-64.8-5.5-1.6-1-1.6.8.4-1.8-1.2-1.3 1.8-.2.7-1.6.8 1.7 1.8.3-1.3 1.2m157.9 42.7-2.5-1.4-2.5 1.3.6-2.8-2-2.1 2.8-.4 1.3-2.6 1.3 2.7 2.8.5-2.2 2m-19.6 5.6-2-1.3-2.2 1 .5-2.4-1.6-1.7 2.3-.2 1.2-2.2.9 2.3 2.4.3-1.8 1.7m9.8 2.2-2-1.1-2 .9.5-2.2-1.5-1.6 2.1-.2 1-2 1 2 2.2.4-1.6 1.5m27.4-21.4-2-1-1.8 1 .5-2.2-1.5-1.6 2.1-.3 1-1.9 1 2 1.9.4-1.5 1.5m-36.5 39.3-2.4-1.3-2.5 1.2.5-2.7-1.9-1.9 2.9-.2 1.2-2.4 1.1 2.4 2.8.5-2.1 1.8m.5 13.4-2.2-1.3-2.3 1.2.6-2.7-1.8-1.8 2.5-.4 1.2-2.4 1 2.5 2.6.4-2 2M366.7 309l-1.8-1.1-1.9.9.4-2-1.4-1.7 2-.2 1-1.8 1 1.8 2 .4-1.5 1.5m-16.8 2.2-1.8-1.1-2 .9.6-2-1.6-1.7 2.2-.2 1-1.8.9 1.8 2 .4-1.5 1.5m-28.6-23.1-2-1-1.8.9.5-2.2-1.5-1.5 2-.3 1-1.9 1 2 2 .4-1.5 1.4m3.5 53.7-1.6-.9-1.6.9.3-2-1.2-1.2 1.8-.2.8-1.6.8 1.7 1.8.2-1.3 1.3m-43.5-81.5-3.8-2.2-3.7 1.9.8-4.3-3-3 4.2-.6 2-3.8 1.9 4 4.1.7-3 3\"/> <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M432 283.1a118 118 0 0 0 5.4-18.6c-63.8-56-135-84.7-224.7-78.8a118 118 0 0 0-8 19.7A287 287 0 0 1 432 283\"/> <path fill=\"#309e3a\" d=\"m403.3 251.7 2.2 1.2a3 3 0 0 0-.3 2 3 3 0 0 0 1.3 1.7q1 .7 1.9.6t1.2-.6l.2-.9-.5-1-1.4-1.6a8 8 0 0 1-1.7-2.8 4 4 0 0 1 1.9-4.2 4 4 0 0 1 2.2-.2 7 7 0 0 1 2.4 1.2q2 1.4 2.5 3a4 4 0 0 1-.6 3l-2.3-1.3q.5-1 .2-1.6-.2-.8-1.1-1.4a3 3 0 0 0-1.7-.6 1 1 0 0 0-.9.5q-.2.3 0 .9.1.8 1.5 2t1.8 2.4a4 4 0 0 1-.2 4 4 4 0 0 1-1.8 1.4 4 4 0 0 1-2.3.3q-1.2-.3-2.6-1.3-2-1.4-2.6-3a5 5 0 0 1 .6-3.8zm-11-7.2 2.4 1.2a3 3 0 0 0-.2 2.1 3 3 0 0 0 1.4 1.5q1 .8 1.8.6.9 0 1.3-.8l.2-.7q0-.5-.5-1l-1.5-1.7q-1.6-1.5-2-2.6a4 4 0 0 1 .5-3 4 4 0 0 1 1.5-1.2 4 4 0 0 1 2-.3 7 7 0 0 1 2.5 1q2.2 1.3 2.5 2.8a4 4 0 0 1-.3 3.2l-2.4-1.3q.5-1 .2-1.6-.4-1-1.2-1.3a3 3 0 0 0-1.8-.6 1 1 0 0 0-.8.5q-.3.4 0 1t1.5 2q1.4 1.4 2 2.3a4 4 0 0 1 0 4 4 4 0 0 1-1.8 1.4 4 4 0 0 1-2.2.3 8 8 0 0 1-2.8-1 6 6 0 0 1-2.6-3 5 5 0 0 1 .4-3.8M379 241l6.9-11.3 8.3 5.2-1.2 2-6-3.9-1.5 2.6 5.7 3.5-1.3 1.8-5.6-3.4-1.9 3 6.3 3.8-1.1 2zm-19.5-16 1-1.8 5.1 2.5-2.3 4.7q-1.1.3-2.8.2a9 9 0 0 1-3.1-1 8 8 0 0 1-2.9-2.4 6 6 0 0 1-.9-3.3 9 9 0 0 1 1-3.5 8 8 0 0 1 2.4-2.8 6 6 0 0 1 3.4-1q1.3 0 3 1 2.2 1 3 2.5a5 5 0 0 1 .2 3.3l-2.6-.7a3 3 0 0 0-.1-1.9q-.4-.8-1.5-1.3a4 4 0 0 0-3-.3q-1.4.5-2.4 2.5t-.7 3.5a4 4 0 0 0 2 2.3q.7.5 1.5.5h1.7l.8-1.5zm-84.9-21 2-13.1 3.9.6 1 9.3 3.7-8.5 4 .6-2 13-2.5-.4 1.6-10.3-4.1 9.9-2.6-.4-1-10.6-1.5 10.3zm-13.2-1.5 1.2-13.2 9.7 1-.2 2.2-7-.7-.3 2.8 6.5.7-.2 2.3-6.6-.7-.3 3.6 7.3.6-.2 2.3z\"/> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"M217.4 194.2q0-2.1.7-3.4l1.3-1.8a5 5 0 0 1 1.7-1.1q1.4-.5 2.8-.5 3 0 4.7 1.9a7 7 0 0 1 1.5 5.1q0 3.2-1.9 5a7 7 0 0 1-4.7 1.6 7 7 0 0 1-4.5-1.8 7 7 0 0 1-1.6-5\"/> <path fill=\"#f7ffff\" d=\"M220.1 194.2q0 2.1 1 3.4t2.6 1.2a4 4 0 0 0 2.7-1q.9-1.2 1-3.5t-1-3.4a4 4 0 0 0-2.5-1.3 4 4 0 0 0-2.6 1.2q-1 1.1-1.2 3.4\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"m233 201 .1-13.2h5.7q2 0 3 .4 1 .3 1.5 1.3c.6.9.6 1.3.6 2.1a4 4 0 0 1-1 2.5 5 5 0 0 1-2.5 1.1l1.4 1.1q.6.6 1.4 2.2l1.6 2.6h-3.2l-1.9-3-1.3-1.9-.8-.5-1.4-.2h-.5v5.4z\"/> <path fill=\"#fff\" d=\"M235.8 193.4h1.8q2 0 2.5-.2.5 0 .7-.4.4-.6.3-1 0-.8-.3-1.1t-1-.6h-4z\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"m248 188.4 4.9.3q1.6 0 2.4.3a5 5 0 0 1 2 1.3 6 6 0 0 1 1 2.3q.4 1.3.3 3a9 9 0 0 1-.4 2.9q-.6 1.4-1.6 2.3a5 5 0 0 1-2 .9q-.9.3-2.3.2l-5-.3z\"/> <path fill=\"#fff\" d=\"m250.5 190.8-.4 8.7h3.5q.8 0 1.2-.4t.7-1.3.4-2.4V193l-.8-1.3-1.2-.6-2.1-.3z\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"m312.6 212 3-12.8 4.2.9 3 1q1 .5 1.5 1.7t.2 2.7q-.3 1-1 1.8a4 4 0 0 1-2.7 1.4q-1 0-2.9-.5l-1.6-.5-1.1 5z\"/> <path fill=\"#fff\" d=\"m317.6 202-.7 3.6 1.4.3q1.5.4 2 .3a2 2 0 0 0 1.6-1.4q0-.7-.2-1.2a2 2 0 0 0-1-.9l-1.7-.4-1.3-.3z\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"m324.8 215.6 4.4-12.4 5.2 1.9q2 .7 2.8 1.3t1 1.7a4 4 0 0 1 0 2.2q-.6 1.4-1.7 2t-2.9.3q.6.7 1 1.5l.7 2.6.6 2.9-3-1-.9-3.4-.6-2.3-.6-.8q-.3-.3-1.2-.6l-.5-.2-1.9 5.3z\"/> <path fill=\"#fff\" d=\"m329.9 209.3 1.8.7q1.9.6 2.3.6t.9-.2.5-.9q.3-.6 0-1.1l-.7-.9-1.9-.6-1.9-.7z\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"M340.2 215.2a9 9 0 0 1 1.6-3l1.7-1.5 2-.6q1.3-.1 2.8.3a7 7 0 0 1 4 3.2q1.1 2.2.2 5.3a7 7 0 0 1-3.2 4.3q-2.2 1.2-5 .3a7 7 0 0 1-3.9-3 7 7 0 0 1-.2-5.3\"/> <path fill=\"#fff\" d=\"M342.9 216q-.7 2 0 3.5c.6 1.4 1.1 1.5 2.1 1.9q1.4.4 2.9-.4 1.3-.8 2-3 .7-2 0-3.5a4 4 0 0 0-2.1-1.9 4 4 0 0 0-2.9.3q-1.4.7-2 3\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"m366 233.5 6-11.7 5 2.6a9 9 0 0 1 2.5 1.8q.7.6.7 1.8t-.3 2a4 4 0 0 1-2 2q-1.3.3-2.8-.3l.7 1.6q.3.9.4 2.7l.2 3-2.8-1.4-.4-3.5-.3-2.4-.5-1-1.1-.6-.5-.3-2.5 5z\"/> <path fill=\"#fff\" d=\"m371.8 228 1.8.9q1.6 1 2.1 1t1-.3.6-.7.2-1.1l-.7-1-1.6-1-2-.9z\"/> <\/g> <g stroke-opacity=\".5\"> <path fill=\"#309e3a\" d=\"M414.7 257.6a9 9 0 0 1 2.3-2.4l2.1-.9h2q1.5.3 2.7 1.1a7 7 0 0 1 2.8 4.2q.4 2.4-1.3 5.2a7 7 0 0 1-4.2 3 7 7 0 0 1-5-1 7 7 0 0 1-2.7-4.1q-.4-2.6 1.3-5.1\"/> <path fill=\"#fff\" d=\"M417 259.1q-1.3 1.9-1 3.4a4 4 0 0 0 1.5 2.3q1.4 1 2.8.6t2.8-2.2q1.3-2 1-3.4t-1.5-2.5c-1.3-1-1.9-.7-2.8-.5q-1.4.3-2.9 2.3z\"/> <\/g> <path fill=\"#309e3a\" d=\"m297.7 206.6 2.2-9.2 6.7 1.6-.2 1.5-5-1.2-.5 2.1 4.6 1-.4 1.6-4.6-1-.5 2.5 5.1 1.2-.3 1.5z\"/> <\/g> <\/svg>",
+  fKorea: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"> <defs> <clipPath id=\"kr-a\"> <path fill-opacity=\".7\" d=\"M-95.8-.4h682.7v512H-95.8z\"/> <\/clipPath> <\/defs> <g fill-rule=\"evenodd\" clip-path=\"url(#kr-a)\" transform=\"translate(89.8 .4)scale(.9375)\"> <path fill=\"#fff\" d=\"M-95.8-.4H587v512H-95.8Z\"/> <g transform=\"rotate(-56.3 361.6 -101.3)scale(10.66667)\"> <g id=\"kr-c\"> <path id=\"kr-b\" fill=\"#000001\" d=\"M-6-26H6v2H-6Zm0 3H6v2H-6Zm0 3H6v2H-6Z\"/> <use xlink:href=\"#kr-b\" width=\"100%\" height=\"100%\" y=\"44\"/> <\/g> <path stroke=\"#fff\" d=\"M0 17v10\"/> <path fill=\"#cd2e3a\" d=\"M0-12a12 12 0 0 1 0 24Z\"/> <path fill=\"#0047a0\" d=\"M0-12a12 12 0 0 0 0 24A6 6 0 0 0 0 0Z\"/> <circle cy=\"-6\" r=\"6\" fill=\"#cd2e3a\"/> <\/g> <g transform=\"rotate(236.3 191.2 62.2)scale(10.66667)\"> <use xlink:href=\"#kr-c\" width=\"100%\" height=\"100%\"/> <path stroke=\"#fff\" d=\"M0-23.5v3M0 17v3.5m0 3v3\"/> <\/g> <\/g> <\/svg>",
+  fSA: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#e1392d\" d=\"M0 0h640v480H0z\"/> <path fill=\"#000c8a\" d=\"M0 240h640v240H0z\"/> <path fill=\"#fff\" d=\"M0 0h144.2l240 160H640v160H384.2l-240 160H0v-96.1L215.8 240 0 96.2z\"/> <path fill=\"#ffb915\" d=\"M0 28.8 316.7 240 0 451.2z\"/> <path fill=\"#000001\" d=\"M0 96.2 215.8 240 0 383.9z\"/> <path fill=\"#007847\" d=\"M0 0h86.5l288 192H640v96H374.5l-288 192H0v-57.7L273.5 240 0 57.7z\"/> <\/svg>",
+  fJamaica: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#007749\" d=\"M0 0h640v480H0z\"/> <path fill=\"#000001\" d=\"m0 0 320 240L0 480zm640 0L320 240l320 240z\"/> <path fill=\"#ffb81c\" d=\"M0 0h66.7L640 430v50h-66.7L0 50z\"/> <path fill=\"#ffb81c\" d=\"M640 0v50L66.7 480H0v-50L573.3 0z\"/> <\/svg>",
+  fKenya: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"> <defs> <path id=\"ke-a\" stroke-miterlimit=\"10\" d=\"m-28.6 47.5 1.8 1 46.7-81c2.7-.6 4.2-3.2 5.7-5.8 1-1.8 5-8.7 6.7-17.7a58 58 0 0 0-11.9 14.7c-1.5 2.6-3 5.2-2.3 7.9z\"/> <\/defs> <path fill=\"#fff\" d=\"M0 0h640v480H0z\"/> <path fill=\"#000001\" d=\"M0 0h640v144H0z\"/> <path fill=\"#060\" d=\"M0 336h640v144H0z\"/> <g id=\"ke-b\" transform=\"matrix(3 0 0 3 320 240)\"> <use xlink:href=\"#ke-a\" width=\"100%\" height=\"100%\" stroke=\"#000\"/> <use xlink:href=\"#ke-a\" width=\"100%\" height=\"100%\" fill=\"#fff\"/> <\/g> <use xlink:href=\"#ke-b\" width=\"100%\" height=\"100%\" transform=\"matrix(-1 0 0 1 640 0)\"/> <path fill=\"#b00\" d=\"M640.5 168H377c-9-24-39-72-57-72s-48 48-57 72H-.2v144H263c9 24 39 72 57 72s48-48 57-72h263.5z\"/> <path id=\"ke-c\" d=\"M377 312c9-24 15-48 15-72s-6-48-15-72c-9 24-15 48-15 72s6 48 15 72\"/> <use xlink:href=\"#ke-c\" width=\"100%\" height=\"100%\" transform=\"matrix(-1 0 0 1 640 0)\"/> <g fill=\"#fff\" transform=\"matrix(3 0 0 3 320 240)\"> <ellipse rx=\"4\" ry=\"6\"/> <path id=\"ke-d\" d=\"M1 5.8s4 8 4 21-4 21-4 21z\"/> <use xlink:href=\"#ke-d\" width=\"100%\" height=\"100%\" transform=\"scale(-1)\"/> <use xlink:href=\"#ke-d\" width=\"100%\" height=\"100%\" transform=\"scale(-1 1)\"/> <use xlink:href=\"#ke-d\" width=\"100%\" height=\"100%\" transform=\"scale(1 -1)\"/> <\/g> <\/svg>",
+  fGreece: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 53.3h640V480H0z\"/> <path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 106.7h640V480H0z\"/> <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 160h640v320H0z\"/> <path fill=\"#0d5eaf\" d=\"M0 0h266.7v480H0z\"/> <path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 213.3h640V480H0z\"/> <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 266.7h640V480H0z\"/> <path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 320h640v160H0z\"/> <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 373.3h640V480H0z\"/> <g fill=\"#fff\" fill-rule=\"evenodd\" stroke-width=\"1.3\"> <path d=\"M106.7 0H160v266.7h-53.3z\"/> <path d=\"M0 106.7h266.7V160H0z\"/> <\/g> <path fill=\"#0d5eaf\" d=\"M0 426.7h640V480H0z\"/> <\/svg>",
+  fNorway: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#ba0c2f\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fff\" d=\"M180 0h120v480H180z\"/> <path fill=\"#fff\" d=\"M0 180h640v120H0z\"/> <path fill=\"#00205b\" d=\"M210 0h60v480h-60z\"/> <path fill=\"#00205b\" d=\"M0 210h640v60H0z\"/> <\/svg>",
+  fThailand: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#a51931\" d=\"M0 0h640v480H0z\"/> <path fill=\"#f4f5f8\" d=\"M0 80h640v320H0z\"/> <path fill=\"#2d2a4a\" d=\"M0 160h640v160H0z\"/> <\/svg>",
+  fCuba: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#002a8f\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fff\" d=\"M0 96h640v384H0z\"/> <path fill=\"#002a8f\" d=\"M0 192h640v288H0z\"/> <path fill=\"#fff\" d=\"M0 288h640v192H0z\"/> <path fill=\"#002a8f\" d=\"M0 384h640v96H0z\"/> <path fill=\"#cb1515\" d=\"m0 0 415.7 240L0 480z\"/> <path fill=\"#fff\" d=\"m138.6 160 47 144.7-123.1-89.4h152.2L91.5 304.7z\"/> <\/svg>",
+  fSeychelles: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M0 0h640v480H0Z\"/> <path fill=\"#d92223\" d=\"M0 480V0h640v160z\"/> <path fill=\"#fcd955\" d=\"M0 480V0h426.7z\"/> <path fill=\"#003d88\" d=\"M0 480V0h213.3z\"/> <path fill=\"#007a39\" d=\"m0 480 640-160v160z\"/> <\/svg>",
+  sItaly: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#0B2423\" d=\"M134 55L137 57L142.5 56L146 55L149 53.5L156 56.5L157.5 55.5L162 53L166 47L165 43L169.5 40L171.5 37.5L173.5 35.5L175.5 36.5L175 42.5L178.5 47.5L180.5 50L185.5 51.5L184 54.5L187 58L187.5 60.5L189 61.5L191 61L191 57.5L190.5 55.5L191.5 52.5L192.5 50.5L196.5 46L198 43.5L198.5 39L198.5 35.5L200 34.5L202.5 35.5L204 37.5L205 41L206 42.5L209 43L213.5 41.5L216 40.5L218 40.5L220.5 46L223 46L223 44L222.5 41L222 38.5L221 36L221.5 33.5L222 31L225.5 30.5L227.5 32.5L230 33.5L232 33.5L232 30.5L231 28.5L231.5 25.5L233 20.5L236.5 21L239.5 21.5L241.5 23.5L243.5 24.5L246 24.5L248 24.5L250 21L252 18L255 16.5L260.5 16L263 15.5L266 15.5L268 16L270 16L275.5 14L281 12L281 14L280 16L281 18L284 22L285.5 25.5L287.5 27.5L290 29L293.5 29.5L296 30L299 30.5L309.5 33L314.5 33.5L318.5 33.5L324.5 34.5L324 37L320.5 39L318.5 41L316 43L315.5 45.5L317 47.5L319 47.5L323 49L320.5 52.5L319 54.5L319 57L322 57L321.5 63L324 65L325.5 66L329 69L330.5 72L327.5 73.5L327.5 71.5L323 65.5L321 65.5L318.5 68L311 65.5L309.5 67L308.5 69L306 71.5L302.5 72.5L298 75L294 77L290.5 78.5L288.5 78.5L291.5 75L286.5 77.5L284 79.5L283.5 82.5L282.5 88L284.5 89L287.5 96L291.5 99L290.5 102L290 104L287.5 106L285.5 104.5L283.5 109L285 121L288 129.5L290.5 133L296.5 139L303 142L314.5 151.5L321 154.5L322.5 156L326.5 163.5L330 172L334 185.5L337 192L342 199.5L353.5 210L363.5 217.5L373 222.5L380 223L397 221L400 221.5L403.5 222.5L404.5 226L403.5 228L399.5 231L396 234L396 238.5L399.5 241.5L416.5 249.5L434 255.5L439.5 258.5L446 264L461.5 270.5L464.5 274L474 281L478.5 287L479.5 292L478 297L477.5 300.5L476 304L472 303L467.5 299.5L459.5 286L447.5 285.5L445 284.5L440.5 282.5L440 280.5L439 279L433 278L430 280.5L426.5 286L422.5 294L418.5 305.5L418.5 310.5L421.5 314.5L428.5 317L434.5 320.5L438 324.5L439 334.5L441 340L439 343.5L434 343L428 345L423.5 349L422 352.5L423 362L422 365.5L414 372.5L410 379L409 382L407.5 385.5L396.5 386L394 382L393.5 376L395 372.5L399 370.5L401.5 363L400.5 358L402 355.5L403 353.5L406 352.5L410.5 351.5L410.5 344L407 340.5L405.5 336L403.5 327.5L398 316.5L394.5 306.5L392 301.5L388.5 299L382.5 299.5L379.5 299L368.5 292L367.5 289.5L369.5 286.5L368 282.5L366.5 279L364.5 276L362 274.5L357.5 276L355.5 276.5L352.5 276.5L350.5 278L352.5 272.5L347.5 269L342.5 269L340.5 270L339.5 267L333.5 256.5L329.5 252L327.5 251.5L324 252.5L318 250.5L314.5 250L312.5 250.5L309.5 252L308 251L302 245.5L295.5 243L282 229L278 223.5L270 217.5L265 209L260.5 206L254.5 203.5L251 204.5L248.5 204L250 202.5L251 199L244 190.5L240 187.5L239 186L238 183.5L237 182L235 181.5L231.5 181L231.5 177L232 173.5L231.5 171L229.5 164L226 158L224 144L222.5 140.5L218.5 137L209 133.5L196.5 124L193.5 124L186 120L181 119.5L174.5 122L166.5 130.5L160 139L157.5 141L149.5 143.5L142.5 144.5L142.5 142L143.5 138.5L145.5 136.5L147.5 133.5L148.5 132L147.5 128.5L139.5 129.5L133 126L128 122.5L126 120L125.5 117.5L126 115L125 113L126 110.5L128 108L129 106L131 104.5L130 100L128.5 98.5L125 97.5L123 95.5L122.5 93.5L122 91.5L120.5 89.5L120.5 87.5L122 86.5L125 86.5L131 84L133.5 83.5L135 79L136 77.5L132.5 72.5L131 69L129 65L127 63.5L127 60.5L131.5 57L134 55ZM391 374.5L389 379.5L388 381L380.5 393L380 395.5L379.5 398.5L379 401L378 403.5L377 406.5L377 410L378.5 412.5L380 413.5L381.5 415L379.5 416.5L381.5 419.5L383.5 421L384 424.5L380.5 428L379 429.5L378 432L378 434L378 436L378 438L374.5 438L371 436.5L367 437.5L361.5 435L358 434L353.5 427L349.5 424L346 422L342 421.5L338 422L334.5 420.5L327.5 416L320 412L317 409.5L315.5 408L313.5 407L309.5 406L305.5 403L300 403.5L296.5 402.5L292.5 399L290.5 395L289.5 393L291.5 388L293.5 383.5L295 382L297 381L298.5 380L299.5 378L303 383L305 384L309.5 382L309.5 380L313 377.5L317.5 377.5L319.5 378L320.5 380L322 381L324 381L330 385L332 386L338.5 384L342 383.5L349.5 384L354 383L357 383L361 381L364 378L366 377.5L372 377.5L376.5 378L378.5 377L380 375L383.5 375L388.5 371.5L391 371.5L393 372.5L391 374.5ZM202 266L203.5 268.5L207 279.5L207 282L206.5 284L205.5 286L201.5 291L202 295.5L203.5 298.5L203.5 301.5L202.5 305.5L200 328.5L198.5 333L198 336.5L195.5 337.5L192.5 336L188.5 334L186.5 334L184.5 334.5L182 333L180.5 341L178.5 344L176 346L173 346L170.5 345.5L168.5 345L166.5 343.5L165.5 341L163.5 337.5L161.5 333.5L161.5 330L161.5 322L163 319L163.5 315.5L163.5 312L165.5 312.5L166 310.5L166.5 307.5L165 305L162.5 304L162 301.5L162.5 299L164 297.5L164.5 295.5L165 289L163 286.5L162.5 282.5L161.5 280L160 277.5L158 275.5L157 273.5L157 268.5L157.5 264.5L158.5 263L161 265.5L166 266.5L169 266L173 264.5L177 262.5L183 256L186 254.5L188 253L188.5 250.5L191.5 252.5L194 252.5L197 254.5L198.5 256.5L199.5 259L201.5 260.5L199.5 264L202 266Z\"/><\/svg>",
+  sNZ: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#0B2423\" d=\"M305.5 237.5L308.5 237.5L311 235L313.5 233L316.5 231.5L321 228L325 226.5L327.5 225.5L326.5 228L324.5 228.5L325.5 230.5L324 232.5L324 234.5L322.5 237L325 236L325.5 233.5L326.5 231.5L328 230.5L327.5 228L329.5 228.5L331.5 228L333 229L335 229L334 230.5L332.5 232.5L330 235.5L334.5 234L336.5 232L336.5 234.5L334.5 237L333 238.5L330 240.5L329 242.5L329.5 245L331 247L329.5 250.5L331.5 250L334 252.5L333 255L328 261.5L326.5 264L324 265.5L324.5 268L323 270L317 276.5L316 278L311 288.5L308 293L306 294.5L304.5 296L300 298L298 300.5L296 302.5L293.5 303L295 304.5L295.5 307L293.5 308L291 309.5L295 308.5L296.5 309.5L297 312.5L298 314.5L301.5 315.5L304.5 316L305.5 320L304 322.5L300.5 323L298 322.5L296.5 320.5L292 321.5L290 321.5L292.5 319.5L290 318L288 319.5L288 321.5L286 322.5L284 321L282 319L279.5 317L282 321.5L283 323.5L280.5 325L278.5 326.5L276 327L274.5 328.5L272 330L267.5 331L265.5 331.5L265 334L264 335.5L261 336L263 337L261 344.5L260.5 347.5L260.5 352.5L259.5 357L256 357.5L259 359.5L258.5 361.5L256 365L254.5 367.5L253.5 372.5L252 377.5L249.5 383L250.5 385L251.5 386.5L251.5 389L249 390L243.5 391.5L241.5 393L240 396.5L238 399L232.5 405L229 409.5L227.5 412L219.5 414.5L214 415.5L211 415L208 414L203.5 414.5L200 414.5L198 415.5L196.5 413.5L197 411.5L195 409.5L194 408L190.5 407.5L186.5 408L182 403.5L178 401.5L175.5 404L168 405.5L162 405L159.5 404.5L159 402L163.5 396L162 397L159.5 399.5L157.5 399.5L159 396.5L158.5 394L156.5 396.5L153.5 397L153 395L153 392.5L161 390L163.5 389L160 388L160 386L164 382L161 383L158 383L158 380.5L158.5 378.5L162 378L160.5 375L165 377L167.5 378L166.5 376L167 374L169 373.5L166.5 373L164 372L164 368.5L166 366L167.5 367.5L167 364L172 358L173.5 362.5L174 359.5L173 357.5L175.5 355L178.5 351.5L180.5 350L182 351L183.5 352L182 350L182 347L185.5 342L189 337.5L193 332.5L195 330.5L199.5 328.5L202.5 329L207.5 325.5L209 324.5L211 325.5L211 323L215 319L219.5 316L223 315L225.5 313L226.5 311.5L228.5 310.5L227.5 309L231 306.5L233 304L235 302.5L236.5 300.5L239 300L237.5 298.5L239.5 297L241.5 296L243.5 296.5L245 297.5L243.5 296L245 294L248 295.5L248 292L250.5 289.5L253.5 285L254.5 286.5L254.5 288.5L254.5 290.5L255.5 288L255 284.5L258.5 278L260 276.5L260 274.5L261 271.5L261.5 267.5L262.5 264L264 260.5L265.5 254.5L270 253L271.5 252L274 250L276.5 246L278 243L280 235L281.5 226.5L284.5 220L289.5 215.5L293.5 212L295.5 211.5L298.5 211.5L301 212.5L296 213L295.5 215L295 217L296 219L297 220.5L299.5 222L302.5 223L303.5 226.5L304 230.5L304.5 234L305.5 237.5ZM193 424L191 425L193 427L195.5 427.5L196 429.5L194.5 432L190.5 432.5L188.5 435L186 434.5L183.5 437L180.5 438L180 436L182 434L182 432L184.5 429.5L184 427.5L185.5 426L184.5 422.5L184.5 419L188.5 419L193 424ZM310 28.5L312 29L313 27.5L315 25.5L314.5 28.5L321.5 31L323 32.5L325.5 32L327.5 33L332.5 35.5L332.5 38L333.5 41L337.5 39.5L340 42L341 44.5L342 46L344 50.5L343 53L345 57L340 56.5L342.5 60L344 64L345.5 66.5L350.5 74.5L350 77L350 79L351 84.5L349.5 85.5L349 89.5L348 91.5L350.5 92L352.5 94L353.5 92.5L356.5 94.5L362 96.5L364 98.5L364.5 102.5L365.5 104L367.5 104.5L369.5 104L370 99L368.5 93L368.5 91L369 89L367.5 85.5L366 83L366.5 81L368 80L369 82L373.5 89.5L376 89L376 91.5L377.5 93.5L378.5 96.5L379.5 104.5L381 112.5L384 115.5L384.5 117.5L382.5 116.5L384 119L386 120L388.5 120.5L397 126L400.5 128L410.5 131.5L413.5 132L418.5 131L421 129L423.5 126.5L426 123L428 121.5L430.5 120.5L432 119.5L433.5 118.5L440.5 119.5L442.5 121.5L445.5 123L447 124L446.5 126L444.5 129L442.5 132.5L441 140.5L439.5 148.5L438.5 151.5L436 154.5L433.5 156L430.5 157L429 161.5L428 166.5L429 169L427.5 174L426 170.5L421.5 168.5L418 168L415.5 168L412.5 169L408 171L406.5 172L405.5 173.5L403.5 176.5L402.5 181L402.5 183L406.5 187L403 194.5L399.5 202.5L397.5 205L395 207L393 211.5L389.5 216L387 219L385 222L383.5 225.5L380 230.5L378.5 234L376.5 236.5L373 240L369 243L363 246.5L361 248L359.5 249L357.5 248L356.5 243.5L353.5 241.5L349.5 243L349 238L349 236L347.5 237.5L346 239.5L344 239.5L343 238L344.5 235.5L348.5 230.5L353 223.5L356.5 216.5L357.5 212.5L359.5 205.5L358.5 202.5L357 199.5L353.5 194L348.5 191L345.5 190.5L342.5 189.5L339.5 187L337 183.5L332 181L326.5 179L323.5 176.5L322.5 174.5L322 171L323 168L330 163.5L336.5 161.5L338.5 161.5L340 160L343 157.5L343.5 155.5L344.5 149.5L345.5 144L347 137.5L349.5 133L350.5 130.5L349.5 126.5L350.5 125L353 123.5L351 119.5L348.5 113.5L348 111.5L349 108L346.5 106L344.5 100L346.5 100L348 104L348.5 102L350 100.5L353.5 100L349.5 95L346.5 96L343 96L341.5 95L341 93L340 89L334.5 80L340 83.5L341.5 81L341 79L340 77.5L338.5 76.5L338.5 74.5L340 73L337.5 69.5L336 70.5L330.5 68L328.5 64.5L327.5 61L327 64.5L329.5 68.5L333 73.5L333 76L331 75.5L329 71.5L328 69.5L314 48.5L315.5 46L318.5 43.5L319.5 41.5L317.5 41.5L316 42.5L315 44L313.5 46.5L311.5 45.5L310.5 44L310 42L307 39L306 37.5L308 35L308 31.5L306 27.5L303.5 24L299 18.5L295 13L299.5 12L304 12L302 15.5L303 17.5L304.5 19L307.5 24.5L309.5 27.5Z\"/><\/svg>",
+  sChile: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#0B2423\" d=\"M303.5 21L306 21L309 19.5L310.5 17.5L310 15L311.5 13.5L313.5 12L315 15L315.5 17L318 18L317.5 20L318.5 22.5L318.5 25L319 27.5L320.5 29.5L322.5 31.5L324 33L323.5 35L322 36.5L323 38L323 40.5L321.5 41.5L322 43.5L322 45.5L324 46.5L323 48L323 50L326 52.5L327 54.5L327 58L328 59.5L328 62L329.5 64.5L330 68L330 70.5L331 72L333 72.5L335.5 72L339 73.5L338 76.5L336.5 80.5L335.5 84L332.5 86L329.5 87.5L325.5 89L324 90.5L322.5 92.5L322.5 94.5L323.5 96L322.5 98L322 100L322.5 103L323.5 107.5L322.5 110L321.5 111.5L322.5 114L324 116L324 118.5L322 119L320 119L318.5 120.5L318 122.5L317 124L316 126L315.5 128L314 129.5L313 131L310.5 133.5L310 136L309 140.5L307.5 143L307.5 146L308 148.5L307.5 151.5L308.5 153L307.5 155.5L305.5 155.5L304.5 159L303.5 161.5L303.5 164L302 165L301.5 167L301.5 169L302.5 172L304.5 172.5L303.5 174L304 176.5L304.5 178.5L305 180.5L306 182.5L306.5 184.5L306 186.5L307 188L308.5 189.5L308 191.5L308 195.5L308 198L306.5 199L306 201L305 202.5L304 204.5L303.5 206.5L303 209L301.5 210L302.5 211.5L303 214L303 216L303 218L302.5 220L301 221L300 222.5L297.5 224L296.5 226L295.5 228L296.5 230.5L295.5 233L296.5 234.5L296 236.5L296.5 240L297.5 243L297.5 246L299 247L298 249L295.5 250L294 251.5L294 254.5L293.5 256.5L293 258.5L291 259L291.5 261.5L292 263.5L290.5 264.5L291.5 266.5L290.5 268.5L290 270.5L290 273.5L290 278L290 281L290.5 283L291 285.5L290.5 287.5L288.5 288L288.5 290L288 292L288.5 294.5L288 297L290 298.5L291.5 299.5L290 301L290.5 303L291.5 305L292 307.5L291 309.5L291 312L295 313L296 314.5L295.5 316.5L293 316.5L291 317L289 317L291 318.5L293 320L294.5 322L293.5 324L292 325.5L291.5 327.5L292.5 330L291 331.5L291.5 333.5L292 337L291 339.5L290 341L290.5 343L289.5 344.5L287.5 346.5L286.5 349.5L286 351.5L287 353L287.5 355.5L286 357.5L285.5 360.5L285 362.5L283.5 363.5L282 365L281.5 367.5L279.5 367.5L278.5 369.5L279 372L279 374.5L279.5 376.5L281 379.5L281.5 381.5L282 383.5L284 382.5L286 382.5L288 382.5L288.5 385L288 387L288 389.5L288 391.5L288.5 394L290.5 395.5L292.5 397L294.5 397L298 397L301 397.5L304.5 397.5L306.5 398L308 399L310 399L312 399.5L313.5 400.5L315 401.5L311.5 400.5L309.5 399.5L308 400.5L307 402.5L305 403L301.5 404.5L299.5 405L298.5 407L298 411L297.5 413.5L297.5 417L295.5 418L293 417.5L291.5 416.5L289.5 415.5L288 413.5L288.5 411L291 411L292 413L292.5 411L294.5 409.5L296 407.5L295 405.5L291.5 408.5L289 410L287.5 411.5L287 413.5L284 411.5L284.5 408L285.5 406L287.5 406.5L290 404.5L292 405L294 404L292 403.5L289 403L287.5 404.5L286 403L285 405.5L283.5 407.5L283 409.5L280.5 408L281.5 406L282.5 404L279.5 405L277.5 405L276.5 402L275 400L278 400L279 398.5L281.5 399.5L284 398L285.5 397L286.5 399L285.5 401L287 400L286 398L287 396L286.5 394L285 392.5L282.5 391L285 393L286.5 394.5L284 396L282 397.5L280 398L279 396L277 395L275 394L277 393.5L277 390L275.5 388.5L273 388.5L271 387.5L269 385.5L268 383.5L270 383L271 381.5L271 379.5L273.5 381L274.5 384L277 386L278 383L278.5 381L277 384L275 382.5L276.5 381L273.5 380L272 378.5L272.5 376L275.5 375.5L273 373L273.5 371L276 371L274.5 369L275 367L275.5 365L274.5 367L274 369L272.5 365L272.5 362L272.5 360L273.5 358.5L271.5 358.5L270.5 356.5L270.5 353.5L273 353.5L276 353.5L278.5 355L278 353L277 349L276 351.5L274 352.5L272 352.5L270.5 351L270 349L272.5 349.5L271 347L273 344.5L273 341.5L272 339.5L270.5 340.5L268 340L266.5 339L266.5 337L264 338.5L262 339.5L263.5 341L261 340L261.5 338L263 336.5L264.5 335.5L265.5 334L267 333L265.5 331L268 329L270.5 329L272.5 328.5L273 326.5L273.5 324.5L275 326L274 329L274 331.5L271.5 333.5L273.5 333.5L274.5 331.5L275 329L276.5 330.5L275.5 335L274.5 336.5L276.5 335.5L276.5 333L277 330.5L277 328L275.5 326.5L277.5 325L279.5 323.5L282 324.5L280 322.5L278 322L278.5 319.5L281 318.5L283.5 316.5L284 313L281.5 311.5L279 310L279.5 307L281 304L280.5 302L281.5 299.5L282 297.5L283 296L282 293.5L283 291.5L282.5 289L284 288L285.5 290.5L285.5 288L285 285.5L283 286L282.5 284L285 282.5L286.5 280L285.5 282L283.5 282L282.5 280.5L280.5 281L279.5 283L276.5 283.5L274.5 283L275.5 281.5L274 280.5L273 278.5L272.5 276L272.5 273.5L273.5 269L274 266.5L274.5 264.5L276 262L278 257L278 255L275.5 248L275 245.5L275.5 242.5L275 240L274 238L274.5 235.5L273.5 234L274 232L276.5 232.5L278 230.5L278 228.5L278.5 226.5L279.5 224.5L280.5 223L281.5 218.5L283 216L282.5 214L283.5 212.5L284.5 210L286 208.5L286.5 206.5L287.5 203L288 201L288 198L289 196.5L289.5 194L291.5 192L291 189.5L290.5 186L292 184.5L293 181L293.5 178L292.5 176L292.5 171.5L292 168L291 164.5L291 162.5L290.5 159.5L291 155L293.5 153L294 150.5L294.5 147.5L294.5 145L292.5 142L292.5 139L293.5 137.5L295 134.5L296 129.5L296.5 126.5L298 124.5L298.5 121L299.5 117L300.5 113L300.5 111L301 109L301 106.5L300.5 104L301 101.5L302.5 99.5L303 97L302 93L302 88L302.5 85.5L302.5 83L303.5 80.5L302.5 78.5L301.5 77L302 75L303 73.5L304.5 71.5L305 68L305.5 64L306 61.5L306.5 58L307 56L307 53.5L306 47.5L306 45.5L306.5 42L306.5 37.5L306 35.5L305 31.5L304.5 26.5L304.5 24L304.5 22ZM314 404.5L313.5 408L313.5 411.5L313.5 414.5L313.5 417.5L313 420L313 423L313 426.5L313 429L310 429.5L307.5 429L306 427.5L304 428.5L302 428L299 428L296 427L292 426.5L292 424.5L294 424.5L296.5 424.5L298 423.5L299.5 425L301.5 425L300.5 423L299 422L298.5 419.5L300 417.5L300 415.5L301 418.5L300.5 421L302.5 422.5L304 423.5L306 423L308 424L308.5 426L310 424.5L304 420.5L303 418L304.5 416L306.5 415L308.5 414L307.5 412L305 412.5L303 413L301.5 412L301 410L302 408.5L303.5 407.5L301.5 405.5L303.5 406L306 405.5L307.5 403.5L310 405L312.5 404ZM275 301L273 301.5L271 301L269.5 300L270.5 298.5L271 296L271.5 293L271 291L271 289L272 287.5L272 285L274.5 284.5L276.5 285L277 288L276.5 290.5L275.5 292L275.5 294L277 295.5L276.5 298L275 299L275 301ZM272 366L272 369.5L271.5 371.5L272 374L270.5 376L269.5 374.5L269 372.5L269.5 370L268.5 371.5L268 374L266 374L264 372.5L266 371.5L265 369L266 367.5L267.5 366.5L268 364L268 362L269.5 361L271 362L272 366ZM284.5 414L287.5 415L288.5 416.5L288.5 419L287 420.5L285 421L285.5 419L284 418L282.5 419.5L282 417.5L280 416L278.5 414.5L281 413L283.5 414ZM306 429.5L311 431L313 430L314.5 431L313 432L314.5 433L316 435.5L316.5 437.5L315 436.5L313 435.5L311 435.5L311 433.5L309.5 432.5L308 433.5L309 436L307 434.5L306 433L304 432L305 429ZM275.5 313L273.5 314L274 316L275 318L275.5 320L276 322L275 323.5L273 323.5L272 321.5L271 319L269.5 317L269.5 315L271 313L272.5 311.5L273.5 310L275 311L275.5 313Z\"/><\/svg>",
+  sVietnam: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#0B2423\" d=\"M356.5 65L352 65L349.5 68L347.5 69L344.5 70L341.5 71.5L340.5 74L340.5 76L340 78L335 81L332.5 79.5L330 80.5L327.5 81L325.5 81L324 80L321.5 79.5L323 85.5L323.5 87.5L318 93.5L319 97.5L317.5 100L314 102.5L308 109L305 109L303 110.5L298 120.5L298 124L297.5 126.5L297.5 129L295.5 133.5L293.5 136L293 138.5L296 144L298 147.5L299 149.5L300 152L305 157L307 159L309.5 160L314.5 165L317 168L316 170L316.5 174.5L313 173L317.5 176L323.5 184.5L328.5 189L334 193.5L336 198L340.5 201L346 205.5L347 207.5L351 210L353 212.5L354 214.5L357 214.5L359.5 214.5L361 217L363 219L364.5 221L366 223L369.5 227.5L371 230.5L375 236L377.5 238.5L379.5 240.5L381.5 241.5L384 247.5L385 252.5L387.5 258L389 260.5L389.5 265.5L391 270.5L392.5 273.5L393 277L394 280L395.5 285.5L395 288L394 285.5L394.5 293L395.5 297L395 302L396 304L398 309.5L399.5 311.5L399.5 318L400 321.5L398.5 319.5L397 317.5L395 318.5L393.5 320.5L396 328L393.5 327L394 337L395 339.5L395 341.5L394 339L392.5 341.5L392 344L393 345.5L392.5 349L391.5 350.5L389 351L388.5 354.5L387.5 358.5L383 359L379.5 362.5L375 363.5L371.5 367L367.5 370L364.5 370.5L362.5 371L359.5 376.5L355 377L347.5 381L344.5 383L342 384L338.5 386L337 383.5L334 383L332 381L332 379L330.5 384.5L328.5 386L326 385L323.5 382L320 384L322.5 384L325 386.5L324.5 389L321 389L317 388.5L320 390.5L323.5 391.5L325 393L323 395.5L321.5 397.5L321.5 400L320 401.5L315.5 399L306.5 391L308 393L317.5 402.5L319 405.5L319 407.5L316.5 410L313.5 410L308.5 406.5L300.5 398.5L298 397.5L306 406.5L307.5 409L308.5 411.5L307.5 414.5L288.5 423.5L285.5 427L283.5 432L279.5 434.5L277.5 436.5L271 438L267.5 437.5L271 433.5L269 431.5L269 420.5L270 408.5L271.5 402.5L274 401L277 400L276.5 397.5L275 395L271 394L268.5 391.5L264.5 392L263 389.5L260.5 387.5L258 385L260.5 383.5L262 382L265.5 382L269 382L271.5 380L274 378L276 377L275.5 374L275 371.5L279 371.5L282.5 372.5L285.5 370L287.5 370L291 369.5L294.5 368.5L297.5 370.5L298.5 372.5L301 372L305.5 374.5L307.5 374.5L306.5 370.5L307.5 368L305.5 366L300 361.5L299 360L299 357.5L298.5 354.5L298 352.5L298.5 350L301 349.5L303 346.5L306 347L309.5 348L312.5 349L314.5 348.5L314.5 342L317 340.5L320.5 340.5L322.5 340L324.5 338L329 337.5L332.5 334.5L335.5 331.5L339 330.5L342.5 332L345.5 329L346.5 327L347 324L346.5 319L345.5 315.5L344.5 312.5L344.5 310L346.5 304L348 298L347.5 295.5L346 292L344 287L342 282L340.5 280L340 278L341 273L341 271L343.5 269L344.5 266L346 263L345.5 258L345 255.5L344.5 253.5L346.5 251L347.5 249.5L348.5 247.5L349 245.5L348 244L346.5 241.5L343.5 239.5L340.5 236.5L338.5 235L337.5 233.5L336 231.5L336 228.5L341 226.5L342 224L340.5 222L337 220L333 216L331 215L329 214L328 212.5L326.5 209L325 210L323.5 211L321.5 210L319.5 207L318 205.5L318 200.5L317 196.5L315 195L312.5 191L310.5 189L303.5 183L300.5 180L297 176.5L294.5 174L293 171L292 168.5L290 164L288.5 162L286.5 161L283.5 159.5L280 156.5L279 154.5L278 153L279 149.5L280 147.5L275.5 145L268 143L265.5 141.5L262.5 139L261 137.5L251.5 131.5L249 130.5L246.5 129.5L246 127L249.5 125L250.5 123L250 121L249 118.5L250.5 117.5L252.5 117.5L256 117.5L263.5 119.5L269 115.5L270.5 113L271 111L274 108L274 106L273 103.5L271 102L268 102.5L267 100L266 97.5L262.5 96.5L260 96L262 93L265 91L263.5 88.5L261.5 87L258.5 84.5L254.5 82L252 81L246 83.5L243.5 84.5L241.5 87.5L239.5 88L237 87L235 85.5L228 83.5L225 82L219.5 73L218.5 71L219 69L219.5 66L221.5 62.5L221.5 59L219.5 58L218 55.5L216.5 58.5L214.5 59.5L213 58L212.5 54L211.5 52.5L209 51L208 49L204.5 44.5L201.5 41.5L200 38.5L203 36L204.5 34L206.5 31L207.5 29.5L209.5 28L212.5 29.5L216 31L219 33L220 35L221.5 36.5L223.5 37L225.5 35.5L227 34.5L228.5 31.5L230.5 29.5L231.5 28L236 33L238.5 29L240 28L247.5 35L250 33.5L250.5 31.5L251.5 29L254 27.5L256 27L258 30L260 30.5L264 27.5L267 27L270 26L271.5 24.5L272 21.5L272.5 19L274.5 17L277 16.5L282 14L283 12.5L286 13L288.5 15L290 16.5L291 18.5L295.5 21L297.5 23L299.5 24L302.5 24L303.5 22.5L305.5 22.5L307.5 23L310 26L312.5 26L315.5 25L318 24.5L320 25.5L324 28.5L323 30.5L322 32.5L320.5 34L318 36.5L318 39.5L319 41.5L320.5 42.5L321 47L321 50.5L323 51L327 52.5L329.5 53L331 55.5L332 57L335 59L337.5 59L339.5 62L342 61L343 62.5L347.5 62L350.5 60.5L354.5 63.5L356.5 65Z\"/><\/svg>",
+  sCroatia: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#0B2423\" d=\"M88.5 114.5L91 119L110.5 124.5L114.5 122.5L117 119L117.5 117L125.5 120L131 119L140 119.5L146.5 120L150.5 117.5L157 108.5L159 103L161.5 102L163 103L164 107L167 111L173 118L177.5 121L181.5 122.5L185 119.5L189.5 119L200.5 124.5L210 125.5L217.5 123L216.5 119L214 115L213.5 111L214 107.5L219 104.5L213 96.5L226 88.5L239 85L240.5 82L242 77.5L242.5 69L242 62.5L237 56L237 53L238 49.5L240 46.5L245 45.5L250.5 43L255.5 40.5L261.5 38.5L266.5 36L271 29L274 28L282.5 29L284.5 27L283.5 17L285 14.5L288 13.5L289.5 12L297 13L303.5 15.5L307.5 17L320 24.5L329 32L334 41L341 48L349.5 53L356 59.5L361 68L368.5 72.5L377 73.5L382.5 76L385 81L390 85L397.5 88.5L409 90.5L431 90.5L437.5 92L443.5 90.5L450.5 87L452.5 85L459.5 75L464 76L472 74.5L477 72L477 74.5L476.5 79L472.5 82L477 89.5L481 101L479 106.5L481.5 111L489.5 114L487.5 116.5L486 120.5L486 127.5L492.5 134L506 139.5L510.5 140L512 142.5L514 144L515.5 146L516 148.5L515 150L508.5 151L501.5 151L496.5 148.5L496 150.5L496 153L491 154.5L494.5 171.5L493.5 176.5L492 178.5L490 177.5L488 177.5L487 179L488 182.5L483 183L475.5 181.5L471.5 178.5L471 175L471 172L468.5 167L462 161.5L449 161L444 159.5L439.5 158L434 156.5L429 157L423 158.5L412.5 156L409 159.5L404 163L399 163L390 155L387.5 154.5L379.5 159L376 159L374 158L363 154.5L358.5 154L354.5 155.5L348.5 154L333 143L324 151.5L304.5 149.5L299 155L292.5 166L287 171.5L282.5 169.5L277.5 164.5L268 152.5L263 150L257.5 149.5L252.5 151L250 153.5L248 171L246 187L246 196.5L256.5 205.5L269 220.5L273 222L275 227L278 240L281 254L287.5 263.5L293.5 270.5L300.5 276.5L309.5 285.5L317 296L318.5 299.5L333 313L347 327L359.5 331.5L361.5 334L361.5 345L363 349L371 359.5L388.5 376L390.5 379.5L391 382.5L390 384.5L385.5 386.5L382 384.5L366 368.5L350.5 358.5L333.5 340L310.5 332.5L294.5 324.5L285.5 325.5L274.5 328L268.5 328L263.5 326.5L260.5 321.5L261 317.5L260.5 312.5L251.5 304L239 296L227.5 285.5L204 258L199.5 249L204 247.5L207.5 247.5L211.5 246L218 246L225.5 248L219 242L210.5 236L189.5 212.5L183.5 202L183 190L184.5 174L181 162.5L165 147.5L159 139.5L147.5 134.5L142 135L138.5 140.5L136 153.5L124.5 170L121 177.5L115 186.5L110 187L107 186L99 170L91 157.5L90 151.5L89.5 144.5L84 118L88.5 114.5ZM314.5 381.5L328.5 384L339 382.5L348 384.5L354 388L355.5 389.5L347.5 389.5L339 388.5L329.5 392L321 390L317.5 388L315.5 385L314.5 381.5ZM355.5 367.5L350 368.5L316.5 368L306.5 366L295.5 360.5L293 358.5L304.5 357L314.5 358.5L318 362.5L345.5 366L355.5 367.5ZM324.5 352.5L312.5 353L302 351L296.5 348L297.5 345L299 340.5L310.5 341L328 344.5L332.5 348L331 349.5L324.5 352.5ZM177.5 173.5L168.5 175.5L164.5 171.5L163.5 168L155.5 167L151 162L150.5 160L157 155L160.5 147L164.5 152L170 161.5L172.5 164L177.5 173.5ZM204.5 241L202.5 243.5L198 238.5L193.5 234.5L190.5 230.5L184.5 225L182.5 218.5L173.5 206L172 202.5L176.5 207.5L180.5 211L183.5 212L191.5 220L199.5 230.5L208.5 239.5L206.5 239.5L204.5 241ZM153 206L152.5 210L148 205L146 195.5L140.5 180.5L140 176.5L143 172.5L143 168L139.5 155L142.5 153L145 152.5L145.5 162L147 167L152.5 173.5L151 184L151.5 199L152.5 202.5L153 206ZM452 425L452 429L455 433L458 438L444 428.5L430.5 418L404.5 401.5L386 397.5L360.5 384L344.5 379L350.5 378L357.5 378L396.5 396L392 391L397.5 389L402 390.5L405.5 396L411.5 400L421 407L427.5 412L441.5 421L445 422.5L452 425Z\"/><\/svg>",
+  mSpain: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#CFE6EE\" d=\"M0 0h600v450H0z\"/><path fill=\"#fff\" stroke=\"#8CA3A0\" stroke-width=\"1.5\" d=\"M480,-3L492,-1L480,24L477,49L471,55L460,52L461,61L443,80L443,96L454,91L462,106L461,115L468,128L460,138L466,164L479,168L476,183L455,201L408,192L374,203L371,222L343,226L317,212L308,219L264,204L255,191L267,172L272,105L247,69L230,51L193,37L191,11L222,4L262,13L259,-3L480,-3ZM508,217L523,205L527,233L519,257L508,251L503,229ZM495,453L499,436L495,408L500,393L526,381L542,384L542,400L562,389L563,394L552,409L551,422L560,430L557,453L495,453ZM252,453L249,445L271,429L297,424L312,412L335,403L375,398L414,395L426,400L449,388L474,388L484,395L500,393L495,408L499,436L495,453L252,453ZM603,81L594,79L588,67L565,73L562,80L548,75L536,74L525,67L529,59L528,53L535,51L547,60L550,51L571,53L588,46L599,47L603,51L603,81ZM603,51L599,47L588,46L571,53L550,51L547,60L535,51L528,53L502,42L497,49L477,49L480,24L492,-1L480,-3L603,-3ZM528,53L529,59L525,67L536,74L548,75L546,89L535,95L518,90L513,104L501,105L497,100L484,111L473,113L462,106L454,91L443,96L443,80L461,61L460,52L471,55L477,49L497,49L502,42ZM86,241L94,233L104,228L110,244L124,244L128,240L142,241L148,257L137,266L137,290L133,295L132,309L122,312L132,330L125,350L133,359L130,367L121,379L123,388L114,396L101,392L89,395L92,372L90,353L80,351L74,339L76,319L85,308L87,295L92,277L91,263L87,252ZM603,120L593,126L594,143L591,153L599,170L603,173L603,259L603,259L587,247L566,226L549,208L542,175L530,171L511,160L500,165L486,180L476,183L479,168L466,164L460,138L468,128L461,115L462,106L473,113L484,111L497,100L501,105L513,104L518,90L535,95L546,89L548,75L548,75L562,80L565,73L588,67L594,79L603,81L603,120ZM603,377L595,373L598,358L603,358L603,377ZM507,272L519,263L533,285L529,326L519,324L509,334L500,326L499,289L494,271ZM148,453L152,446L159,428L177,428L191,440L214,438L238,445L249,445L249,445L252,453L148,453Z\"/><path fill=\"#FF7A1A\" stroke=\"#0B2423\" stroke-width=\"2\" d=\"M123,388L121,379L130,367L133,359L125,350L132,330L122,312L132,309L133,295L137,290L137,266L148,257L142,241L128,240L124,244L110,244L104,228L94,233L86,241L87,218L77,204L111,181L140,187L172,187L197,192L216,190L255,191L264,204L308,219L317,212L343,226L371,222L372,241L350,262L319,269L317,279L303,296L293,322L303,339L289,353L284,372L266,378L249,401L219,401L196,401L181,411L172,422L161,420L152,410L145,393Z\"/><\/svg>",
+  mPoland: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#CFE6EE\" d=\"M0 0h600v450H0z\"/><path fill=\"#fff\" stroke=\"#8CA3A0\" stroke-width=\"1.5\" d=\"M420,151L378,152L350,147L355,130L386,117L410,124L420,130L418,141ZM603,101L584,93L572,98L569,88L545,77L537,53L535,32L524,23L534,9L532,-3L603,-3ZM-3,316L-3,316L9,314L29,330L34,333L41,332L41,332L52,341L85,348L73,371L70,396L64,402L53,398L54,407L37,426L37,441L48,436L56,450L56,453L-3,453ZM281,-3L276,41L263,80L235,76L222,108L196,110L188,72L169,24L162,-3L281,-3ZM603,244L601,247L599,265L590,262L569,264L563,255L555,261L546,256L528,255L502,246L479,243L462,244L449,254L438,256L438,239L431,222L444,214L444,199L438,185L437,167L459,168L484,153L489,131L508,118L506,100L520,93L545,77L545,77L569,88L572,98L584,93L603,101L603,244ZM603,432L595,449L592,453L555,453L555,453L556,452L562,441L560,436L565,433L567,437L581,438L587,436L583,433L584,428L576,419L573,405L565,399L566,388L556,379L546,377L530,367L514,370L509,375L499,375L493,383L477,387L469,392L458,383L443,383L429,380L419,387L418,378L405,368L410,354L416,345L421,347L415,331L436,302L447,298L450,288L438,256L449,254L462,244L479,243L502,246L528,255L546,256L555,261L563,255L569,264L590,262L599,265L601,247L603,244L603,432ZM288,379L286,393L273,393L278,400L270,422L266,427L246,428L234,436L215,433L183,425L177,413L155,419L152,425L138,420L127,419L116,413L120,405L119,399L126,397L137,407L141,398L161,399L177,393L188,394L195,401L198,395L194,373L202,369L211,353L228,364L240,349L249,347L266,357L277,356L288,362L286,367ZM307,453L303,452L286,437L279,433L274,422L270,422L278,400L273,393L286,393L288,379L300,387L308,391L327,387L329,380L338,379L350,374L352,376L363,372L368,363L376,361L400,372L405,368L405,368L418,378L419,387L405,394L395,417L381,440L362,446L348,444L330,453L330,453L307,453ZM542,453L542,452L544,438L543,423L530,403L523,389L516,379L509,375L509,375L514,370L530,367L546,377L556,379L566,388L565,399L573,405L576,419L584,428L583,433L587,436L581,438L567,437L565,433L560,436L562,441L556,452L555,453L542,453ZM369,453L362,446L381,440L395,417L405,394L419,387L429,380L443,383L458,383L469,392L477,387L493,383L499,375L509,375L516,379L523,389L530,403L543,423L544,438L542,452L542,453L369,453ZM506,100L508,118L489,131L484,153L459,168L437,167L432,155L420,151L418,141L420,130L410,124L386,117L381,83L408,70L446,73L469,69L472,77L484,80ZM524,23L535,32L537,53L545,77L520,93L506,100L484,80L472,77L469,69L446,73L408,70L381,83L382,52L393,25L415,11L433,42L452,42L456,9L476,1L486,7L505,22ZM532,-3L534,9L524,23L505,22L486,7L476,1L456,9L457,-3L532,-3ZM223,173L228,193L222,203L230,217L236,237L234,250L243,273L233,277L227,273L221,280L205,287L196,296L179,303L184,314L186,329L198,338L211,353L202,369L194,373L198,395L195,401L188,394L177,393L161,399L141,398L137,407L126,397L119,399L94,389L90,396L70,396L73,371L85,348L52,341L41,332L42,316L38,308L40,284L36,246L50,246L56,232L62,197L57,184L62,176L81,174L85,182L101,163L96,149L94,126L112,131L126,125L127,141L150,150L150,164L173,156L186,146L212,161ZM330,453L330,453L330,453L330,453ZM259,453L260,442L279,433L279,433L286,437L303,452L307,453L259,453ZM60,453L56,450L48,436L37,441L37,426L54,407L53,398L64,402L70,396L90,396L94,389L119,399L119,399L120,405L116,413L127,419L138,420L137,434L126,440L109,435L105,449L94,450L90,445L80,453L60,453ZM38,308L42,316L41,332L34,333L29,330L32,310ZM-3,265L13,260L28,276L40,284L40,284L38,308L32,310L29,330L9,314L-3,316L-3,316L-3,265ZM-3,226L7,199L38,183L57,184L57,184L62,197L56,232L50,246L36,246L40,284L28,276L13,260L-3,265L-3,226ZM56,453L56,450L60,453L56,453ZM80,453L90,445L94,450L105,449L109,435L126,440L137,434L138,420L138,420L152,425L155,419L177,413L183,425L215,433L213,449L214,453L80,453ZM126,125L112,131L94,126L85,104L84,62L88,51L95,38L115,35L123,24L141,12L141,34L134,47L137,59L149,65L144,81L137,76L120,106ZM183,80L190,100L176,133L152,110L149,93ZM214,453L213,449L215,433L215,433L234,436L246,428L266,427L270,422L274,422L279,433L260,442L259,453L214,453ZM416,345L410,354L405,368L400,372L376,361L368,363L363,372L352,376L350,374L338,379L329,380L327,387L308,391L300,387L288,379L286,367L288,362L291,355L301,355L309,352L309,348L314,347L315,339L321,337L324,331L331,331L332,333L342,328L353,341L367,333L378,337L394,332ZM243,273L254,285L271,288L270,298L282,305L286,296L301,300L303,311L320,313L331,331L324,331L321,337L315,339L314,347L309,348L309,352L301,355L291,355L288,362L277,356L266,357L249,347L240,349L228,364L211,353L198,338L186,329L184,314L179,303L196,296L205,287L221,280L227,273L233,277ZM330,453L330,453L330,453L348,444L362,446L369,453L330,453Z\"/><path fill=\"#FF7A1A\" stroke=\"#0B2423\" stroke-width=\"2\" d=\"M437,167L438,185L444,199L444,214L431,222L438,239L438,256L450,288L447,298L436,302L415,331L421,347L416,345L394,332L378,337L367,333L353,341L342,328L332,333L331,331L320,313L303,311L301,300L286,296L282,305L270,298L271,288L254,285L243,273L234,250L236,237L230,217L222,203L228,193L223,173L238,162L274,144L303,131L326,137L327,147L350,147L378,152L420,151L432,155Z\"/><\/svg>",
+  mMongolia: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#CFE6EE\" d=\"M0 0h600v450H0z\"/><path fill=\"#fff\" stroke=\"#8CA3A0\" stroke-width=\"1.5\" d=\"M-3,151L0,157L8,146L26,158L45,153L52,157L59,169L68,173L74,182L91,179L98,191L98,191L88,205L77,207L76,227L69,236L42,229L33,264L26,268L0,276L12,308L2,312L3,323L-3,321L-3,151ZM603,109L601,107L581,101L563,101L547,105L536,116L543,122L543,134L536,140L524,163L524,172L505,185L489,177L473,179L466,172L458,170L439,185L421,188L409,193L392,190L380,190L372,179L359,169L345,167L328,169L316,173L297,165L294,149L279,143L266,141L251,132L238,154L243,166L230,181L211,176L198,175L189,165L175,165L163,158L143,168L117,186L103,190L98,191L91,179L74,182L68,173L59,169L52,157L45,153L26,158L8,146L0,157L-3,151L-3,-3L603,-3ZM603,401L600,400L596,397L600,389L603,387L602,384L603,381L603,401ZM603,372L596,370L590,366L601,355L603,353L603,372ZM-3,321L3,323L2,327L-3,329L-3,321ZM603,353L601,355L590,366L572,371L562,379L547,384L554,376L552,369L562,357L555,348L544,354L529,366L520,377L507,378L500,386L507,398L518,401L519,408L529,413L544,401L556,408L565,408L567,417L548,421L542,430L529,439L522,450L527,453L-3,453L-3,329L2,327L3,323L3,323L2,312L12,308L0,276L26,268L33,264L42,229L69,236L76,227L77,207L88,205L98,191L103,190L107,204L118,214L137,222L146,238L141,260L146,269L162,272L180,274L196,286L204,288L210,305L218,316L233,316L260,320L278,317L291,320L311,331L327,331L333,336L348,327L370,320L390,320L405,313L415,304L424,297L422,291L418,284L425,272L432,274L446,278L459,268L480,260L490,247L499,242L518,239L529,242L530,235L518,221L508,214L497,222L484,219L477,221L473,213L483,193L489,177L505,185L524,172L524,163L536,140L543,134L543,122L536,116L547,105L563,101L581,101L601,107L603,109L603,353Z\"/><path fill=\"#FF7A1A\" stroke=\"#0B2423\" stroke-width=\"2\" d=\"M103,190L117,186L143,168L163,158L175,165L189,165L198,175L211,176L230,181L243,166L238,154L251,132L266,141L279,143L294,149L297,165L316,173L328,169L345,167L359,169L372,179L380,190L392,190L409,193L421,188L439,185L458,170L466,172L473,179L489,177L483,193L473,213L477,221L484,219L497,222L508,214L518,221L530,235L529,242L518,239L499,242L490,247L480,260L459,268L446,278L432,274L425,272L418,284L422,291L424,297L415,304L405,313L390,320L370,320L348,327L333,336L327,331L311,331L291,320L278,317L260,320L233,316L218,316L210,305L204,288L196,286L180,274L162,272L146,269L141,260L146,238L137,222L118,214L107,204Z\"/><\/svg>",
+  mLaos: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#CFE6EE\" d=\"M0 0h600v450H0z\"/><path fill=\"#fff\" stroke=\"#8CA3A0\" stroke-width=\"1.5\" d=\"M313,331L308,303L322,284L352,279L373,283L391,292L402,276L422,284L427,300L424,328L386,345L396,359L372,361L353,370L334,367L325,355ZM248,453L244,442L232,429L221,418L217,432L213,419L215,405L222,383L233,359L245,338L237,317L237,306L234,293L219,275L214,263L222,259L230,238L221,223L206,205L196,184L205,180L215,154L231,153L245,143L257,137L267,145L268,159L284,160L278,185L279,207L303,192L309,197L323,196L327,188L344,189L361,209L363,232L381,252L380,272L373,283L373,283L352,279L322,284L308,303L313,331L293,321L274,321L277,303L257,303L255,328L243,362L236,382L237,399L252,400L261,420L265,440L278,453L248,453ZM225,-3L225,2L203,23L201,52L225,48L230,71L244,76L238,96L254,105L264,110L281,103L281,113L262,128L257,137L257,137L245,143L231,153L215,154L205,180L196,184L206,205L221,223L230,238L222,259L214,263L219,275L234,293L237,306L237,317L245,338L233,359L222,383L220,366L227,348L219,335L221,309L212,297L205,270L201,240L191,220L176,232L150,249L138,247L124,241L131,212L127,190L109,163L112,154L98,151L82,131L81,112L89,115L89,98L100,92L98,82L103,73L104,48L122,54L132,33L133,21L145,0L145,-3L225,-3ZM353,370L372,361L396,359L386,345L424,328L427,300L422,284L426,261L420,244L403,228L389,207L370,179L343,165L349,156L364,150L355,129L327,129L317,107L304,88L316,82L334,82L356,79L375,66L386,75L407,80L403,94L414,103L437,110L406,131L388,153L383,170L400,195L421,226L442,240L455,259L466,302L463,343L444,358L418,373L399,392L371,414L363,399L369,383ZM145,-3L145,0L133,21L132,33L122,54L104,48L103,73L98,82L100,92L89,98L77,59L71,59L67,75L55,62L62,48L72,47L83,26L70,21L49,22L27,18L25,1L14,0L10,-3L145,-3ZM-3,13L5,19L-3,24L-3,13ZM-3,43L0,44L-3,54L-3,43ZM-3,62L4,77L7,98L4,106L-3,106L-3,62ZM-3,54L0,44L-3,43L-3,24L-3,24L5,19L-3,13L-3,-3L10,-3L14,0L25,1L27,18L49,22L70,21L83,26L72,47L62,48L55,62L67,75L71,59L77,59L89,98L89,98L89,115L81,112L82,131L76,119L75,106L70,94L61,80L40,79L42,89L35,103L26,98L22,102L16,100L7,98L4,77L-3,62L-3,54ZM469,190L450,183L450,162L461,152L486,145L498,145L503,155L494,165L488,179ZM603,81L588,83L574,93L567,86L554,98L522,110L498,114L491,139L478,141L472,123L478,114L447,106L437,110L414,103L403,94L407,80L386,75L375,66L356,79L334,82L316,82L304,88L292,91L296,119L284,118L281,113L281,103L264,110L254,105L238,96L244,76L230,71L225,48L201,52L203,23L225,2L225,-3L603,-3Z\"/><path fill=\"#FF7A1A\" stroke=\"#0B2423\" stroke-width=\"2\" d=\"M422,284L402,276L391,292L373,283L380,272L381,252L363,232L361,209L344,189L327,188L323,196L309,197L303,192L279,207L278,185L284,160L268,159L267,145L257,137L262,128L281,113L284,118L296,119L292,91L304,88L317,107L327,129L355,129L364,150L349,156L343,165L370,179L389,207L403,228L420,244L426,261Z\"/><\/svg>",
+  mParaguay: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#CFE6EE\" d=\"M0 0h600v450H0z\"/><path fill=\"#fff\" stroke=\"#8CA3A0\" stroke-width=\"1.5\" d=\"M142,453L139,442L139,426L150,414L150,399L158,382L158,366L154,363L148,333L156,316L155,300L160,285L170,269L180,259L176,253L179,247L178,221L194,213L199,197L197,193L209,178L228,182L237,194L242,181L259,182L261,185L288,211L300,213L317,225L332,231L334,238L320,263L335,267L351,270L362,267L375,255L378,240L385,237L392,246L392,259L380,268L370,275L354,291L334,314L334,314L331,327L327,345L327,362L324,366L323,377L322,386L340,401L338,413L347,421L346,430L333,453L142,453ZM104,453L103,435L109,434L118,405L128,377L134,351L131,326L135,312L134,291L142,271L145,240L149,207L154,172L153,146L150,125L157,121L161,113L161,113L168,123L170,134L178,141L173,156L181,173L187,195L197,193L199,197L194,213L178,221L179,247L176,253L180,259L170,269L160,285L155,300L156,316L148,333L154,363L158,366L158,382L150,399L150,414L139,426L139,442L142,453L104,453ZM334,314L344,312L358,325L364,324L379,335L390,345L398,356L392,365L396,374L390,385L373,395L363,392L355,393L341,386L332,387L323,377L324,366L327,362L327,345L331,327ZM219,-3L204,-1L196,5L183,10L180,15L173,15L162,14L154,17L147,15L148,-3L219,-3ZM142,-3L136,1L124,1L121,-3L142,-3ZM603,100L602,107L600,117L596,123L593,144L578,164L576,180L564,187L561,196L545,196L522,202L512,209L496,214L479,227L467,243L464,255L467,264L464,280L461,288L451,297L435,327L422,340L412,348L405,364L396,374L396,374L392,365L398,356L390,345L379,335L364,324L358,325L344,312L334,314L354,291L370,275L380,268L392,259L392,246L385,237L378,240L381,231L383,222L383,213L377,210L372,213L367,212L365,206L364,191L361,187L351,182L345,186L330,183L331,161L327,153L331,150L330,141L334,134L336,122L333,113L325,108L323,102L325,94L298,93L292,76L296,75L296,69L293,64L293,56L284,51L275,52L269,47L259,44L254,39L238,36L222,23L223,13L221,8L223,-3L603,-3ZM223,-3L221,8L223,13L222,23L238,36L254,39L259,44L269,47L275,52L284,51L293,56L293,64L296,69L296,75L292,76L298,93L325,94L323,102L325,108L333,113L336,122L334,134L330,141L331,150L327,153L326,148L313,140L299,140L274,144L267,158L267,166L261,185L259,182L242,181L237,194L228,182L209,178L197,193L187,195L181,173L173,156L178,141L170,134L168,123L161,113L170,97L164,84L167,79L165,73L170,66L171,53L171,43L175,38L162,14L162,14L173,15L180,15L183,10L196,5L204,-1L219,-3L223,-3ZM121,-3L124,1L136,1L142,-3L148,-3L148,-3L147,15L154,17L162,14L175,38L171,43L171,53L170,66L165,73L167,79L164,84L170,97L161,113L157,121L150,125L135,116L134,110L105,95L79,78L68,69L62,57L65,52L52,33L38,6L34,-3L121,-3Z\"/><path fill=\"#FF7A1A\" stroke=\"#0B2423\" stroke-width=\"2\" d=\"M327,153L331,161L330,183L345,186L351,182L361,187L364,191L365,206L367,212L372,213L377,210L383,213L383,222L381,231L378,240L375,255L362,267L351,270L335,267L320,263L334,238L332,231L317,225L300,213L288,211L261,185L267,166L267,158L274,144L299,140L313,140L326,148Z\"/><\/svg>",
+  upMexico: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 450\"><path fill=\"#0B2423\" d=\"M12 28L17 28L22.5 28L27.5 28.5L32.5 28.5L38 28.5L43 28.5L48 28.5L53.5 28.5L55.5 28.5L54 32L61 37L69.5 41L77.5 45L86 48.5L94 52.5L102.5 56.5L111 60L119 64L125.5 64.5L132 65L138.5 65L145 65.5L151.5 66L158 66L164.5 66.5L171 67L171 64.5L171 62L171.5 59.5L171.5 57L175.5 57.5L179.5 57.5L183.5 58L187.5 58L191.5 58L195.5 58.5L199.5 58.5L203.5 58.5L205.5 60.5L207 63.5L209 65.5L211 67L215 70.5L220 76L224.5 80L227.5 81.5L230 83.5L232.5 87.5L235 94.5L235 97.5L236 100.5L238 104.5L240 106.5L243.5 108.5L245.5 110.5L247.5 112L250 112.5L253.5 114.5L258 117.5L261 119L263 119L264.5 118L265.5 116.5L267 115L268.5 113.5L269.5 109.5L271 105.5L273.5 103L276 102.5L278.5 100.5L282 101.5L285 102L289.5 102.5L292 102.5L294 102.5L296.5 103L298 105.5L302.5 109L305 112.5L308 115L310 117.5L310.5 119.5L312 123L315 127L316.5 129.5L317 133.5L318.5 135L320.5 136.5L322.5 139L325 143L327.5 146L330.5 148L332 150L332.5 153L332.5 155.5L333.5 158L333.5 160.5L336.5 164L338 166.5L339 170.5L340.5 173L342 174L345 174.5L347 175.5L348.5 176.5L350 177.5L352.5 177.5L354.5 178.5L356.5 180L360.5 181L365.5 181L370 182.5L373 184L376 183L378.5 182.5L378 187L377 190.5L373.5 198.5L372 203L369.5 216.5L368.5 225.5L368.5 229.5L368.5 240L369 247.5L367.5 251L367 254.5L367 257L368.5 262L369 265.5L373 272L375 274L377.5 275.5L378.5 277L378 279.5L377 281L376.5 283L376 279L377 277.5L375.5 276L372.5 273L369.5 267L372 276L373.5 278L374.5 280L378 286.5L381 293L381.5 295L383 297L391.5 306L396.5 312.5L399 319L400 321L400.5 323.5L404 326.5L405 328.5L407 329.5L408.5 333L411.5 334.5L408 334L410.5 336L414.5 337L412.5 335.5L415.5 336.5L423.5 336.5L427 339L431.5 340L434 343.5L437 347L440 347L444 346L450.5 343.5L452.5 342.5L456.5 340.5L463.5 340L465.5 340L470 339L472.5 337.5L473.5 335.5L478 334L483.5 333.5L486 333L488.5 332.5L490.5 334L489 335.5L492 337.5L496 337.5L499.5 335.5L502.5 333.5L502.5 331L500.5 330L501 328L499 329L505 324L506.5 323L508 321.5L512.5 317L512.5 308.5L513.5 307L516 304.5L516.5 302L516 298L516 294.5L515.5 290.5L516 287.5L517.5 280.5L520.5 278L526 274.5L546 269.5L548.5 268.5L551.5 266.5L554 265.5L558 265L559.5 264L562.5 264L567.5 264.5L573.5 265.5L578 265.5L579.5 264L577 264L575 263.5L577 263L580 261.5L582 262L584.5 264.5L586.5 265.5L587 269.5L588 271L587.5 274L587 277L586 279L583.5 282.5L580.5 285.5L577 292L576.5 295L576.5 297L577.5 299L577 301L574.5 302L573 305.5L574 307L576.5 306.5L578.5 306L578 308L577 309.5L574.5 310.5L574.5 313.5L576.5 312L576 318L575 323.5L574 326.5L573.5 331L573 333L572 335L569.5 331.5L567.5 330L568 325.5L567.5 323L565.5 324.5L564.5 326L563 330.5L561.5 331.5L559.5 331.5L557.5 336L554.5 341L553.5 343.5L551.5 344.5L548.5 343L547 344L546.5 347L542 347.5L535 348L526 349L517 349.5L509.5 350L509.5 354.5L510 358L510 362.5L506 362.5L501.5 363L503.5 364L505.5 365.5L508 368.5L511 370.5L514.5 372L516.5 373.5L518 375L518.5 377.5L520 378.5L522 379L523 380.5L522.5 382.5L522.5 385L521.5 387L517.5 387L512 387.5L507 388L502.5 388L496.5 388.5L495 392L492.5 397L490 401.5L488 405.5L490.5 410.5L489.5 412L489 414.5L489 417.5L489 420L488 422L481.5 416L475.5 410L473 408L471 406.5L468 404L459.5 398L455.5 395L451.5 392L448.5 390L445 389L443.5 388L441.5 387.5L442.5 389L445 389.5L449.5 391.5L440 389.5L436.5 389.5L437.5 387L434.5 387.5L433.5 386L432 385L430.5 386L428.5 387.5L432.5 388.5L430.5 389.5L426.5 390.5L420 395L413.5 397L404.5 401.5L400.5 402L398.5 403L392.5 401.5L384.5 398L373 397L364.5 392L357 390L351.5 385.5L348.5 385L339.5 383L332.5 381.5L325.5 377.5L321 376L317.5 374.5L309 371.5L305.5 370L302.5 367.5L297.5 365L295.5 363L293 362L290 358L288 356.5L286.5 355.5L280.5 355.5L274 354L271 353.5L264.5 350.5L255.5 347.5L253 344L250.5 341L246 337L243.5 335L239 333L236.5 331L232.5 329.5L225.5 326L223.5 323.5L222.5 320.5L219 317.5L215 311.5L214 309.5L213.5 306L212.5 304.5L211.5 303L214 300.5L217 300.5L219.5 299L220 297L218.5 295L216.5 294.5L214.5 294L216 293L217 291.5L219 289L220.5 287.5L220.5 284.5L220.5 281.5L221 279.5L216.5 276.5L215 272L212.5 268.5L213 261L210 254.5L207 251.5L205.5 250.5L201.5 245L198.5 242L195 236.5L192 233L188.5 227L185.5 224L172.5 214L177 216.5L178 215L177 213.5L174.5 213.5L171.5 212.5L169 210.5L168 209L168 207L164.5 203L163 200.5L165 201.5L167 202L161.5 198L159.5 196.5L155.5 193.5L154 190.5L152 190.5L149 191.5L148.5 189.5L150.5 189L152 187L149.5 188L146 188.5L144 187.5L142.5 185.5L142 179L143.5 177L145.5 174.5L147 173.5L148.5 174.5L146.5 172.5L146 170.5L145.5 168.5L142 164.5L138 164.5L135.5 163L134.5 160.5L134 158L133.5 156L127 154L125.5 152.5L123.5 150.5L123 148.5L122 145.5L121.5 143L122.5 140L123.5 138.5L119 137L116 137.5L112.5 135.5L109.5 132.5L106.5 126.5L103 124L101.5 122L100 120L99 118L96.5 114.5L94.5 112L94 109.5L94 106.5L92.5 105L91 103L91 100.5L88.5 96L87 93L85.5 90.5L85.5 87L85 83.5L83 78.5L81 75.5L80.5 72.5L81 69.5L81 67.5L82.5 66.5L82.5 64.5L80 63L74.5 61L72 60L72.5 57L71 56L67 53L65.5 55.5L63 55.5L61 54.5L56.5 50L53.5 49L50 45.5L51 48L52 51.5L50.5 53.5L49 61.5L49.5 63.5L50.5 66L51.5 70.5L51.5 73.5L52 76L51 82L52.5 86.5L55 89.5L58.5 93.5L60.5 96L64.5 100L65.5 102L69 108L69.5 112L72 111.5L72.5 114L75 115L76.5 121.5L79 122.5L80.5 123.5L80 126.5L81.5 128L81 130.5L82 133L81.5 135L85 140.5L89 143.5L89.5 147.5L91 151L92.5 152L94.5 153.5L94 156L96 159L96.5 162.5L98.5 164.5L98 162L97.5 158.5L102 162L102.5 165L103.5 166.5L103.5 168.5L104.5 170L104.5 172L105.5 175L105.5 179L106 182L108.5 187L110.5 188L111 190.5L112.5 196.5L115 200L116.5 202.5L116.5 204.5L115.5 207L116 214L118 217L120.5 217.5L121.5 219.5L123 217.5L122.5 215L128.5 218L130.5 221.5L132 223.5L134 226.5L134.5 229.5L137.5 231L139.5 233.5L139.5 235.5L138.5 239.5L134.5 242L132.5 244L131 245.5L129 246L127 245.5L125.5 243L124 236L123 234.5L122.5 232L121 230L116 227L113.5 223.5L111 221.5L108.5 218.5L101.5 213L98.5 210.5L96.5 208L94.5 208L94 206L89.5 201.5L88.5 199.5L88.5 197L90 191L91 187.5L90.5 185.5L90 181.5L89 178.5L86 171.5L83 170L80.5 169L74 162.5L72.5 159.5L72.5 154.5L71 156.5L69.5 158L67 157.5L63.5 159L61.5 157L60.5 155.5L59.5 153L57.5 152.5L54.5 149.5L50.5 148.5L48.5 147L47.5 143.5L44 139.5L41.5 136.5L39 134.5L38.5 132.5L42.5 133L47 134.5L49.5 134.5L51 133.5L52 135L53.5 136.5L55 137.5L54.5 134L53.5 132.5L55 130L57 126L58.5 121.5L57 117.5L54 114.5L48.5 106L45 102L44 100.5L39.5 98L37.5 95.5L33 92L31 90L30 86L30 83L30 78L27 75.5L26.5 72.5L27 69L26.5 67L22.5 63L23 59.5L21 54.5L18.5 51L17.5 49.5L18 47L19 45.5L19 43.5L15.5 40L15 35.5L13 33L12 28Z\" transform=\"rotate(180 300 225)\"/><\/svg>",
+};
 </script>
 </body>
 </html>
