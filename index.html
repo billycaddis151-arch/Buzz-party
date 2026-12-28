@@ -108,6 +108,17 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk)
 input[type=radio], input[type=checkbox] { flex: none; }
 input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
 
+/* Countdown */
+.clock { display: flex; align-items: center; gap: .8rem; width: min(34rem, 100%); font: 400 clamp(1.5rem, 3vw, 3rem)/1 var(--display); }
+.clock i { flex: 1; height: .5em; border-radius: .25em; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; }
+.clock i::after { content: ""; display: block; height: 100%; background: currentColor; transform-origin: left; animation: drain var(--total) linear var(--gone) both; }
+.clock.over i { display: none; }
+@keyframes drain { to { transform: scaleX(0); } }
+@media (pointer: coarse) { .btn kbd { display: none; } }
+.stage { position: relative; }
+.stage .peek { position: absolute; inset: 1rem 1rem auto; width: auto; font-size: 1.3rem; }
+.hold { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
 /* Quiz board */
 .stage.quiz { justify-content: stretch; padding-inline: clamp(1rem, 2.5vw, 2rem); }
 .board { flex: 1; display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: .45rem; }
@@ -221,7 +232,7 @@ dialog .row { margin-top: 1rem; }
 <!-- ===================== 2. SETTINGS ===================== -->
 <script>
 const SETTINGS = {
-  version: 5,            // shown on the first screen, so you can tell which copy a device has loaded
+  version: 6,            // shown on the first screen, so you can tell which copy a device has loaded
   name: "Party Room",
   maxPlayers: 10,
   nameLength: 12,
@@ -354,6 +365,14 @@ const sound = {
   join() { this.tone(520, 0, .08, "triangle", .15); this.tone(780, .08, .1, "triangle", .15); },
 };
 
+// A countdown that runs by itself, so nothing else has to redraw. "until" is by this device's clock.
+function countdown(until, seconds) {
+  const n = h("b"), left = () => Math.max(0, until - Date.now());
+  const el = h("div", { class: "clock", role: "timer", style: `--total:${seconds}s;--gone:${(left() / 1000 - seconds).toFixed(2)}s` }, n, h("i"));
+  const tick = () => { const l = left(); n.textContent = l ? Math.ceil(l / 1000) : "Time's up!"; el.classList.toggle("over", !l); return l; };
+  if (tick()) { const t = setInterval(() => { if (!tick() || !el.isConnected) clearInterval(t); }, 200); }
+  return el;
+}
 async function digest(text) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 
 /* ---------- Game list ---------- */
@@ -642,9 +661,13 @@ const host = {
     this.mirrorTimer = setTimeout(() => {
       this.mirrorTimer = null;
       const { items, flood, at } = this.scan();
-      const view = { t: "controls", items, flood, at, notes: this.game?.hostNotes?.(this.room) || "", step: this.room.step, players: this.room.players.map(p => ({ name: p.name, colour: p.colour, score: p.score, online: p.online })) };
-      const json = JSON.stringify(view);
-      for (const l of this.remotes) if (l.json !== json && send(l.conn, view)) l.json = json;
+      const view = { t: "controls", items, flood, at, step: this.room.step, players: this.room.players.map(p => ({ name: p.name, colour: p.colour, score: p.score, online: p.online })) };
+      for (const l of this.remotes) {
+        const player = this.room.players.find(p => this.links.get(p.id)?.conn === l.conn) || null;      // this host is playing too
+        view.notes = this.game?.hostNotes?.(this.room, player) || "";
+        const json = JSON.stringify(view);
+        if (l.json !== json && send(l.conn, view)) l.json = json;
+      }
     }, 40);
   },
   command(c) {
@@ -986,7 +1009,7 @@ Object.assign(phone, {
         h("button", { class: "btn small quiet", onclick: () => { tell({ who: p.name, kick: true }); closeDialog(); } }, "Remove from room")));
     show(lost, h("main", { class: "phone remote" },
       this.name ? this.tabs() : h("div", { class: "top" }, h("b", {}, "Host controls"), h("b", {}, this.code)),
-      v.notes && (!this.name || this.peek === v.notes ? h("p", { class: "answer" }, v.notes) : h("button", { class: "answer", onclick: () => { this.peek = v.notes; this.draw(); } }, "Tap to see the answer")),
+      v.notes && h("p", { class: "answer" }, v.notes),
       h("section", { class: "panel" + (v.flood ? " lit" : ""), colour: v.flood || null }, v.items.filter(x => !x.sys).map(make)),
       v.players.length > 0 && h("section", { class: "crew" }, v.players.map(p => h("div", { class: "person" + (p.online ? "" : " away"), colour: p.colour },
         h("button", { class: "pm", "aria-label": "Take " + v.step + " from " + p.name, onclick: () => tell({ who: p.name, bump: -v.step }) }, "−"),
@@ -1042,7 +1065,8 @@ addEventListener("DOMContentLoaded", () => {
     hostScreen(room)                          returns what the main screen shows
     phoneData(room, player)                   returns what this one phone is allowed to know (keep answers secret here)
     phoneScreen(data, phone)                  returns what the phone shows. phone.act("name", data) sends to onAction
-    hostNotes(room)                           optional: private text for a second host's phone, such as the answer
+    hostNotes(room, player)                   optional: private text for a second host's phone, such as the answer.
+                                              "player" is set if that host is playing too, so you can hold it back
     resume(room)                              optional: the host page was refreshed mid-game
     onStream(room, player, data)              optional: quick updates sent with phone.stream(data), such as drawing
     onCast(data, phone)                       optional: quick updates sent to a phone with room.cast(player.id, data)
@@ -1056,7 +1080,7 @@ addEventListener("DOMContentLoaded", () => {
 
 <!-- Shared: buzzing. Any game can use it. "of" says where that game keeps its buzzer state. -->
 <script>
-function buzzing(of) {
+function buzzing(of, onTurn = () => {}) {                 // onTurn(room, playerId): someone new is up to answer
   const waiting = s => s.buzzes.filter(b => !b.wrong), byTime = (a, b) => a.at - b.at, gap = ms => (ms / 1000).toFixed(2) + "s";
   const current = s => s.settled ? waiting(s)[0] : null;
   const buzzSound = room => { const b = current(of(room)); if (b) room.sound.buzz(room.players.findIndex(p => p.id === b.id)); };
@@ -1067,7 +1091,7 @@ function buzzing(of) {
     const rest = waiting(s).sort(byTime);
     s.buzzes = [...s.buzzes.filter(b => b.wrong), ...rest];
     s.settled = rest.length > 0;
-    if (s.settled) buzzSound(room);
+    if (s.settled) { buzzSound(room); onTurn(room, current(s).id); }
   };
   return {
     fresh: () => ({ phase: "closed", round: 0, openedAt: 0, buzzes: [], settled: false, counting: false, winner: null }),
@@ -1091,7 +1115,7 @@ function buzzing(of) {
       const s = of(room), b = current(s);
       if (!b) return null;
       b.wrong = true; s.settled = waiting(s).length > 0; room.sound.wrong();
-      if (s.settled) { const r = s.round; room.after(600, () => { if (of(room)?.round === r) buzzSound(room); }); }
+      if (s.settled) { onTurn(room, current(s).id); const r = s.round; room.after(600, () => { if (of(room)?.round === r) buzzSound(room); }); }
       return b.id;
     },
     answering(room) {                                           // the player answering now (or who just got it right)
@@ -1194,7 +1218,19 @@ function buzzing(of) {
 <!-- Game: Quiz board -->
 <script>
 {
-  const bz = buzzing(room => room.state.b);
+  const bz = buzzing(room => room.state.b, (room, id) => startClock(room, id));
+  const LIMITS = [0, 5, 10, 15, 20, 30];
+  function startClock(room) {
+    const s = room.state;
+    s.clock = s.limit ? { until: room.now() + s.limit * 1000, total: s.limit } : null;
+    armClock(room);
+  }
+  function armClock(room) {                                    // the buzz at the end; the host still decides
+    const c = room.state.clock;
+    if (c && c.until > room.now()) room.after(c.until - room.now(), () => { if (room.state.clock?.until === c.until) room.sound.wrong(); });
+  }
+  const limitButton = room => h("button", { class: "btn small quiet", id: "limit", onclick: () => { const s = room.state; s.limit = LIMITS[(LIMITS.indexOf(s.limit) + 1) % LIMITS.length]; room.changed(); } }, room.state.limit ? "Time to answer: " + room.state.limit + "s" : "Time to answer: no limit");
+  const tell = (room, p) => { const s = room.state; s.told = [...(s.told || []), p.id]; s.clock = null; room.changed(); };
   const cat = (category, dd, ...qa) => ({ category, clues: qa.map(([clue, solution], i) => ({ clue, solution, dailyDouble: i === dd })) });
   const values = (cats, step) => cats.map(c => ({ ...c, clues: c.clues.map((q, i) => ({ value: step * (i + 1), ...q })) }));
   // Same layout as a game file: { single, double, final }. Values go up with difficulty.
@@ -1303,20 +1339,20 @@ function buzzing(of) {
   function play(room, quiz, small) {
     const k = small ? 1 / 200 : 1, cut = v => Math.max(1, Math.round(v * k)), g = quiz.game;
     const rounds = [g.single, g.double].filter(r => r?.length).map(r => ({ cats: r.map(c => ({ name: c.category, clues: c.clues.map(q => ({ v: cut(q.value), q: q.clue, a: q.solution, dd: !!q.dailyDouble, used: false })) })) }));
-    room.state = { phase: "board", title: quiz.title, rounds, r: 0, cur: null, picker: shuffle(room.online())[0]?.id || null, final: g.final || null, b: bz.fresh(), wager: null, fin: null, small };
+    room.state = { phase: "board", title: quiz.title, rounds, r: 0, cur: null, picker: shuffle(room.online())[0]?.id || null, final: g.final || null, b: bz.fresh(), wager: null, fin: null, small, limit: room.state.limit ?? 10, clock: null, told: [] };
     room.sound.right(); room.changed();
   }
   function choose(room, c, q) {
     const s = room.state;
-    s.cur = { c, q }; s.wager = null; s.b = { ...bz.fresh(), round: s.b.round };
+    s.cur = { c, q }; s.wager = null; s.clock = null; s.told = []; s.b = { ...bz.fresh(), round: s.b.round };
     if (clueOf(s).dd) { s.phase = "bet"; room.sound.right(); } else { s.phase = "clue"; room.sound.tone(520, 0, .1, "triangle", .2); }
     room.changed();
   }
-  function showAnswer(room) { const s = room.state; clueOf(s).used = true; s.phase = "answer"; s.b.counting = false; if (s.b.phase === "open") s.b.phase = "closed"; room.changed(); }
+  function showAnswer(room) { const s = room.state; clueOf(s).used = true; s.phase = "answer"; s.clock = null; s.b.counting = false; if (s.b.phase === "open") s.b.phase = "closed"; room.changed(); }
   function right(room) { const s = room.state, id = bz.correct(room); if (!id) return; room.addPoints(id, clueOf(s).v); s.picker = id; showAnswer(room); }
-  function wrong(room) { const s = room.state, id = bz.wrong(room); if (!id) return; room.addPoints(id, -clueOf(s).v); room.changed(); }
+  function wrong(room) { const s = room.state; s.clock = null; const id = bz.wrong(room); if (!id) return; room.addPoints(id, -clueOf(s).v); room.changed(); }
   function judgeBet(room, ok) { const s = room.state; room.addPoints(s.picker, ok ? s.wager : -s.wager); s.b.winner = ok ? s.picker : null; ok ? room.sound.right() : room.sound.wrong(); showAnswer(room); }
-  function placeBet(room, n) { const s = room.state; s.wager = bet(s, room.player(s.picker), n); s.phase = "betclue"; room.sound.open(); room.changed(); }
+  function placeBet(room, n) { const s = room.state; s.wager = bet(s, room.player(s.picker), n); s.phase = "betclue"; startClock(room); room.sound.open(); room.changed(); }
   function nextRound(room) {
     const s = room.state; s.cur = null;
     if (s.r + 1 < s.rounds.length) { s.r++; s.phase = "board"; const low = [...room.online()].sort((a, b) => a.score - b.score)[0]; if (low) s.picker = low.id; }
@@ -1341,8 +1377,8 @@ function buzzing(of) {
     name: "Quiz board",
     blurb: "Pick a category and a value, then race to buzz in. Two rounds and a final question.",
 
-    start: () => ({ phase: "setup", small: false, b: bz.fresh() }),
-    resume: bz.resume,
+    start: () => ({ phase: "setup", small: false, limit: 10, b: bz.fresh() }),
+    resume(room) { bz.resume(room); armClock(room); },
 
     onAction(room, player, action, data, at) {
       const s = room.state;
@@ -1352,11 +1388,11 @@ function buzzing(of) {
       else if (action === "answer" && s.phase === "finalclue") s.fin.answers[player.id] = String(data || "").trim().slice(0, 80);
     },
 
-    // Shown only on a second host's phone.
-    hostNotes(room) {
+    // Shown only on a second host's phone. A host who is playing too has to wait like everyone else.
+    hostNotes(room, player) {
       const s = room.state;
-      if (["bet", "clue", "betclue"].includes(s.phase)) return clueOf(s).a;
-      if (["finalbet", "finalclue", "finalreveal"].includes(s.phase)) return s.final.solution;
+      if (["bet", "clue", "betclue"].includes(s.phase)) return !player || s.told?.includes(player.id) ? clueOf(s).a : "";
+      if (["finalbet", "finalclue", "finalreveal"].includes(s.phase)) return !player || s.phase === "finalreveal" ? s.final.solution : "";
       return "";
     },
 
@@ -1368,6 +1404,7 @@ function buzzing(of) {
         const size = (small, label) => h("label", { class: "choice" }, h("input", { type: "radio", name: "size", checked: s.small === small, onchange: () => { s.small = small; room.changed(); } }), label);
         return h("main", { class: "stage", style: "justify-content:flex-start" }, h("h1", { class: "title" }, "Pick a quiz"),
           h("div", { style: "display:grid;gap:.6rem" }, size(false, "Big points: 200 to 2,000 a question"), size(true, "Small points: 1 to 10 a question, to match the other games")),
+          h("div", { class: "row" }, limitButton(room)),
           h("div", { class: "lists" }, [...BUILT_IN, ...(mine || [])].map(q => h("div", {},
             h("div", {}, h("h2", { style: "font-size:1.4rem" }, q.title), h("p", { class: "dim" }, [...q.game.single, ...(q.game.double || [])].map(c => c.category).join(", "))),
             h("div", { class: "row" }, h("button", { class: "btn small", "data-say": "Play " + q.title, onclick: () => play(room, q, s.small) }, "Play"),
@@ -1381,7 +1418,7 @@ function buzzing(of) {
         const onward = last ? (s.final ? "Go to the final question" : "Finish the quiz") : "Go to round " + (s.r + 2);
         return h("main", { class: "stage tight quiz" },
           h("div", { class: "split" }, h("p", { class: "sub", "aria-live": "polite" }, more ? "Round " + (s.r + 1) + (who ? ". " + who.name + " picks." : "") : "That's the end of round " + (s.r + 1) + "."),
-            more ? h("button", { class: "btn small quiet", onclick: () => ask("Skip the rest of this round?", onward, () => nextRound(room)) }, onward) : go(onward, () => nextRound(room))),
+            h("div", { class: "row" }, limitButton(room), more ? h("button", { class: "btn small quiet", onclick: () => ask("Skip the rest of this round?", onward, () => nextRound(room)) }, onward) : go(onward, () => nextRound(room)))),
           h("div", { class: "board", style: "--k:" + cats.length }, cats.map((c, i) => h("div", {}, h("h2", {}, c.name),
             c.clues.map((q, j) => h("button", { class: "tile", "data-say": c.name + " for " + num(q.v), "aria-label": c.name + " for " + num(q.v), disabled: q.used, onclick: () => choose(room, i, j) }, q.used ? "" : num(q.v)))))));
       }
@@ -1399,18 +1436,24 @@ function buzzing(of) {
       if (["clue", "betclue", "answer"].includes(s.phase)) {
         const q = clueOf(s), solo = s.phase === "betclue", ans = s.phase === "answer";
         const p = solo ? room.player(s.picker) : ans ? room.player(s.b.winner) : bz.answering(room), open = s.b.phase === "open", stuck = !solo && !ans && bz.nobodyLeft(room);
+        const up = !ans && p, told = up && s.told?.includes(p.id);
+        // Only for when the main screen is itself a phone in the host's hand.
+        const peek = !ans && matchMedia("(pointer: coarse)").matches && h("button", { class: "btn quiet hold", "data-local": true, oncontextmenu: e => e.preventDefault(),
+          onpointerdown: e => { const b = e.currentTarget, box = document.getElementById("peek"); b.setPointerCapture(e.pointerId); box.textContent = q.a; box.hidden = false; b.addEventListener("lostpointercapture", () => { box.hidden = true; box.textContent = ""; }, { once: true }); } }, "Hold to peek");
         const head = ans ? (p ? p.name + " got it" : "Nobody got it") : p ? p.name : stuck ? "Nobody got it" : open ? "Buzzers open" : "Buzzers locked";
         return h("main", { class: "stage ask" + (p ? " flood" : ""), colour: p?.colour },
           h("p", { class: "sub" }, s.rounds[s.r].cats[s.cur.c].name + " for " + num(solo || (ans && s.wager !== null) ? s.wager : q.v)),
           h("p", { class: "clue" }, q.q),
           ans && h("p", { class: "clue solution " + once(room.code + "a" + s.r + s.cur.c + s.cur.q, "pop") }, q.a),
           h("h1", { class: "title", "aria-live": "assertive" }, head),
-          p && !solo && !ans && bz.queue(room),
+          up && (told ? h("p", { class: "sub" }, p.name + " can see the answer. Did they get it?") : s.clock && countdown(s.clock.until, s.clock.total)),
+          up && !solo && bz.queue(room),
+          peek && h("p", { class: "answer peek", id: "peek", hidden: true, "data-local": true }),
           h("div", { class: "row" }, ans ? go("Back to the board", () => { s.phase = "board"; s.cur = null; room.changed(); })
-            : solo ? bz.judge(() => judgeBet(room, true), () => judgeBet(room, false))
-            : p ? bz.judge(() => right(room), () => wrong(room))
+            : up ? [solo ? bz.judge(() => judgeBet(room, true), () => judgeBet(room, false)) : bz.judge(() => right(room), () => wrong(room)),
+                !told && h("button", { class: "btn quiet", id: "tell", "data-key": "a", onclick: () => tell(room, p) }, "Show only " + p.name + " the answer", h("kbd", {}, "A")), peek]
             : stuck ? go("Show the answer", () => showAnswer(room))
-            : [open ? go("Lock buzzers", () => bz.lock(room), true) : go("Open buzzers", () => bz.open(room)), extra("Show the answer", () => showAnswer(room))]));
+            : [open ? go("Lock buzzers", () => bz.lock(room), true) : go("Open buzzers", () => bz.open(room)), extra("Show everyone the answer", () => showAnswer(room)), peek]));
       }
 
       const f = s.fin, on = room.online(), inn = map => on.filter(p => map[p.id] !== undefined).length;
@@ -1428,13 +1471,18 @@ function buzzing(of) {
         h("h1", { class: "big " + once(room.code + "end" + s.title, "pop") }, best.length === 1 ? best[0].name + " wins!" : best.length ? "It's a tie!" : "All done"),
         h("p", { class: "sub" }, order.map(p => p.name + " " + num(p.score)).join(", ")),
         s.final && f && h("p", { class: "sub" }, "The final answer: " + s.final.solution),
-        h("div", { class: "row" }, h("button", { class: "btn", onclick: () => { room.state = { phase: "setup", small: s.small, b: bz.fresh() }; room.changed(); } }, "Pick another quiz")));
+        h("div", { class: "row" }, h("button", { class: "btn", onclick: () => { room.state = { phase: "setup", small: s.small, limit: s.limit, b: bz.fresh() }; room.changed(); } }, "Pick another quiz")));
     },
 
     phoneData(room, player) {
       const s = room.state, who = room.player(s.picker), d = { k: s.phase, ...bz.phoneData(room, player) };
       if (s.phase === "board") { d.phase = "closed"; d.idle = !left(s) ? "End of the round." : who?.id === player.id ? "Your pick! Call out a category and a value." : (who ? who.name + " picks the next question." : "Waiting for the next question."); }
-      if (["clue", "betclue"].includes(s.phase)) { const q = clueOf(s); d.q = q.q; d.points = num(q.v); }
+      if (["clue", "betclue"].includes(s.phase)) {
+        const q = clueOf(s), up = s.phase === "betclue" ? who?.id === player.id : d.answering;
+        d.q = q.q; d.points = num(q.v);
+        if (s.told?.includes(player.id)) d.tell = q.a;
+        else if (up && s.clock) d.clock = s.clock;
+      }
       if (["bet", "betclue"].includes(s.phase)) { d.phase = "closed"; d.me = who?.id === player.id; d.who = who?.name || ""; d.max = most(s, player); d.bet = s.wager; }
       if (s.phase === "answer") { d.a = clueOf(s).a; d.points = num(s.wager ?? clueOf(s).v); d.phase = "won"; }
       if (s.phase === "finalbet") { d.cat = s.final.category; d.max = most(s, player); d.bet = s.fin.bets[player.id] ?? null; }
@@ -1455,8 +1503,11 @@ function buzzing(of) {
           h("label", {}, "Your answer", h("input", { type: "text", id: "final", maxlength: 80, autocomplete: "off" })), h("button", { class: "btn" }, d.mine ? "Change answer" : "Lock it in")));
       if (d.k === "finalreveal" || d.k === "end") return middle(d.k === "end" ? "That's the quiz!" : "Pens down", h("p", {}, "Look at the main screen."));
       if (d.k === "bet") return bz.phoneScreen(d, phone, { idle: d.who + " has the Daily Double." });
-      if (d.k === "betclue") return d.me ? h("div", { class: "mid" }, small(d.q), h("h1", { class: "big", style: "color:var(--c)" }, "Say your answer"), h("p", {}, "You bet " + num(d.bet) + ".")) : bz.phoneScreen(d, phone, { above: small(d.q), idle: "This one is " + d.who + "'s to answer." });
-      return bz.phoneScreen(d, phone, { points: d.points, idle: d.idle || "Wait for the buzzers to open.", above: (d.q || d.a) && small(d.q || d.a) });
+      const clock = d.clock && countdown(d.clock.until - phone.offset, d.clock.total);
+      if (d.tell && d.k !== "answer") return h("div", { class: "mid" }, small(d.q), h("p", {}, d.wrong ? "The answer was" : "The answer is"), h("h1", { class: "big", style: "color:var(--c)" }, d.tell),
+        h("p", { role: "status" }, d.wrong ? "Keep it to yourself. The others are still guessing." : "Only you can see this. Tell the host if you got it, but don't say the answer."));
+      if (d.k === "betclue") return d.me ? h("div", { class: "mid" }, small(d.q), h("h1", { class: "big", style: "color:var(--c)" }, "Say your answer"), clock, h("p", {}, "You bet " + num(d.bet) + ".")) : bz.phoneScreen(d, phone, { above: small(d.q), idle: "This one is " + d.who + "'s to answer." });
+      return bz.phoneScreen(d, phone, { points: d.points, idle: d.idle || "Wait for the buzzers to open.", above: [(d.q || d.a) && small(d.q || d.a), clock] });
     },
   });
 }
