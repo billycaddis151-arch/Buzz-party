@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123C3A">
+<title>Party Room</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23A8322B'/%3E%3Ccircle cx='16' cy='14' r='13' fill='%23FF5A4F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hanken+Grotesk:wght@400;600;800&display=swap">
+
+<!--
+  PARTY ROOM
+  One page, two jobs: the big screen (host) and the phones (players).
+  The host's browser runs everything. When the host page closes, the game stops.
+
+  What's in this file, in order:
+    1. Styles
+    2. Settings        change the name, player limit and colours here
+    3. The engine      rooms, joining, scores, reconnecting. Games never touch this.
+    4. The games       one <script> block each. Start here to add a game.
+-->
+
+<style>
+:root {
+  --felt: #123C3A; --felt-up: #1C504D; --felt-line: #3B716D;
+  --ink: #0B2423; --chalk: #F3FAF7; --chalk-dim: #B4CFCA; --alert: #FFB3A8;
+  --display: "Bowlby One", Impact, "Arial Black", sans-serif;
+  --body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--felt); color: var(--chalk); font: 400 1.125rem/1.45 var(--body); -webkit-text-size-adjust: 100%; }
+#app { min-height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, .big { font-family: var(--display); font-weight: 400; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; touch-action: manipulation; }
+:focus-visible { outline: 4px solid var(--chalk); outline-offset: 4px; }
+
+.btn { background: var(--chalk); color: var(--ink); font-weight: 800; font-size: 1.25rem; padding: .7em 1.2em; border-radius: .6rem; }
+.btn:active { transform: translateY(2px); }
+.btn.quiet { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.btn.small { font-size: 1rem; padding: .5em .9em; }
+.btn kbd { font: 600 .8em var(--body); opacity: .65; margin-left: .6em; }
+.row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.dim { color: var(--chalk-dim); }
+.note { background: var(--felt-up); padding: .8rem 1rem; border-radius: .6rem; max-width: 60ch; }
+.note.bad { color: var(--alert); }
+label { font-weight: 600; display: grid; gap: .35rem; }
+input[type=text], input[type=number] { background: var(--ink); border: 2px solid var(--felt-line); border-radius: .6rem; padding: .6em .7em; font-size: 1.25rem; width: 100%; }
+input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
+
+/* Home and join */
+.home { margin: auto; width: min(26rem, 100%); padding: 1.5rem; display: grid; gap: 1.6rem; }
+.home h1 { font-size: clamp(2.6rem, 13vw, 4rem); }
+.home form { display: grid; gap: 1rem; }
+.home .btn { width: 100%; }
+.code-in { text-transform: uppercase; letter-spacing: .2em; }
+.or { border-top: 2px solid var(--felt-line); padding-top: 1.6rem; }
+
+/* Host: lobby */
+.lobby { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); padding: clamp(1.2rem, 3vw, 3rem); align-content: center; }
+.lobby h2 { font-size: clamp(1.4rem, 2.2vw, 2.2rem); margin-bottom: 1rem; }
+.join { display: flex; gap: clamp(1rem, 2.5vw, 2.5rem); align-items: center; }
+.join > div { min-width: 0; }
+.qr { flex: none; background: #fff; padding: .8rem; border-radius: .6rem; width: clamp(11rem, 20vw, 19rem); }
+.qr svg { display: block; width: 100%; height: auto; }
+.code { font-family: var(--display); font-size: clamp(3rem, 6vw, 7.5rem); line-height: 1; letter-spacing: .04em; }
+.url { font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 600; overflow-wrap: anywhere; }
+.people { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+.person { background: var(--c); color: var(--ink); font-weight: 800; font-size: clamp(1.1rem, 1.6vw, 1.6rem); padding: .6em .8em; border-radius: .6rem; text-align: left; display: flex; justify-content: space-between; gap: .6em; min-width: 0; }
+.person span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person.away { opacity: .45; }
+.seat { border: 2px dashed var(--felt-line); border-radius: .6rem; min-height: 3rem; }
+.games { grid-column: 1 / -1; border-top: 2px solid var(--felt-line); padding-top: 1.5rem; }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.pick button { background: var(--chalk); color: var(--ink); text-align: left; padding: 1.1rem 1.2rem; border-radius: .6rem; }
+.pick button:disabled { opacity: .5; cursor: default; }
+.pick b { font: 400 1.6rem/1.1 var(--display); display: block; margin-bottom: .3rem; }
+.foot { grid-column: 1 / -1; }
+
+/* Host: in a game */
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem clamp(1rem, 2.5vw, 2rem); flex-wrap: wrap; }
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding: clamp(1.2rem, 4vw, 4rem); }
+.stage .big { font-size: clamp(2.6rem, 9vw, 9rem); }
+.stage .sub { font-size: clamp(1.2rem, 2.2vw, 2.2rem); font-weight: 600; }
+.stage.flood { background: var(--c); color: var(--ink); }
+.stage.flood .btn { background: var(--ink); color: var(--chalk); }
+.stage.flood .btn.quiet { background: transparent; color: var(--ink); }
+.stage.flood :focus-visible { outline-color: var(--ink); }
+.pop { animation: pop .28s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.86); } }
+.queue { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: clamp(1.1rem, 1.7vw, 1.7rem); font-weight: 600; min-height: 1.45em; }
+.queue .out { text-decoration: line-through; opacity: .6; }
+.scores { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; padding: .8rem clamp(1rem, 2.5vw, 2rem) 1.2rem; }
+
+/* Phone */
+.phone { flex: 1; display: flex; flex-direction: column; padding: max(1rem, env(safe-area-inset-top)) 1.2rem max(1.4rem, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.phone .top { display: flex; justify-content: space-between; gap: 1rem; font-weight: 800; font-size: 1.25rem; }
+.phone .top span:first-child { color: var(--c); }
+.phone .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.6rem; }
+.phone .mid .big { font-size: clamp(2rem, 10vw, 3.4rem); }
+.lost { background: var(--alert); color: var(--ink); font-weight: 800; padding: .6rem 1rem; text-align: center; }
+
+/* The buzzer: a real arcade-style dome that sinks when pressed */
+.dome { width: min(80vw, 56dvh, 30rem); aspect-ratio: 1; border-radius: 50%; --face: var(--c); background: var(--face); color: var(--ink); font: 400 clamp(2.4rem, 13vw, 4.6rem)/1 var(--display); box-shadow: 0 1.5rem 0 color-mix(in srgb, var(--face) 55%, black), 0 1.5rem 0 1rem var(--ink); margin-bottom: 1.5rem; }
+.dome:active, .dome.down { transform: translateY(1.1rem); box-shadow: 0 .4rem 0 color-mix(in srgb, var(--face) 55%, black), 0 .4rem 0 1rem var(--ink); }
+.dome:disabled { cursor: default; }
+.dome.off { transform: none; --face: color-mix(in srgb, var(--c) 28%, var(--felt)); color: var(--chalk-dim); font-size: clamp(1.6rem, 8vw, 2.8rem); }
+
+dialog { margin: auto; background: var(--felt-up); color: var(--chalk); border: 0; border-radius: .8rem; padding: 1.5rem; width: min(26rem, calc(100vw - 2rem)); }
+dialog::backdrop { background: rgb(5 20 19 / .75); }
+dialog h2 { font-size: 1.8rem; margin-bottom: 1rem; }
+dialog .row { margin-top: 1rem; }
+
+@media (max-width: 800px) { .lobby { grid-template-columns: 1fr; align-content: start; } .join { flex-wrap: wrap; } .code { font-size: 4rem; } .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dialog"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+
+<!-- ===================== 2. SETTINGS ===================== -->
+<script>
+const SETTINGS = {
+  name: "Party Room",
+  maxPlayers: 10,
+  nameLength: 12,
+  // One per player, in joining order. Keep them light enough for dark text.
+  colours: ["#FF6B5E", "#FFD93B", "#4CC3F5", "#9EDB3C", "#FF8AC4", "#FF9A2E", "#9AA7FF", "#3FD6A0", "#CF97FF", "#F0E6D2"],
+  keepRoomHours: 8,      // how long a closed room can be reopened on the host's computer
+  peerId: "partyroom1-", // goes in front of the room code on the connection service
+  peerOptions: {},       // leave empty to use the free PeerJS connection service
+};
+</script>
+
+<!-- ===================== 3. THE ENGINE ===================== -->
+<script>
+"use strict";
+
+/* ---------- Small helpers, also used by the games ---------- */
+
+// h("button", { class: "btn", onclick: fn }, "Label") makes an element. Text is always safe.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = v;
+    else if (k === "colour") el.style.setProperty("--c", v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(9)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+  return el;
+}
+const $app = document.getElementById("app");
+const $dialog = document.getElementById("dialog");
+
+// Swap the screen, but keep whatever someone is typing (inputs need an id for this).
+function show(...nodes) {
+  const typed = {};
+  $app.querySelectorAll("input[id], textarea[id]").forEach(i => typed[i.id] = i);
+  const focus = document.activeElement;
+  const focusId = focus && $app.contains(focus) ? focus.id : "";
+  let sel = null;
+  try { sel = focusId ? [focus.selectionStart, focus.selectionEnd] : null; } catch {}
+  $app.replaceChildren(...nodes.flat(9).filter(Boolean));
+  $app.querySelectorAll("input[id], textarea[id]").forEach(i => {
+    if (!typed[i.id]) return;
+    if (i.type === "checkbox") i.checked = typed[i.id].checked; else i.value = typed[i.id].value;
+  });
+  const back = focusId && document.getElementById(focusId);
+  if (back) { back.focus({ preventScroll: true }); try { if (sel && sel[0] !== null) back.setSelectionRange(...sel); } catch {} }
+}
+function openDialog(...nodes) { $dialog.replaceChildren(...nodes); if (!$dialog.open) $dialog.showModal(); }
+function closeDialog() { if ($dialog.open) $dialog.close(); }
+
+// Gives back the class the first time it sees a key, so an animation plays once and not on every redraw.
+const seen = new Set();
+function once(key, cls) { if (seen.has(key)) return ""; seen.add(key); return cls; }
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+function sessionId() {
+  let id = null;
+  try { id = sessionStorage.getItem("party-me"); } catch {}
+  if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem("party-me", id); } catch {} }
+  return id;
+}
+function ordinal(n) { const t = n % 100, u = n % 10; return n + (t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
+
+let wake = null;
+async function stayAwake() {
+  if (!("wakeLock" in navigator) || document.hidden || (wake && !wake.released)) return;
+  try { wake = await navigator.wakeLock.request("screen"); } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (wake) stayAwake(); });
+
+// Buttons with data-key="c" also work from the host's keyboard.
+document.addEventListener("keydown", e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $dialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const btn = [...$app.querySelectorAll("button[data-key]")].find(b => b.dataset.key === e.key.toLowerCase());
+  if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+});
+
+/* ---------- Sound (host only) ---------- */
+const sound = {
+  on: store.get("party-sound") !== false, ctx: null,
+  tone(freq, start, len, type = "square", vol = .12, slideTo) {
+    if (!this.on) return;
+    try {
+      this.ctx ||= new AudioContext();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      const t = this.ctx.currentTime + start, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.linearRampToValueAtTime(slideTo, t + len);
+      g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len);
+      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + len);
+    } catch {}
+  },
+  buzz(n = 0) { const f = 150 * Math.pow(2, (n * 2 % 24) / 12); this.tone(f, 0, .55, "sawtooth"); this.tone(f * 1.5, 0, .55, "square", .05); },
+  right() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * .09, .16, "triangle", .25)); },
+  wrong() { this.tone(200, 0, .5, "sawtooth", .12, 90); },
+  open() { this.tone(660, 0, .09, "triangle", .2); this.tone(990, .09, .12, "triangle", .2); },
+  join() { this.tone(520, 0, .08, "triangle", .15); this.tone(780, .08, .1, "triangle", .15); },
+};
+
+/* ---------- Game list ---------- */
+const GAMES = [];
+function addGame(game) { GAMES.push(game); }
+
+/* ---------- Host ---------- */
+const host = {
+  peer: null, status: "starting", error: "", links: new Map(), run: 0, lastView: new Map(),
+  room: null, game: null,
+
+  open(saved) {
+    const room = this.room = {
+      code: saved?.code || makeCode(),
+      players: saved?.players || [],
+      gameId: saved?.gameId || null,
+      state: saved?.state || null,
+
+      // What games can use:
+      now: () => Date.now(),
+      player: id => room.players.find(p => p.id === id),
+      online: () => room.players.filter(p => p.online),
+      addPoints(id, n) { const p = room.player(id); if (p) p.score += n; },
+      changed: () => host.changed(),                      // call after changing room.state
+      after(ms, fn) { const run = host.run; setTimeout(() => { if (run === host.run) { fn(); host.changed(); } }, ms); },
+      sound,
+    };
+    room.players.forEach(p => { p.online = false; });
+    this.game = GAMES.find(g => g.id === room.gameId) || null;
+    if (!this.game) { room.gameId = null; room.state = null; }
+    history.replaceState(null, "", location.pathname + "#host");
+    this.connect(saved ? 12 : 0);
+    this.game?.resume?.(room);
+    setInterval(() => this.checkAway(), 1000);
+    addEventListener("pagehide", () => this.peer?.destroy());
+    addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+    stayAwake();
+    this.changed();
+  },
+
+  connect(retries) {
+    if (typeof Peer === "undefined") { this.status = "failed"; this.error = "The connection library didn't load. Check this device is online, then reload the page."; return; }
+    const peer = this.peer = new Peer(SETTINGS.peerId + this.room.code, SETTINGS.peerOptions);
+    peer.on("open", () => { this.status = "open"; this.error = ""; this.draw(); });
+    peer.on("connection", conn => this.newLink(conn));
+    peer.on("disconnected", () => {
+      // Lost the connection service. People already in the room are not affected.
+      if (peer.destroyed || this.peer !== peer) return;
+      if (this.status === "open") { this.status = "rejoining"; this.draw(); }
+      setTimeout(() => { if (!peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch {} }, 2000);
+    });
+    peer.on("error", err => {
+      if (err.type === "unavailable-id") {
+        peer.destroy();
+        if (retries > 0) setTimeout(() => this.connect(retries - 1), 1500);       // our old page is still letting go of the code
+        else { this.room.code = makeCode(); this.save(); this.connect(5); }
+      } else if (["network", "server-error", "socket-error", "socket-closed"].includes(err.type)) {
+        if (this.status === "open") return;
+        this.status = "failed"; this.error = "Can't reach the connection service. Checking again every few seconds.";
+        this.draw();
+        if (peer.destroyed) setTimeout(() => this.connect(retries), 4000);
+      }
+    });
+  },
+
+  newLink(conn) {
+    let me = null;
+    conn.on("data", msg => {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.t === "ping") { if (me) this.alive(me); send(conn, { t: "pong", c: msg.c, s: Date.now() }); return; }
+      if (msg.t === "join") { me = this.join(conn, msg) || me; return; }
+      if (!me || this.links.get(me.id)?.conn !== conn) return;
+      this.alive(me);
+      if (msg.t === "leave") { this.remove(me.id); return; }
+      if (msg.t === "act" && this.game && msg.game === this.room.gameId) {
+        // Trust the phone's own press time (already matched to our clock), within reason.
+        const now = Date.now(), at = Number.isFinite(msg.at) ? Math.min(now, Math.max(now - 1500, msg.at)) : now;
+        this.game.onAction?.(this.room, me, String(msg.a), msg.d, at);
+        this.changed();
+      }
+    });
+    conn.on("close", () => { if (me && this.links.get(me.id)?.conn === conn) { this.links.delete(me.id); me.online = false; this.changed(); } });
+    conn.on("error", () => {});
+  },
+
+  join(conn, msg) {
+    const room = this.room;
+    const name = String(msg.name || "").replace(/\s+/g, " ").trim().slice(0, SETTINGS.nameLength);
+    const id = String(msg.id || "").slice(0, 60);
+    if (!name || !id) return null;
+    const sameName = p => p.name.toLowerCase() === name.toLowerCase();
+    let p = room.player(id);
+    if (!p) {
+      const twin = room.players.find(sameName);
+      if (twin && twin.online) { send(conn, { t: "no", why: "Someone in the room is already called " + name + ". Pick another name. If that was you, wait a few seconds and try again." }); return null; }
+      if (twin) {                                   // same person, new tab: hand their seat and score back
+        const old = twin.id; twin.id = id; p = twin;
+        if (room.state) room.state = JSON.parse(JSON.stringify(room.state).split(JSON.stringify(old)).join(JSON.stringify(id)));
+      }
+    }
+    if (!p) {
+      if (room.players.length >= SETTINGS.maxPlayers) { send(conn, { t: "no", why: "This room is full (" + SETTINGS.maxPlayers + " players)." }); return null; }
+      const used = room.players.map(x => x.colour);
+      p = { id, name, score: 0, colour: SETTINGS.colours.find(c => !used.includes(c)) || SETTINGS.colours[room.players.length % SETTINGS.colours.length] };
+      room.players.push(p);
+      sound.join();
+    }
+    const old = this.links.get(p.id);
+    this.links.set(p.id, { conn, last: Date.now() });
+    if (old && old.conn !== conn) old.conn.close();
+    p.online = true;
+    this.lastView.delete(p.id);
+    send(conn, { t: "welcome" });
+    this.changed();
+    return p;
+  },
+
+  alive(p) { const l = this.links.get(p.id); if (l) { l.last = Date.now(); if (!p.online) { p.online = true; this.changed(); } } },
+  checkAway() {
+    let moved = false;
+    for (const p of this.room.players) {
+      const l = this.links.get(p.id);
+      if (p.online && (!l || Date.now() - l.last > 7000)) { p.online = false; moved = true; }
+    }
+    if (moved) this.changed();
+  },
+  remove(id) {
+    const l = this.links.get(id);
+    if (l) { send(l.conn, { t: "bye", why: "You've left the room." }); setTimeout(() => l.conn.close(), 300); this.links.delete(id); }
+    this.room.players = this.room.players.filter(p => p.id !== id);
+    this.changed();
+  },
+
+  startGame(game) {
+    this.run++; this.game = game; this.room.gameId = game.id;
+    this.room.state = game.start(this.room);
+    this.changed(); scrollTo(0, 0);
+  },
+  toLobby() { this.run++; this.game = null; this.room.gameId = null; this.room.state = null; this.changed(); },
+  endRoom() {
+    for (const l of this.links.values()) send(l.conn, { t: "bye", why: "The host closed the room. Thanks for playing!" });
+    store.del("party-room");
+    setTimeout(() => location.replace(location.pathname), 400);
+  },
+
+  save() { const { code, players, gameId, state } = this.room; store.set("party-room", { code, players, gameId, state, when: Date.now() }); },
+
+  // Everything flows through here: save, tell each phone what it should show, redraw the big screen.
+  changed() {
+    this.save();
+    for (const p of this.room.players) {
+      const l = this.links.get(p.id);
+      if (!l) continue;
+      const view = { t: "view", me: { name: p.name, colour: p.colour, score: p.score }, game: this.room.gameId, data: this.game ? this.game.phoneData(this.room, p) : null };
+      const json = JSON.stringify(view);
+      if (this.lastView.get(p.id) !== json && send(l.conn, view)) this.lastView.set(p.id, json);
+    }
+    this.draw();
+  },
+
+  draw() { this.game ? show(this.gameScreen()) : show(this.lobbyScreen()); },
+
+  link() { return location.origin + location.pathname + "?room=" + this.room.code; },
+  statusNote() {
+    if (location.protocol === "file:") return h("p", { class: "note bad" }, "This page is open from a file, so phones can't reach it. Put it on GitHub Pages and open it from there.");
+    if (this.status === "failed") return h("p", { class: "note bad" }, this.error);
+    if (this.status === "rejoining") return h("p", { class: "note" }, "Reconnecting to the joining service. Anyone already in can keep playing.");
+    if (this.status === "starting") return h("p", { class: "note" }, "Opening the room…");
+    return null;
+  },
+  lobbyScreen() {
+    const room = this.room, seats = Math.max(0, Math.min(SETTINGS.maxPlayers, Math.max(4, room.players.length + (room.players.length % 2))) - room.players.length);
+    return h("main", { class: "lobby" },
+      h("section", {},
+        h("h2", {}, "Join on your phone"),
+        h("div", { class: "join" }, qr(this.link()),
+          h("div", {}, h("div", { class: "code", "aria-label": "Room code " + room.code.split("").join(" ") }, room.code),
+            h("p", { class: "url" }, location.host + location.pathname.replace(/index\.html$/, "")),
+            h("div", { class: "row", style: "margin-top:.8rem" },
+              h("button", { class: "btn small quiet", id: "copy", onclick: e => copy(this.link(), e.currentTarget) }, "Copy invite link")))),
+        h("div", { style: "margin-top:1rem", role: "status" }, this.statusNote())),
+      h("section", {},
+        h("h2", {}, room.players.length ? room.players.length + (room.players.length === 1 ? " player" : " players") : "Waiting for players"),
+        h("div", { class: "people" }, room.players.map(p => this.personTile(p)), Array.from({ length: seats }, () => h("div", { class: "seat" })))),
+      h("section", { class: "games" },
+        h("h2", {}, "Pick a game"),
+        h("div", { class: "pick" }, GAMES.map(g => {
+          const need = (g.minPlayers || 1) - room.players.length;
+          return h("button", { id: "game-" + g.id, disabled: need > 0, onclick: () => this.startGame(g) }, h("b", {}, g.name), need > 0 ? "Needs " + need + " more " + (need === 1 ? "player" : "players") : g.blurb);
+        }))),
+      h("div", { class: "foot row" }, this.soundButton(),
+        room.players.some(p => p.score) && h("button", { class: "btn small quiet", onclick: () => ask("Set everyone's score back to 0?", "Reset scores", () => { room.players.forEach(p => p.score = 0); this.changed(); }) }, "Reset scores"),
+        h("button", { class: "btn small quiet", onclick: () => ask("Close the room? Everyone will be disconnected and scores will be lost.", "Close room", () => this.endRoom()) }, "Close room")));
+  },
+  gameScreen() {
+    const room = this.room;
+    return [
+      h("header", { class: "bar" },
+        h("span", {}, h("span", { class: "dim" }, "Join with code "), h("b", {}, room.code)),
+        h("div", { class: "row" }, this.soundButton(), h("button", { class: "btn small quiet", onclick: () => this.toLobby() }, "Back to lobby"))),
+      this.status !== "open" && h("div", { style: "padding:0 1rem" }, this.statusNote()),
+      this.game.hostScreen(room),
+      h("footer", { class: "scores", style: "--n:" + (room.players.length > 6 ? Math.ceil(room.players.length / 2) : Math.max(4, room.players.length)) }, room.players.map(p => this.personTile(p))),
+    ];
+  },
+  soundButton() { return h("button", { class: "btn small quiet", id: "sound", onclick: () => { sound.on = !sound.on; store.set("party-sound", sound.on); this.draw(); } }, sound.on ? "Sound on" : "Sound off"); },
+  personTile(p) {
+    return h("button", { class: "person" + (p.online ? "" : " away"), colour: p.colour, title: "Change score or remove", onclick: () => this.personDialog(p.id) },
+      h("span", {}, p.name), h("span", {}, p.online ? p.score : "away"));
+  },
+  personDialog(id) {
+    const p = this.room.player(id);
+    if (!p) return closeDialog();
+    const bump = n => { p.score += n; this.changed(); this.personDialog(id); };
+    openDialog(h("h2", {}, p.name), h("p", {}, "Score: ", h("b", {}, p.score)),
+      h("div", { class: "row" }, [-10, -1, 1, 10].map(n => h("button", { class: "btn small", onclick: () => bump(n) }, (n > 0 ? "+" : "−") + Math.abs(n)))),
+      h("div", { class: "row" }, h("button", { class: "btn small quiet", onclick: closeDialog }, "Done"),
+        h("button", { class: "btn small quiet", onclick: () => { closeDialog(); this.remove(id); } }, "Remove from room")));
+  },
+};
+
+function makeCode() { const L = "BCDFGHJKLMNPQRSTVWXZ"; return Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(""); }
+function send(conn, msg) { try { if (conn && conn.open) { conn.send(msg); return true; } } catch {} return false; }
+function ask(text, yes, fn) {
+  openDialog(h("p", {}, text), h("div", { class: "row" }, h("button", { class: "btn small", onclick: () => { closeDialog(); fn(); } }, yes), h("button", { class: "btn small quiet", onclick: closeDialog }, "Cancel")));
+}
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy invite link", 1500); }
+  catch { openDialog(h("p", {}, "Copy this link:"), h("input", { type: "text", value: text, readonly: true }), h("div", { class: "row" }, h("button", { class: "btn small", onclick: closeDialog }, "Done"))); }
+}
+function qr(text) {
+  if (typeof qrcode === "undefined") return null;
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  const box = h("div", { class: "qr", role: "img", "aria-label": "QR code for the invite link" });
+  box.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#0B2423"/></svg>`;
+  return box;
+}
+
+/* ---------- Player ---------- */
+const phone = {
+  code: "", name: "", peer: null, conn: null, joined: false, view: null, lost: false,
+  local: {},              // scratch space for the current game on this phone
+  samples: [], offset: 0, lastHeard: 0, attempt: 0, timer: null,
+
+  begin(code, name) {
+    this.code = code; this.name = name;
+    store.set("party-name", name);
+    history.replaceState(null, "", location.pathname + "?room=" + code);
+    if (this.timer === null) {
+      this.timer = setInterval(() => this.tick(), 2000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden || !this.name) return;
+        this.samples = []; this.lastHeard = Date.now() - 4000; this.sync();    // the phone was asleep: check quickly
+      });
+      addEventListener("pagehide", () => this.peer?.destroy());
+      addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+    }
+    this.connect();
+  },
+
+  connect() {
+    if (typeof Peer === "undefined") return homeScreen("The connection library didn't load. Check you're online, then reload the page.");
+    const mine = ++this.attempt;
+    this.peer?.destroy(); this.conn = null;
+    this.draw();
+    const peer = this.peer = new Peer(SETTINGS.peerOptions);
+    const current = () => mine === this.attempt;
+    const fail = why => {
+      if (!current()) return;
+      if (!this.joined) { this.stop(why); return; }
+      this.lost = true; this.draw();
+      this.attempt++;                                   // ignore anything else from this try
+      const next = this.attempt;
+      setTimeout(() => { if (next === this.attempt && this.name) this.connect(); }, 1500);
+    };
+    const slow = setTimeout(() => fail("Found the service but couldn't connect to the host. Make sure this phone is on the same Wi-Fi, then try again."), 12000);
+    peer.on("open", () => {
+      if (!current()) return;
+      const conn = this.conn = peer.connect(SETTINGS.peerId + this.code, { reliable: true, serialization: "json" });
+      conn.on("open", () => { if (current()) { this.lastHeard = Date.now(); send(conn, { t: "join", id: sessionId(), name: this.name }); this.sync(); } });
+      conn.on("data", msg => {
+        if (!current()) return;
+        clearTimeout(slow); this.lastHeard = Date.now(); this.hear(msg);
+      });
+      conn.on("close", () => { clearTimeout(slow); fail("The host closed the connection. Try again."); });
+    });
+    peer.on("error", err => {
+      if (err.type === "peer-unavailable") { clearTimeout(slow); fail("There's no open room with the code " + this.code + ". Check the code on the main screen."); }
+      else if (!this.conn?.open) { clearTimeout(slow); fail("Couldn't connect. Check this phone is online, then try again."); }
+    });
+  },
+  stop(why) { this.attempt++; this.peer?.destroy(); this.peer = this.conn = null; this.name = ""; this.joined = false; this.lost = false; this.view = null; homeScreen(why, this.code); },
+
+  hear(msg) {
+    if (msg.t === "pong") {
+      const now = Date.now(), trip = now - msg.c;
+      this.samples.push({ trip, offset: msg.s - (msg.c + trip / 2) });
+      if (this.samples.length > 20) this.samples.shift();
+      this.offset = this.samples.reduce((a, b) => b.trip < a.trip ? b : a).offset;   // quickest round trip is the most accurate
+    } else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; stayAwake(); }
+    else if (msg.t === "view") {
+      if (this.view?.game !== msg.game) this.local = {};
+      this.view = msg; this.draw();
+    } else if (msg.t === "no" || msg.t === "bye") this.stop(msg.why);
+  },
+  sync() { for (let i = 0; i < 6; i++) setTimeout(() => send(this.conn, { t: "ping", c: Date.now() }), i * 120); },
+  tick() {
+    if (!this.joined || document.hidden) return;
+    send(this.conn, { t: "ping", c: Date.now() });
+    if (!this.lost && Date.now() - this.lastHeard > 6500) { this.lost = true; this.connect(); }
+  },
+
+  // What games can use on the phone:
+  act(action, data) { return send(this.conn, { t: "act", game: this.view?.game, a: action, d: data, at: Date.now() + this.offset }); },
+  redraw() { this.draw(); },
+
+  draw() {
+    if (!this.name) return;
+    if (!this.view) return show(h("main", { class: "phone" }, h("div", { class: "mid", role: "status" }, h("h1", { class: "big" }, "Joining " + this.code + "…"))));
+    const { me, game, data } = this.view, g = GAMES.find(x => x.id === game);
+    show(this.lost && h("div", { class: "lost", role: "status" }, "Lost the main screen. Reconnecting…"),
+      h("main", { class: "phone", colour: me.colour },
+        h("div", { class: "top" }, h("span", {}, me.name), h("span", {}, me.score)),
+        g ? g.phoneScreen(data, this) : h("div", { class: "mid" }, h("h1", { class: "big", style: "color:var(--c)" }, game ? "Reload this page" : "You're in"), h("p", {}, game ? "The host has a newer version of the game." : "Watch the main screen."))));
+  },
+};
+
+/* ---------- First screen ---------- */
+function homeScreen(error, code) {
+  const invited = code || (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  const saved = store.get("party-room"), canReopen = !invited && saved && Date.now() - saved.when < SETTINGS.keepRoomHours * 36e5;
+  const submit = e => {
+    e.preventDefault();
+    const c = document.getElementById("code").value.toUpperCase().replace(/[^A-Z]/g, ""), n = document.getElementById("name").value.trim();
+    if (c.length !== 4) return homeScreen("The room code is the 4 letters on the main screen.", code);
+    if (!n) return homeScreen("Type your name first.", code);
+    phone.begin(c, n);
+  };
+  show(h("main", { class: "home" },
+    h("h1", {}, SETTINGS.name),
+    !invited && h("div", { style: "display:grid;gap:.8rem" },
+      canReopen && h("button", { class: "btn", onclick: () => host.open(saved) }, "Reopen room " + saved.code),
+      h("button", { class: "btn" + (canReopen ? " quiet" : ""), onclick: () => host.open() }, canReopen ? "Host a new room" : "Host a room")),
+    h("form", { class: invited ? "" : "or", onsubmit: submit },
+      h("label", {}, "Room code", h("input", { type: "text", id: "code", class: "code-in", maxlength: 4, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: invited })),
+      h("label", {}, "Your name", h("input", { type: "text", id: "name", maxlength: SETTINGS.nameLength, autocomplete: "off", value: store.get("party-name") || "" })),
+      error && h("p", { class: "note bad", role: "alert" }, error),
+      h("button", { class: "btn" + (invited ? "" : " quiet") }, "Join room"))));
+}
+
+addEventListener("DOMContentLoaded", () => {
+  document.title = SETTINGS.name;
+  const saved = store.get("party-room");
+  if (location.hash === "#host" && saved) host.open(saved);      // host refreshed the page: pick up where it left off
+  else homeScreen();
+});
+</script>
+
+<!-- ===================== 4. THE GAMES =====================
+  To add a game, copy a <script> block below and change it. It appears in the lobby by itself.
+
+  addGame({
+    id, name, blurb, minPlayers,
+    start(room)                               returns the starting state: plain data only
+    onAction(room, player, action, data, at)  a phone did something. "at" is when it was pressed, by the host's clock
+    hostScreen(room)                          returns what the main screen shows
+    phoneData(room, player)                   returns what this one phone is allowed to know (keep answers secret here)
+    phoneScreen(data, phone)                  returns what the phone shows. phone.act("name", data) sends to onAction
+    resume(room)                              optional: the host page was refreshed mid-game
+  })
+
+  On the host, change room.state, then call room.changed(). Scores: room.addPoints(player.id, 5).
+  Timers: room.after(1000, () => { ... }). Give text boxes an id so typing survives a redraw.
+-->
+
+<!-- Game: Buzzer -->
+<script>
+{
+  // Wait this long after the first buzz before naming a winner, so a slower connection can't cost anyone the round.
+  const GRACE = 250;
+
+  const waiting = s => s.buzzes.filter(b => !b.wrong);
+  const current = s => s.settled ? waiting(s)[0] : null;
+  const byTime = (a, b) => a.at - b.at;
+  const gap = ms => (ms / 1000).toFixed(2) + "s";
+
+  function openBuzzers(room) {
+    const s = room.state;
+    Object.assign(s, { phase: "open", round: s.round + 1, openedAt: room.now(), buzzes: [], settled: false, counting: false, winner: null });
+    room.sound.open(); room.changed();
+  }
+  function settle(room) {
+    const s = room.state;
+    s.counting = false;
+    const wrong = s.buzzes.filter(b => b.wrong), rest = waiting(s).sort(byTime);
+    s.buzzes = [...wrong, ...rest];
+    s.settled = rest.length > 0;
+    if (s.settled) buzzSound(room);
+  }
+  function buzzSound(room) { const b = current(room.state); if (b) room.sound.buzz(room.players.findIndex(p => p.id === b.id)); }
+  function correct(room) {
+    const s = room.state, b = current(s);
+    if (!b) return;
+    room.addPoints(b.id, s.points); s.winner = b.id; s.phase = "won";
+    room.sound.right(); room.changed();
+  }
+  function wrong(room) {
+    const s = room.state, b = current(s);
+    if (!b) return;
+    b.wrong = true;
+    if (s.lose) room.addPoints(b.id, -s.points);
+    s.settled = waiting(s).length > 0;
+    room.sound.wrong();
+    if (s.settled) { const r = s.round; room.after(600, () => { if (s.round === r) buzzSound(room); }); }
+    room.changed();
+  }
+
+  addGame({
+    id: "buzzer",
+    name: "Buzzer",
+    blurb: "You ask the questions. The first to buzz gets to answer.",
+    minPlayers: 1,
+
+    start: () => ({ phase: "closed", round: 0, points: 1, lose: false, openedAt: 0, buzzes: [], settled: false, counting: false, winner: null }),
+    resume(room) { if (room.state.counting) settle(room); },
+
+    onAction(room, player, action, data, at) {
+      const s = room.state;
+      if (action !== "buzz" || s.phase !== "open" || data !== s.round || s.buzzes.some(b => b.id === player.id)) return;
+      s.buzzes.push({ id: player.id, at: Math.max(at, s.openedAt), wrong: false });
+      if (s.settled) {                                          // someone is already answering: line up behind them
+        const i = s.buzzes.findIndex(b => !b.wrong) + 1;
+        s.buzzes = [...s.buzzes.slice(0, i), ...s.buzzes.slice(i).sort(byTime)];
+      } else if (!s.counting) { s.counting = true; room.after(GRACE, () => settle(room)); }
+    },
+
+    hostScreen(room) {
+      const s = room.state;
+      s.buzzes = s.buzzes.filter(b => room.player(b.id));       // someone was removed mid-round
+      if (s.settled && !waiting(s).length) s.settled = false;
+      const b = s.phase === "won" ? s.buzzes.find(x => x.id === s.winner) : current(s);
+      const p = b && room.player(b.id);
+      const openBtn = label => h("button", { class: "btn", id: "go", "data-key": " ", onclick: () => openBuzzers(room) }, label, h("kbd", {}, "Space"));
+
+      if (p) {
+        const first = Math.min(...s.buzzes.map(x => x.at)), won = s.phase === "won";
+        return h("main", { class: "stage flood", colour: p.colour },
+          h("p", { class: "sub" }, won ? "Correct, +" + s.points : s.buzzes[0] === b ? "First to buzz" : "Next in line"),
+          h("h1", { class: "big " + once(room.code + s.round + b.id, "pop"), "aria-live": "assertive" }, p.name),
+          h("ol", { class: "queue", "aria-label": "Buzz order" }, s.buzzes.length > 1 && [...s.buzzes].sort(byTime).map(x =>
+            h("li", { class: x.wrong ? "out" : "" }, room.player(x.id).name + (x.at === first ? "" : " +" + gap(x.at - first))))),
+          h("div", { class: "row" }, won ? openBtn("Open buzzers for the next question") : [
+            h("button", { class: "btn", id: "right", "data-key": "c", onclick: () => correct(room) }, "Correct", h("kbd", {}, "C")),
+            h("button", { class: "btn quiet", id: "wrong", "data-key": "x", onclick: () => wrong(room) }, "Wrong", h("kbd", {}, "X"))]));
+      }
+      const out = s.buzzes.filter(x => x.wrong), live = s.phase === "open";
+      const nobodyLeft = live && out.length > 0 && room.online().every(x => out.some(o => o.id === x.id));
+      return h("main", { class: "stage" },
+        h("h1", { class: "big", "aria-live": "polite" }, nobodyLeft ? "Nobody got it" : live ? "Buzzers open" : "Buzzers locked"),
+        h("p", { class: "sub dim" }, nobodyLeft ? "Everyone has had a go." : live ? (out.length ? "Still open to everyone who hasn't answered." : "Waiting for the first buzz.") : "Open them when you're ready to ask."),
+        h("div", { class: "row" }, live && !nobodyLeft
+          ? h("button", { class: "btn quiet", id: "go", "data-key": " ", onclick: () => { s.phase = "closed"; s.counting = false; room.changed(); } }, "Lock buzzers", h("kbd", {}, "Space"))
+          : openBtn(nobodyLeft ? "Open buzzers for the next question" : "Open buzzers")),
+        !live && h("div", { class: "row", style: "gap:1rem 2rem" },
+          h("label", { style: "display:flex;align-items:center;gap:.7rem" }, "Points per question",
+            h("input", { type: "number", id: "points", min: 1, max: 1000, style: "width:6.5rem", value: s.points, onchange: e => { s.points = Math.max(1, Math.min(1000, Math.round(+e.target.value) || 1)); e.target.value = s.points; room.changed(); } })),
+          h("label", { style: "display:flex;align-items:center;gap:.7rem" },
+            h("input", { type: "checkbox", id: "lose", checked: s.lose, onchange: e => { s.lose = e.target.checked; room.changed(); } }), "Wrong answers lose points")));
+    },
+
+    phoneData(room, player) {
+      const s = room.state, mine = s.buzzes.find(b => b.id === player.id), cur = current(s);
+      const order = [...s.buzzes].sort(byTime);
+      return {
+        round: s.round, phase: s.phase,
+        buzzed: !!mine, wrong: !!mine?.wrong,
+        answering: !!cur && cur.id === player.id && s.phase === "open",
+        place: mine && s.settled ? order.indexOf(mine) + 1 : 0,
+        behind: mine && s.settled ? mine.at - order[0].at : 0,
+        winner: s.winner ? (s.winner === player.id ? "me" : room.player(s.winner)?.name || "") : "",
+        points: s.points,
+      };
+    },
+
+    phoneScreen(d, phone) {
+      const pressed = d.buzzed || phone.local.pressed === d.round;
+      const live = d.phase === "open" && !pressed;
+      const buzz = () => {
+        if (phone.local.pressed === d.round || !phone.act("buzz", d.round)) return;
+        phone.local.pressed = d.round;
+        navigator.vibrate?.(60);
+        phone.redraw();
+      };
+      let title = "Buzz!", line = "First one in gets to answer.";
+      if (d.phase === "closed") { title = "Locked"; line = "Wait for the host to open the buzzers."; }
+      else if (d.phase === "won") { title = d.winner === "me" ? "+" + d.points : "Locked"; line = d.winner === "me" ? "You got it!" : d.winner ? d.winner + " got it." : "Wait for the next question."; }
+      else if (d.wrong) { title = "Out"; line = "You're back in for the next question."; }
+      else if (d.answering) { title = "Answer!"; line = "You're up. Say your answer."; }
+      else if (d.place) { title = ordinal(d.place); line = gap(d.behind) + " behind the first buzz."; }
+      else if (pressed) { title = "Buzzed"; line = "Checking who was first…"; }
+      const bright = live || d.answering || d.winner === "me";
+      return h("div", { class: "mid" },
+        h("button", { class: "dome" + (bright ? "" : " off") + (d.answering ? " down" : ""), id: "dome", disabled: !live, onpointerdown: buzz, onclick: buzz }, title),
+        h("p", { role: "status" }, line));
+    },
+  });
+}
+</script>
+</body>
+</html>
