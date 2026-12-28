@@ -69,8 +69,13 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk)
 .code { font-family: var(--display); font-size: clamp(3rem, 6vw, 7.5rem); line-height: 1; letter-spacing: .04em; }
 .url { font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 600; overflow-wrap: anywhere; }
 .people { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
-.person { background: var(--c); color: var(--ink); font-weight: 800; font-size: clamp(1.1rem, 1.6vw, 1.6rem); padding: .6em .8em; border-radius: .6rem; text-align: left; display: flex; justify-content: space-between; gap: .6em; min-width: 0; }
-.person span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person { background: var(--c); color: var(--ink); font-weight: 800; font-size: clamp(1.1rem, 1.5vw, 1.6rem); border-radius: .6rem; display: flex; min-width: 0; }
+.person button { background: none; padding: .55em 0; }
+.person .who { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: .5em; text-align: left; padding: .55em .7em; }
+.person .pm { flex: none; width: 2.1em; font-size: 1.15em; line-height: 1; background: rgb(11 36 35 / .16); }
+.person .pm:first-child { border-radius: .5rem 0 0 .5rem; } .person .pm:last-child { border-radius: 0 .5rem .5rem 0; }
+.person .pm:hover { background: rgb(11 36 35 / .3); } .person .pm:active { background: var(--ink); color: var(--c); }
+.person .who span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .person.away { opacity: .45; }
 .seat { border: 2px dashed var(--felt-line); border-radius: .6rem; min-height: 3rem; }
 .games { grid-column: 1 / -1; border-top: 2px solid var(--felt-line); padding-top: 1.5rem; }
@@ -95,6 +100,62 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk)
 .queue .out { text-decoration: line-through; opacity: .6; }
 .scores { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; padding: .8rem clamp(1rem, 2.5vw, 2rem) 1.2rem; }
 
+/* Host: shared by the bigger games */
+.stage .title { font: 400 clamp(1.7rem, 3.6vw, 3.8rem)/1.05 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
+.stage.tight { gap: 1rem; padding-block: 1rem; }
+.split { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
+.choice { display: flex; align-items: center; gap: .6rem; }
+input[type=radio] { width: 1.3rem; height: 1.3rem; accent-color: var(--chalk); }
+
+/* Rank it: main screen */
+.cards { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: .7rem; }
+.card { background: var(--chalk); color: var(--ink); border-radius: .6rem; padding: .6rem; display: flex; flex-direction: column; justify-content: center; gap: .4rem; min-height: 15dvh; text-align: center; font-weight: 800; font-size: clamp(1rem, 1.7vw, 1.8rem); line-height: 1.15; position: relative; overflow-wrap: anywhere; }
+.card img { width: 100%; height: 14dvh; object-fit: contain; display: block; }
+.card .n { position: absolute; top: .2em; left: .4em; font: 400 1.3em/1 var(--display); background: var(--ink); color: var(--chalk); border-radius: .3em; padding: .15em .35em; }
+.card.placed { padding-top: 2em; }
+.card.gap { background: transparent; border: 2px dashed var(--felt-line); color: var(--chalk-dim); }
+.lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: .8rem; }
+.lists > div { background: var(--felt-up); border-radius: .6rem; padding: 1rem; display: grid; gap: .7rem; align-content: space-between; }
+.edit { display: grid; gap: 1rem; width: min(60rem, 100%); }
+.edit .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.edit ol { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.edit li { display: grid; grid-template-columns: 1.6rem 3.4rem 1fr 3rem; gap: .6rem; align-items: center; }
+.edit li img, .edit .addpic { width: 3.4rem; height: 3.4rem; object-fit: cover; border-radius: .4rem; background: var(--felt-up); color: var(--chalk-dim); font-size: .8rem; line-height: 1.1; font-weight: 600; padding: 0; display: grid; place-items: center; text-align: center; overflow: hidden; }
+
+/* Rank it: phone */
+.phone .fill { flex: 1; display: flex; flex-direction: column; gap: .8rem; padding-top: .8rem; }
+.phone h1.small { font: 400 1.5rem/1.1 var(--display); }
+.rank { list-style: none; padding: 0; display: grid; gap: .35rem; }
+.rank li { background: var(--felt-up); border-radius: .5rem; display: flex; align-items: center; gap: .6rem; min-height: 3.1rem; font-weight: 600; line-height: 1.15; }
+.rank li > b { background: var(--c); color: var(--ink); align-self: stretch; width: 2.3rem; flex: none; display: grid; place-items: center; border-radius: .5rem 0 0 .5rem; font: 400 1.05rem/1 var(--display); }
+.rank li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rank img, .pile img { width: 2.7rem; height: 2.7rem; object-fit: cover; border-radius: .3rem; flex: none; background: var(--felt-line); }
+.rank button { background: none; width: 2.6rem; align-self: stretch; flex: none; font-size: 1.3rem; color: var(--chalk-dim); }
+.rank .grip { touch-action: none; width: 3.2rem; cursor: grab; }
+.rank li.held { background: var(--c); color: var(--ink); position: relative; z-index: 2; } .rank li.held button { color: var(--ink); }
+.pile { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.pile button { background: var(--chalk); color: var(--ink); font-weight: 800; border-radius: .5rem; padding: .3rem .6rem; min-height: 3.1rem; display: flex; align-items: center; gap: .5rem; text-align: left; line-height: 1.1; overflow-wrap: anywhere; }
+
+/* Draw together */
+.paper { display: block; background: #fff; border-radius: .4rem; width: 100%; height: auto; }
+.sheet { position: relative; margin-inline: auto; width: min(100%, calc((100dvh - 19rem) * 1.6)); }
+.sheet .pen { position: absolute; transform: translate(.6rem, -50%); background: var(--c); color: var(--ink); font-weight: 800; padding: .1em .5em; border-radius: .3em; pointer-events: none; transition: opacity .4s; white-space: nowrap; }
+.panels { display: grid; justify-content: center; gap: .8rem; grid-template-columns: repeat(var(--cols), min(calc((100vw - 8rem) / var(--cols)), calc((100dvh - 20rem) / var(--rows) - 2.4rem))); }
+.panels figcaption { font-weight: 800; background: var(--c); color: var(--ink); padding: .1rem .6rem; border-radius: 0 0 .4rem .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panels .paper { border-radius: .4rem .4rem 0 0; }
+.pad { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .8rem; }
+.pad .paper { touch-action: none; margin-inline: auto; max-width: calc((100dvh - 15rem) * var(--ratio)); cursor: crosshair; }
+.tools { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; justify-content: center; }
+.ink { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--i); border: 3px solid var(--felt-line); padding: 0; }
+.ink[aria-pressed=true] { border-color: var(--chalk); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--chalk); }
+.nib { width: 2.8rem; height: 2.8rem; border-radius: .5rem; background: var(--felt-up); display: grid; place-items: center; padding: 0; }
+.nib i { display: block; border-radius: 50%; background: var(--chalk); }
+.nib[aria-pressed=true] { background: var(--chalk); } .nib[aria-pressed=true] i { background: var(--ink); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .pad { flex-direction: row; align-items: center; } .pad .paper { max-width: calc((100dvh - 4.5rem) * var(--ratio)); margin: 0; }
+  .pad .tools { width: 13rem; flex: none; } .pad .hint { display: none; }
+}
+
 /* Phone */
 .phone { flex: 1; display: flex; flex-direction: column; padding: max(1rem, env(safe-area-inset-top)) 1.2rem max(1.4rem, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .phone .top { display: flex; justify-content: space-between; gap: 1rem; font-weight: 800; font-size: 1.25rem; }
@@ -114,7 +175,7 @@ dialog::backdrop { background: rgb(5 20 19 / .75); }
 dialog h2 { font-size: 1.8rem; margin-bottom: 1rem; }
 dialog .row { margin-top: 1rem; }
 
-@media (max-width: 800px) { .lobby { grid-template-columns: 1fr; align-content: start; } .join { flex-wrap: wrap; } .code { font-size: 4rem; } .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .lobby { grid-template-columns: 1fr; align-content: start; } .join { flex-wrap: wrap; } .code { font-size: 4rem; } .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); } .person .pm { width: 1.7em; } .person .who { padding-inline: .5em; } .cards { grid-template-columns: repeat(min(var(--k), 3), minmax(0, 1fr)); } .edit .pair { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
 </style>
 </head>
@@ -129,7 +190,7 @@ dialog .row { margin-top: 1rem; }
 <!-- ===================== 2. SETTINGS ===================== -->
 <script>
 const SETTINGS = {
-  version: 2,            // shown on the first screen, so you can tell which copy a device has loaded
+  version: 3,            // shown on the first screen, so you can tell which copy a device has loaded
   name: "Party Room",
   maxPlayers: 10,
   nameLength: 12,
@@ -195,6 +256,27 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
+// Bigger storage for picture lists and drawings, on this device only.
+const vault = {
+  open() { return this.db ||= new Promise((ok, no) => { const q = indexedDB.open("party-room", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async run(mode, fn) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); },
+  async get(k) { try { return await this.run("readonly", o => o.get(k)); } catch { return undefined; } },
+  async set(k, v) { try { await this.run("readwrite", o => o.put(v, k)); return true; } catch { return false; } },
+};
+// Turn a photo into a large copy for the main screen and a small one for the phones.
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const at = max => {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .8);
+  };
+  return { big: at(560), small: at(150) };
+}
+function download(name, blob) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function newId() { return Math.random().toString(36).slice(2, 10); }
+function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function sessionId() {
   let id = null;
   try { id = sessionStorage.getItem("party-me"); } catch {}
@@ -236,6 +318,8 @@ const sound = {
   right() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * .09, .16, "triangle", .25)); },
   wrong() { this.tone(200, 0, .5, "sawtooth", .12, 90); },
   open() { this.tone(660, 0, .09, "triangle", .2); this.tone(990, .09, .12, "triangle", .2); },
+  up() { this.tone(700, 0, .07, "triangle", .2); this.tone(1050, .07, .12, "triangle", .2); },
+  down() { this.tone(400, 0, .09, "triangle", .2); this.tone(270, .09, .14, "triangle", .2); },
   join() { this.tone(520, 0, .08, "triangle", .15); this.tone(780, .08, .1, "triangle", .15); },
 };
 
@@ -268,7 +352,7 @@ function openRelay(url, topic, onMessage, onState) {
 /* ---------- Host ---------- */
 const host = {
   peer: null, status: "starting", error: "", links: new Map(), run: 0, lastView: new Map(),
-  relays: [], relayUp: [], lastCheck: 0, ended: false,
+  relays: [], relayUp: [], lastCheck: 0, ended: false, pics: {}, picEls: new Map(),
   room: null, game: null,
 
   open(saved) {
@@ -277,6 +361,7 @@ const host = {
       players: saved?.players || [],
       gameId: saved?.gameId || null,
       state: saved?.state || null,
+      step: saved?.step || 1,
 
       // What games can use:
       now: () => Date.now(),
@@ -287,6 +372,13 @@ const host = {
       grace: () => Math.min(1200, Math.max(250, 150 + Math.max(0, ...room.online().map(p => host.links.get(p.id)?.trip || 0)))),
       changed: () => host.changed(),                      // call after changing room.state
       after(ms, fn) { const run = host.run; setTimeout(() => { if (run === host.run) { fn(); host.changed(); } }, ms); },
+      cast(id, data) { const l = host.links.get(id); return !!l && send(l.conn, { t: "c", game: room.gameId, d: data }); },   // quick message to one phone, see onCast
+      setPics(pics) { host.pics = pics; host.picEls.clear(); vault.set("pics", pics); },   // { id: { big, small } }; phones fetch them with phone.pic(id)
+      pic(id) {
+        if (!host.pics[id]) return null;
+        if (!host.picEls.has(id)) host.picEls.set(id, h("img", { alt: "", src: host.pics[id].big }));
+        return host.picEls.get(id);
+      },
       sound,
     };
     room.players.forEach(p => { p.online = false; });
@@ -295,6 +387,7 @@ const host = {
     history.replaceState(null, "", location.pathname + "#host");
     this.connect(saved ? 12 : 0);
     this.openRelays();
+    if (this.game) vault.get("pics").then(pics => { if (pics && !Object.keys(this.pics).length) { this.pics = pics; this.draw(); } });
     this.game?.resume?.(room);
     setInterval(() => this.checkAway(), 1000);
     addEventListener("pagehide", () => { for (const l of this.links.values()) if (l.conn.viaRelay) l.conn.close(); this.peer?.destroy(); });
@@ -365,13 +458,17 @@ const host = {
 
   newLink(conn) {
     let me = null;
-    conn.on("data", msg => {
-      if (!msg || typeof msg !== "object") return;
+    const bag = new Map();
+    conn.on("data", raw => {
+      const msg = whole(bag, raw);
+      if (!msg) return;
       if (msg.t === "ping") { if (me) { this.alive(me); const l = this.links.get(me.id); if (l && l.conn === conn && msg.trip >= 0) l.trip = msg.trip; } send(conn, { t: "pong", c: msg.c, s: Date.now() }); return; }
       if (msg.t === "join") { me = this.join(conn, msg) || me; return; }
       if (!me || this.links.get(me.id)?.conn !== conn) return;
       this.alive(me);
       if (msg.t === "leave") { this.remove(me.id); return; }
+      if (msg.t === "pic") { const pic = Object.hasOwn(this.pics, msg.k) && this.pics[msg.k]; if (pic) send(conn, { t: "pic", k: msg.k, src: pic.small }); return; }
+      if (msg.t === "s" && this.game && msg.game === this.room.gameId) { this.game.onStream?.(this.room, me, msg.d); return; }
       if (msg.t === "act" && this.game && msg.game === this.room.gameId) {
         // Trust the phone's own press time (already matched to our clock), within reason.
         const now = Date.now(), at = Number.isFinite(msg.at) ? Math.min(now, Math.max(now - 1500, msg.at)) : now;
@@ -396,6 +493,7 @@ const host = {
       if (twin) {                                   // same person, new tab: hand their seat and score back
         const old = twin.id; twin.id = id; p = twin;
         if (room.state) room.state = JSON.parse(JSON.stringify(room.state).split(JSON.stringify(old)).join(JSON.stringify(id)));
+        this.game?.renamed?.(old, id);
       }
     }
     if (!p) {
@@ -446,7 +544,7 @@ const host = {
     setTimeout(() => location.replace(location.pathname), 400);
   },
 
-  save() { if (this.ended) return; const { code, players, gameId, state } = this.room; store.set("party-room", { code, players, gameId, state, when: Date.now() }); },
+  save() { if (this.ended) return; const { code, players, gameId, state, step } = this.room; store.set("party-room", { code, players, gameId, state, step, when: Date.now() }); },
 
   // Everything flows through here: save, tell each phone what it should show, redraw the big screen.
   changed() {
@@ -493,7 +591,7 @@ const host = {
           const need = (g.minPlayers || 1) - room.players.length;
           return h("button", { id: "game-" + g.id, disabled: need > 0, onclick: () => this.startGame(g) }, h("b", {}, g.name), need > 0 ? "Needs " + need + " more " + (need === 1 ? "player" : "players") : g.blurb);
         }))),
-      h("div", { class: "foot row" }, this.soundButton(),
+      h("div", { class: "foot row" }, this.stepButton(), this.soundButton(), this.fullButton(),
         room.players.some(p => p.score) && h("button", { class: "btn small quiet", onclick: () => ask("Set everyone's score back to 0?", "Reset scores", () => { room.players.forEach(p => p.score = 0); this.changed(); }) }, "Reset scores"),
         h("button", { class: "btn small quiet", onclick: () => ask("Close the room? Everyone will be disconnected and scores will be lost.", "Close room", () => this.endRoom()) }, "Close room")));
   },
@@ -502,31 +600,63 @@ const host = {
     return [
       h("header", { class: "bar" },
         h("span", {}, h("span", { class: "dim" }, "Join with code "), h("b", {}, room.code)),
-        h("div", { class: "row" }, this.soundButton(), h("button", { class: "btn small quiet", onclick: () => this.toLobby() }, "Back to lobby"))),
+        h("div", { class: "row" }, this.stepButton(), this.soundButton(), this.fullButton(), h("button", { class: "btn small quiet", onclick: () => this.toLobby() }, "Back to lobby"))),
       this.status !== "open" && h("div", { style: "padding:0 1rem" }, this.statusNote()),
       this.game.hostScreen(room),
       h("footer", { class: "scores", style: "--n:" + (room.players.length > 6 ? Math.ceil(room.players.length / 2) : Math.max(4, room.players.length)) }, room.players.map(p => this.personTile(p))),
     ];
   },
   soundButton() { return h("button", { class: "btn small quiet", id: "sound", onclick: () => { sound.on = !sound.on; store.set("party-sound", sound.on); this.draw(); } }, sound.on ? "Sound on" : "Sound off"); },
+  stepButton() {
+    const steps = [1, 5, 10, 50, 100], room = this.room;
+    return h("button", { class: "btn small quiet", id: "step", title: "How much the + and − buttons change a score", onclick: () => { room.step = steps[(steps.indexOf(room.step) + 1) % steps.length]; this.changed(); } }, "+/− by " + room.step);
+  },
+  fullButton() {
+    return document.documentElement.requestFullscreen && h("button", { class: "btn small quiet", id: "full", onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}) }, "Full screen");
+  },
+  bump(id, n) { const p = this.room.player(id); if (!p) return; p.score += n; n > 0 ? sound.up() : sound.down(); this.changed(); },
   personTile(p) {
-    return h("button", { class: "person" + (p.online ? "" : " away"), colour: p.colour, title: "Change score or remove", onclick: () => this.personDialog(p.id) },
-      h("span", {}, p.name), h("span", {}, p.online ? p.score : "away"));
+    const n = this.room.step, i = this.room.players.indexOf(p);
+    return h("div", { class: "person" + (p.online ? "" : " away"), colour: p.colour },
+      h("button", { class: "pm", id: "take-" + i, "aria-label": "Take " + n + " from " + p.name, onclick: () => this.bump(p.id, -n) }, "−"),
+      h("button", { class: "who", id: "who-" + i, title: "Other amounts, or remove", onclick: () => this.personDialog(p.id) }, h("span", {}, p.name), h("span", {}, p.online ? p.score : "away")),
+      h("button", { class: "pm", id: "give-" + i, "aria-label": "Give " + n + " to " + p.name, onclick: () => this.bump(p.id, n) }, "+"));
   },
   personDialog(id) {
     const p = this.room.player(id);
     if (!p) return closeDialog();
-    const bump = n => { p.score += n; this.changed(); this.personDialog(id); };
+    const change = sign => { const n = Math.abs(Math.round(+document.getElementById("amount").value)); if (n) { this.bump(id, sign * n); closeDialog(); } };
     openDialog(h("h2", {}, p.name), h("p", {}, "Score: ", h("b", {}, p.score)),
       h("p", { class: "dim" }, !p.online ? "Not connected right now" : this.links.get(id)?.conn.viaRelay ? "Connected through the backup route" : "Connected directly"),
-      h("div", { class: "row" }, [-10, -1, 1, 10].map(n => h("button", { class: "btn small", onclick: () => bump(n) }, (n > 0 ? "+" : "−") + Math.abs(n)))),
+      h("div", { class: "row" }, h("input", { type: "number", id: "amount", min: 1, style: "width:7rem", "aria-label": "Points", value: this.room.step }),
+        h("button", { class: "btn small", onclick: () => change(1) }, "Give"), h("button", { class: "btn small", onclick: () => change(-1) }, "Take away")),
       h("div", { class: "row" }, h("button", { class: "btn small quiet", onclick: closeDialog }, "Done"),
         h("button", { class: "btn small quiet", onclick: () => { closeDialog(); this.remove(id); } }, "Remove from room")));
   },
 };
 
 function makeCode() { const L = "BCDFGHJKLMNPQRSTVWXZ"; return Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(""); }
-function send(conn, msg) { try { if (conn && conn.open) { conn.send(msg); return true; } } catch {} return false; }
+// Long messages (pictures, drawings) are cut into parts, because direct connections limit the size of each one.
+function send(conn, msg) {
+  try {
+    if (!conn || !conn.open) return false;
+    const text = JSON.stringify(msg), size = 4000;
+    if (text.length <= size) conn.send(msg);
+    else for (let i = 0, id = newId(), n = Math.ceil(text.length / size); i < n; i++) conn.send({ t: "part", id, i, n, s: text.slice(i * size, (i + 1) * size) });
+    return true;
+  } catch { return false; }
+}
+function whole(bag, msg) {                              // gives back a complete message, or null while parts are still coming
+  if (!msg || typeof msg !== "object") return null;
+  if (msg.t !== "part") return msg;
+  if (!(msg.n > 0 && msg.n < 3000 && msg.i >= 0 && msg.i < msg.n)) return null;
+  if (!bag.has(msg.id)) { if (bag.size > 30) bag.clear(); bag.set(msg.id, []); }
+  const parts = bag.get(msg.id);
+  parts[msg.i] = String(msg.s);
+  if (Object.keys(parts).length < msg.n) return null;
+  bag.delete(msg.id);
+  try { return JSON.parse(parts.join("")); } catch { return null; }
+}
 function ask(text, yes, fn) {
   openDialog(h("p", {}, text), h("div", { class: "row" }, h("button", { class: "btn small", onclick: () => { closeDialog(); fn(); } }, yes), h("button", { class: "btn small quiet", onclick: closeDialog }, "Cancel")));
 }
@@ -548,7 +678,7 @@ function qr(text) {
 const phone = {
   code: "", name: "", peer: null, conn: null, joined: false, view: null, lost: false,
   local: {},              // scratch space for the current game on this phone
-  samples: [], offset: 0, trip: -1, lastHeard: 0, attempt: 0, timer: null, relays: [], relayFirst: false, began: 0, hint: "",
+  samples: [], offset: 0, trip: -1, lastHeard: 0, attempt: 0, timer: null, relays: [], relayFirst: false, began: 0, hint: "", pics: new Map(), wanting: new Set(), held: false, late: false,
 
   begin(code, name) {
     this.code = code; this.name = name; this.began = Date.now(); this.hint = "";
@@ -585,7 +715,8 @@ const phone = {
       this.relayFirst = !!conn.viaRelay;
       if (conn.viaRelay) { this.peer?.destroy(); this.peer = null; this.relays = this.relays.filter(c => c === conn.client || void c.end()); }
       else { this.relays.forEach(c => c.end()); this.relays = []; }
-      conn.on("data", msg => { if (current() && msg && typeof msg === "object") { this.lastHeard = Date.now(); this.hear(msg); } });
+      const bag = new Map();
+      conn.on("data", raw => { if (!current()) return; this.lastHeard = Date.now(); const msg = whole(bag, raw); if (msg) this.hear(msg); });
       conn.on("close", () => { if (current()) this.retry(); });
       send(conn, { t: "join", id: sessionId(), name: this.name });
       this.sync();
@@ -647,7 +778,7 @@ const phone = {
     setTimeout(() => { if (next === this.attempt && this.name) this.connect(); }, 1200);
   },
   stop(why, details) {
-    this.attempt++; const c = this.conn; this.name = ""; this.joined = false; this.lost = false; this.view = null;
+    this.attempt++; const c = this.conn; this.name = ""; this.joined = false; this.held = false; this.lost = false; this.view = null;
     this.conn = c; this.hangUp(); homeScreen(why, this.code, details);
   },
 
@@ -658,7 +789,13 @@ const phone = {
       if (this.samples.length > 20) this.samples.shift();
       const best = this.samples.reduce((a, b) => b.trip < a.trip ? b : a);
       this.offset = best.offset; this.trip = best.trip;   // quickest round trip is the most accurate
-    } else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; stayAwake(); }
+    } else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; this.held = false; this.wanting.clear(); stayAwake(); }
+    else if (msg.t === "c") { if (msg.game === this.view?.game) GAMES.find(g => g.id === msg.game)?.onCast?.(msg.d, this); }
+    else if (msg.t === "pic") {
+      if (!/^data:image\//.test(msg.src)) return;
+      this.pics.set(msg.k, msg.src);
+      document.querySelectorAll("img[data-pic]").forEach(i => { if (i.dataset.pic === msg.k) i.src = msg.src; });
+    }
     else if (msg.t === "view") {
       if (this.view?.game !== msg.game) this.local = {};
       this.view = msg; this.draw();
@@ -674,14 +811,24 @@ const phone = {
   // What games can use on the phone:
   act(action, data) { return send(this.conn, { t: "act", game: this.view?.game, a: action, d: data, at: Date.now() + this.offset }); },
   redraw() { this.draw(); },
+  stream(data) { return send(this.conn, { t: "s", game: this.view?.game, d: data }); },   // many small updates, see onStream
+  hold(on) { this.held = on; if (!on && this.late) { this.late = false; this.draw(); } },   // stop redraws while a finger is dragging or drawing
+  pic(k) { if (!this.pics.has(k)) this.wantPic(k, 0); return h("img", { alt: "", "data-pic": k, src: this.pics.get(k) }); },
+  wantPic(k, tries) {
+    if (this.pics.has(k) || this.wanting.has(k)) return;
+    this.wanting.add(k); send(this.conn, { t: "pic", k });
+    setTimeout(() => { if (this.wanting.delete(k) && tries < 8) this.wantPic(k, tries + 1); }, 4000);
+  },
 
   draw() {
     if (!this.name) return;
+    if (this.held) { this.late = true; return; }
     if (!this.view) return show(h("main", { class: "phone" }, h("div", { class: "mid", role: "status" }, h("h1", { class: "big" }, "Joining " + this.code + "…"), this.hint && h("p", {}, this.hint))));
     const { me, game, data } = this.view, g = GAMES.find(x => x.id === game);
+    queueMicrotask(() => { this.local.score = me.score; });
     show(this.lost && h("div", { class: "lost", role: "status" }, "Lost the main screen. Reconnecting…"),
       h("main", { class: "phone", colour: me.colour },
-        h("div", { class: "top" }, h("span", {}, me.name), h("span", {}, me.score)),
+        h("div", { class: "top" }, h("span", {}, me.name), h("span", { class: this.local.score !== undefined && this.local.score !== me.score ? "pop" : "" }, me.score)),
         g ? g.phoneScreen(data, this) : h("div", { class: "mid" }, h("h1", { class: "big", style: "color:var(--c)" }, game ? "Reload this page" : "You're in"), h("p", {}, game ? "The host has a newer version of the game." : "Watch the main screen."))));
   },
 };
@@ -729,10 +876,13 @@ addEventListener("DOMContentLoaded", () => {
     phoneData(room, player)                   returns what this one phone is allowed to know (keep answers secret here)
     phoneScreen(data, phone)                  returns what the phone shows. phone.act("name", data) sends to onAction
     resume(room)                              optional: the host page was refreshed mid-game
+    onStream(room, player, data)              optional: quick updates sent with phone.stream(data), such as drawing
+    onCast(data, phone)                       optional: quick updates sent to a phone with room.cast(player.id, data)
   })
 
   On the host, change room.state, then call room.changed(). Scores: room.addPoints(player.id, 5).
   Timers: room.after(1000, () => { ... }). For races, wait room.grace() so slower connections count. Give text boxes an id so typing survives a redraw.
+  Pictures: room.setPics({ id: { big, small } }) on the host, room.pic(id) on the main screen, phone.pic(id) on the phone.
 -->
 
 <!-- Game: Buzzer -->
@@ -863,6 +1013,412 @@ addEventListener("DOMContentLoaded", () => {
       return h("div", { class: "mid" },
         h("button", { class: "dome" + (bright ? "" : " off") + (d.answering ? " down" : ""), id: "dome", disabled: !live, onpointerdown: buzz, onclick: buzz }, title),
         h("p", { role: "status" }, line));
+    },
+  });
+}
+</script>
+
+<!-- Game: Rank it -->
+<script>
+{
+  const MAX = 10, SPOT_ON = 2, ONE_OFF = 1;
+  const make = (title, mode, top, bottom, names) => ({ id: newId(), title, mode, top, bottom, items: names.map(text => ({ id: newId(), text })) });
+  // mode "right": the items below are in the correct order. mode "group": everyone's rankings decide the order.
+  const STARTERS = () => [
+    make("Inventions, oldest to newest", "right", "Oldest", "Newest", ["Printing press", "Telescope", "Steam locomotive", "Telephone", "Television", "Microwave oven", "Mobile phone", "World Wide Web", "DVD", "iPhone"]),
+    make("Best pizza toppings", "group", "Best", "Worst", ["🍕 Pepperoni", "🍍 Pineapple", "🍄 Mushroom", "🫒 Olives", "🥓 Bacon", "🐟 Anchovies", "🌶️ Jalapeños", "🍗 Chicken", "🧅 Onion", "🍅 Fresh tomato"]),
+    make("What you'd save first in a zombie apocalypse", "group", "Save first", "Leave behind", ["🥫 Tinned food", "🔦 Torch", "🏏 Cricket bat", "🚐 Campervan", "🐕 The dog", "📻 Radio", "🧻 Toilet paper", "🍺 Beer", "🩹 First aid kit", "🎸 Guitar"]),
+  ];
+  let lists = null, draft = null;
+  const loadLists = () => vault.get("lists").then(l => { lists = l || STARTERS(); if (host.room) host.draw(); });
+  const saveLists = async () => { if (!await vault.set("lists", lists)) openDialog(h("p", {}, "This browser wouldn't save the list. It will work until you close the page."), h("div", { class: "row" }, h("button", { class: "btn small", onclick: closeDialog }, "OK"))); };
+  const used = list => list.items.filter(i => i.text.trim() || i.pic);
+  const problem = text => openDialog(h("p", {}, text), h("div", { class: "row" }, h("button", { class: "btn small", onclick: closeDialog }, "OK")));
+
+  /* ----- Playing ----- */
+  function play(room, list) {
+    const items = used(list), pics = {};
+    items.forEach(i => { if (i.pic) pics[i.id] = i.pic; });
+    room.setPics(pics);
+    room.state = { phase: "rank", round: room.state.round + 1, title: list.title, mode: list.mode, top: list.top, bottom: list.bottom,
+      items: shuffle(items).map(i => ({ id: i.id, text: i.text.trim(), pic: !!i.pic })), answer: list.mode === "right" ? items.map(i => i.id) : null, picks: {}, shown: 0, won: null };
+    room.sound.open(); room.changed();
+  }
+  const done = (room, p) => !!room.state.picks[p.id]?.locked;
+  function reveal(room) {
+    const s = room.state;
+    if (!s.answer) {                                       // average position, using everyone who ranked something
+      const n = s.items.length, orders = Object.values(s.picks).map(x => x.order).filter(o => o.length);
+      const score = id => orders.reduce((t, o) => t + (o.includes(id) ? o.indexOf(id) : (o.length + n - 1) / 2), 0);
+      const firsts = id => orders.filter(o => o[0] === id).length;
+      s.answer = s.items.map(i => i.id).sort((a, b) => score(a) - score(b) || firsts(b) - firsts(a));
+    }
+    s.phase = "reveal"; s.shown = 0; next(room);
+  }
+  function next(room, all) {
+    const s = room.state;
+    s.shown = all ? s.items.length : s.shown + 1;
+    if (s.shown >= s.items.length) finish(room); else room.sound.tone(300 + s.shown * 50, 0, .12, "triangle", .25);
+    room.changed();
+  }
+  const pointsFor = (s, order, id) => { const i = order.indexOf(id), off = Math.abs(i - s.answer.indexOf(id)); return i < 0 ? 0 : off === 0 ? SPOT_ON : off === 1 ? ONE_OFF : 0; };
+  function finish(room) {
+    const s = room.state;
+    s.phase = "done"; s.won = {};
+    for (const p of room.players) {
+      const pick = s.picks[p.id];
+      if (!pick) continue;
+      s.won[p.id] = s.answer.reduce((t, id) => t + pointsFor(s, pick.order, id), 0);
+      room.addPoints(p.id, s.won[p.id]);
+    }
+    room.sound.right();
+  }
+
+  /* ----- Main screen ----- */
+  function setupScreen(room) {
+    if (!lists) { loadLists(); return h("main", { class: "stage" }, h("p", { class: "sub" }, "Loading your lists…")); }
+    return h("main", { class: "stage", style: "justify-content:flex-start" },
+      h("div", { class: "split" }, h("h1", { class: "title" }, "Pick a list to rank"),
+        h("button", { class: "btn", onclick: () => { draft = { id: newId(), title: "", mode: "group", top: "Best", bottom: "Worst", items: [] }; fillRows(); room.changed(); } }, "Make a new list")),
+      h("div", { class: "lists" }, lists.map(l => h("div", {},
+        h("div", {}, h("h2", { style: "font-size:1.4rem" }, l.title), h("p", { class: "dim" }, used(l).length + " things. " + (l.mode === "right" ? "There's a right order." : "The group decides."))),
+        h("div", { class: "row" }, h("button", { class: "btn small", onclick: () => play(room, l) }, "Play"),
+          h("button", { class: "btn small quiet", onclick: () => { draft = structuredClone(l); fillRows(); room.changed(); } }, "Edit"))))),
+      h("div", { class: "row" },
+        h("span", { class: "dim" }, "Lists are saved in this browser. To move them to another device:"),
+        h("button", { class: "btn small quiet", onclick: () => download("party-room-lists.json", new Blob([JSON.stringify(lists)], { type: "application/json" })) }, "Save lists to a file"),
+        h("button", { class: "btn small quiet", onclick: () => pickFiles(".json,application/json", false, ([f]) => importLists(f)) }, "Load lists from a file")));
+  }
+  async function importLists(file) {
+    try {
+      const pic = p => p && /^data:image\//.test(p.big) && /^data:image\//.test(p.small) ? { big: p.big, small: p.small } : undefined;
+      const fresh = JSON.parse(await file.text()).map(l => ({ id: String(l.id), title: String(l.title), mode: l.mode === "right" ? "right" : "group", top: String(l.top || ""), bottom: String(l.bottom || ""), items: l.items.slice(0, MAX).map(i => ({ id: String(i.id), text: String(i.text || ""), pic: pic(i.pic) })) }));
+      lists = [...lists.filter(l => !fresh.some(f => f.id === l.id)), ...fresh];
+      await saveLists(); host.draw();
+    } catch { problem("That file doesn't look like a saved set of lists."); }
+  }
+  function pickFiles(accept, many, fn) { const i = h("input", { type: "file", accept, multiple: many }); i.addEventListener("change", () => { if (i.files.length) fn([...i.files]); }); i.click(); }
+  function fillRows() { while (draft.items.length < MAX) draft.items.push({ id: newId(), text: "" }); }
+  async function addPic(item, file) {
+    try { item.pic = await shrink(file); } catch { problem("That picture couldn't be opened. Try a JPG or PNG."); }
+    host.draw();
+  }
+  function editScreen(room) {
+    const d = draft, close = () => { draft = null; room.changed(); };
+    const field = (label, key, hint) => h("label", {}, label, h("input", { type: "text", id: d.id + key, maxlength: 60, value: d[key], placeholder: hint, oninput: e => { d[key] = e.target.value; } }));
+    const radio = (mode, label) => h("label", { class: "choice" }, h("input", { type: "radio", name: "mode", checked: d.mode === mode, onchange: () => { d.mode = mode; host.draw(); } }), label);
+    return h("main", { class: "stage", style: "justify-content:flex-start" }, h("div", { class: "edit" },
+      field("What are they ranking?", "title", "Best Australian snacks"),
+      h("div", { class: "row", style: "gap:.6rem 2rem" }, radio("group", "The group decides the order"), radio("right", "There's a right order")),
+      h("div", { class: "pair" }, field("Number 1 means", "top", "Best"), field("Last place means", "bottom", "Worst")),
+      h("p", { class: "dim" }, d.mode === "right" ? "Type them in the correct order, number 1 at the top. Players see them shuffled." : "Type them in any order. Players see them shuffled."),
+      h("ol", {}, d.items.map((item, i) => h("li", {}, h("b", {}, i + 1),
+        item.pic ? h("button", { class: "addpic", title: "Remove picture", "aria-label": "Remove picture " + (i + 1), onclick: () => { delete item.pic; host.draw(); } }, h("img", { alt: "", src: item.pic.small }))
+          : h("button", { class: "addpic", onclick: () => pickFiles("image/*", false, ([f]) => addPic(item, f)) }, "Add picture"),
+        h("input", { type: "text", id: "item-" + item.id, maxlength: 40, "aria-label": "Thing " + (i + 1), value: item.text, oninput: e => { item.text = e.target.value; },
+          onpaste: e => { const f = [...e.clipboardData.files].find(x => x.type.startsWith("image/")); if (f) { e.preventDefault(); addPic(item, f); } } }),
+        i > 0 ? h("button", { class: "btn small quiet", "aria-label": "Move up", onclick: () => { d.items.splice(i - 1, 0, d.items.splice(i, 1)[0]); host.draw(); } }, "↑") : h("span"))) ),
+      h("p", { class: "dim" }, "You can also copy a picture from a website and paste it into a row."),
+      h("div", { class: "row" },
+        h("button", { class: "btn", onclick: () => {
+          const items = used(d);
+          if (!d.title.trim()) return problem("Give the list a name first.");
+          if (items.length < 3) return problem("Add at least 3 things to rank.");
+          const saved = { ...d, title: d.title.trim(), items }, i = lists.findIndex(l => l.id === d.id);
+          if (i < 0) lists.push(saved); else lists[i] = saved;
+          saveLists(); close();
+        } }, "Save list"),
+        h("button", { class: "btn quiet", onclick: () => pickFiles("image/*", true, async files => {
+          for (const f of files) { const row = d.items.find(i => !i.text.trim() && !i.pic); if (!row) break; row.text = f.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " ").slice(0, 40); const el = document.getElementById("item-" + row.id); if (el) el.value = row.text; await addPic(row, f); }
+        }) }, "Add several pictures"),
+        h("button", { class: "btn quiet", onclick: close }, "Cancel"),
+        lists.some(l => l.id === d.id) && h("button", { class: "btn quiet", onclick: () => ask("Delete this list?", "Delete list", () => { lists = lists.filter(l => l.id !== d.id); saveLists(); close(); }) }, "Delete list"))));
+  }
+
+  addGame({
+    id: "rank",
+    name: "Rank it",
+    blurb: "Everyone puts up to 10 things in order. Make your own lists, with pictures.",
+
+    start: () => { draft = null; return { phase: "setup", round: 0 }; },
+
+    onAction(room, player, action, data) {
+      const s = room.state;
+      if (s.phase !== "rank" || !data || data.round !== s.round) return;
+      const ids = s.items.map(i => i.id), order = Array.isArray(data.order) ? [...new Set(data.order)].filter(id => ids.includes(id)) : [];
+      s.picks[player.id] = { order, locked: action === "lock" && order.length === ids.length };
+    },
+
+    hostScreen(room) {
+      const s = room.state;
+      if (draft) return editScreen(room);
+      if (s.phase === "setup") return setupScreen(room);
+      const n = s.items.length, item = id => s.items.find(i => i.id === id);
+      const card = (i, place) => h("div", { class: "card " + (place && !i.pic ? "placed " : "") + (place ? once("rank" + room.code + s.round + i.id, "pop") : "") }, i.pic && room.pic(i.id), i.text && h("span", {}, i.text), place && h("span", { class: "n" }, place));
+      const again = h("button", { class: "btn quiet", onclick: () => { room.state = { phase: "setup", round: s.round }; room.changed(); } }, s.phase === "done" ? "Pick another list" : "Cancel");
+      const online = room.online(), waiting = online.filter(p => !done(room, p));
+      const started = Object.values(s.picks).some(x => x.order.length);
+      const slots = s.phase !== "rank" && s.answer.map((id, i) => i >= n - s.shown ? card(item(id), i + 1) : h("div", { class: "card gap" }, h("span", { class: "n" }, i + 1)));
+      return h("main", { class: "stage tight" },
+        h("div", {}, h("h1", { class: "title" }, s.title), h("p", { class: "sub dim" }, `1 is “${s.top || "first"}”, ${n} is “${s.bottom || "last"}”`)),
+        h("div", { class: "cards", style: "--k:" + (n > 5 ? Math.ceil(n / 2) : n) }, slots || s.items.map(i => card(i))),
+        h("p", { class: "sub", "aria-live": "polite" }, s.phase === "rank"
+          ? (!online.length ? "Waiting for phones to connect." : !waiting.length ? "Everyone's locked in." : (online.length - waiting.length) + " of " + online.length + " locked in. Waiting for " + waiting.map(p => p.name).join(", ") + ".")
+          : s.phase === "reveal" ? "Spot on is worth 2 points. One place off is worth 1."
+          : room.players.filter(p => s.won[p.id] !== undefined).sort((a, b) => s.won[b.id] - s.won[a.id]).map(p => p.name + " +" + s.won[p.id]).join(", ")),
+        h("div", { class: "row" },
+          s.phase === "rank" && h("button", { class: "btn" + (waiting.length ? " quiet" : ""), id: "go", "data-key": " ", disabled: !started, onclick: () => waiting.length ? ask("Not everyone has locked in. Reveal anyway? Unfinished rankings still count for what's been placed.", "Reveal", () => reveal(room)) : reveal(room) }, "Reveal the order", h("kbd", {}, "Space")),
+          s.phase === "reveal" && [h("button", { class: "btn", id: "go", "data-key": " ", onclick: () => next(room) }, "Reveal number " + (n - s.shown), h("kbd", {}, "Space")), h("button", { class: "btn quiet", onclick: () => next(room, true) }, "Reveal all")],
+          again));
+    },
+
+    phoneData(room, player) {
+      const s = room.state;
+      if (s.phase === "setup") return { phase: "setup" };
+      const pick = s.picks[player.id];
+      const d = { phase: s.phase, round: s.round, title: s.title, top: s.top, bottom: s.bottom, items: s.items, order: pick?.order || [], locked: !!pick?.locked };
+      if (s.phase === "done") { d.answer = s.answer; d.points = Object.fromEntries(d.order.map(id => [id, pointsFor(s, d.order, id)])); d.won = s.won[player.id]; }
+      return d;
+    },
+
+    phoneScreen(d, phone) {
+      const L = phone.local;
+      if (d.phase === "setup") return h("div", { class: "mid" }, h("h1", { class: "big" }, "Rank it"), h("p", {}, "Wait for the host to pick a list."));
+      if (L.round !== d.round) { L.round = d.round; L.order = [...d.order]; L.locked = d.locked; }
+      const item = id => d.items.find(i => i.id === id), n = d.items.length;
+      const face = i => [i.pic && phone.pic(i.id), h("span", {}, i.text)];
+
+      if (d.phase !== "rank") return h("div", { class: "fill" },
+        h("h1", { class: "small" }, d.phase === "done" ? (d.won === undefined ? "You sat this one out" : "You got " + d.won + (d.won === 1 ? " point" : " points")) : "Watch the main screen"),
+        h("ol", { class: "rank" }, d.order.map((id, i) => h("li", {}, h("b", {}, i + 1), face(item(id)), d.phase === "done" && h("span", { style: "flex:none;padding-right:.8rem" }, d.points[id] ? "+" + d.points[id] : "was " + (d.answer.indexOf(id) + 1))))));
+
+      const push = lock => { L.locked = !!lock; phone.act(lock ? "lock" : "draft", { round: d.round, order: L.order }); phone.redraw(); };
+      if (L.locked) return h("div", { class: "fill" }, h("h1", { class: "small", role: "status" }, "Locked in"),
+        h("ol", { class: "rank" }, L.order.map((id, i) => h("li", {}, h("b", {}, i + 1), face(item(id))))),
+        h("button", { class: "btn quiet", onclick: () => push(false) }, "Change my order"));
+
+      const left = d.items.filter(i => !L.order.includes(i.id));
+      const grab = (e, from) => {                                // drag a row by its handle
+        e.preventDefault();
+        const li = e.currentTarget.closest("li"), rows = [...li.parentElement.children], step = rows[1] ? rows[1].offsetTop - rows[0].offsetTop : 1, y0 = e.clientY, grip = e.currentTarget;
+        let to = from;
+        phone.hold(true); grip.setPointerCapture(e.pointerId); li.classList.add("held");
+        const move = ev => {
+          const dy = ev.clientY - y0;
+          to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+          rows.forEach((x, i) => { x.style.transform = x === li ? `translateY(${dy}px)` : `translateY(${i > from && i <= to ? -step : i < from && i >= to ? step : 0}px)`; });
+        };
+        const drop = () => {
+          grip.removeEventListener("pointermove", move); grip.removeEventListener("lostpointercapture", drop);
+          L.order.splice(to, 0, L.order.splice(from, 1)[0]);
+          phone.late = false; phone.hold(false); push(false);
+        };
+        grip.addEventListener("pointermove", move); grip.addEventListener("lostpointercapture", drop);
+      };
+      const nudge = (e, i) => { const j = i + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0); if (j === i || j < 0 || j >= L.order.length) return; e.preventDefault(); [L.order[i], L.order[j]] = [L.order[j], L.order[i]]; push(false); document.getElementById("grip-" + j)?.focus(); };
+      return h("div", { class: "fill" },
+        h("div", {}, h("h1", { class: "small" }, d.title), h("p", { class: "dim" }, `1 is “${d.top || "first"}”, ${n} is “${d.bottom || "last"}”`)),
+        L.order.length > 0 && h("ol", { class: "rank" }, L.order.map((id, i) => h("li", {}, h("b", {}, i + 1), face(item(id)),
+          h("button", { "aria-label": "Take out " + item(id).text, onclick: () => { L.order.splice(i, 1); push(false); } }, "×"),
+          h("button", { class: "grip", id: "grip-" + i, "aria-label": "Move " + item(id).text + ". Drag, or use the arrow keys.", onpointerdown: e => grab(e, i), onkeydown: e => nudge(e, i) }, "☰")))),
+        left.length > 0 && [h("p", { style: "font-weight:800" }, L.order.length ? "Tap your number " + (L.order.length + 1) : "Tap your number 1 first"),
+          h("div", { class: "pile" }, left.map(i => h("button", { onclick: () => { L.order.push(i.id); push(false); } }, face(i))))],
+        !left.length && h("button", { class: "btn", id: "lock", onclick: () => push(true) }, "Lock it in"));
+    },
+  });
+}
+</script>
+
+<!-- Game: Draw together -->
+<script>
+{
+  const INKS = ["#1B1B1B", "#E23B2E", "#F28C1B", "#F7C92B", "#3FA34D", "#2D7DD2", "#7B4BB7", "#F48FB1", "#8A5A34", "#FFFFFF"];
+  const INK_NAMES = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Brown", "White, covers mistakes"];
+  const NIBS = [8, 22, 64], WIDE = 1600;                    // a drawing is always 1600 units across, whatever the screen
+  const TALL = { shared: 1000, side: 1600 };
+  const PROMPTS = ["A haunted pub", "The world's worst pet", "A wombat on holiday", "Breakfast in space", "The last person at the party", "A dinosaur's day off", "The ultimate sandwich", "A very fancy pigeon", "Monsters queueing for the loo", "The inside of a teacher's brain", "A road trip gone wrong", "The new national animal", "A robot learning to cook", "A beach day in a storm", "The world's tallest burger", "A ghost who is scared of people", "The best treehouse ever", "A fish with a full-time job", "Santa in the middle of summer", "Your group as superheroes"];
+
+  function makePaper(mode, scale) {
+    const canvas = h("canvas", { class: "paper", width: WIDE * scale, height: TALL[mode] * scale });
+    const x = canvas.getContext("2d");
+    x.setTransform(scale, 0, 0, scale, 0, 0); x.lineCap = x.lineJoin = "round";
+    const wipe = () => { x.fillStyle = "#fff"; x.fillRect(0, 0, WIDE, TALL[mode]); };
+    const line = (st, from = 0) => {                         // from: how many points were already on the page
+      const p = st.p; if (p.length < 2) return;
+      x.strokeStyle = INKS[st.c]; x.lineWidth = st.w; x.beginPath();
+      const i = Math.max(0, from - 1) * 2;
+      x.moveTo(p[i], p[i + 1]); x.lineTo(p[i], p[i + 1]);
+      for (let j = i + 2; j < p.length; j += 2) x.lineTo(p[j], p[j + 1]);
+      x.stroke();
+    };
+    wipe();
+    return { canvas, line, all(strokes) { wipe(); for (const s of strokes) line(s); } };
+  }
+
+  /* ----- Host side ----- */
+  const art = { key: "", strokes: new Map(), papers: new Map(), pens: new Map(), ready: Promise.resolve(), queue: [], timer: null, saver: null };
+  const artKey = s => s.round + s.mode;
+  function paperFor(s, player) {
+    if (art.key !== artKey(s)) { art.key = artKey(s); art.papers.clear(); art.pens.clear(); }
+    const k = s.mode === "shared" ? "all" : player;
+    if (!art.papers.has(k)) { const p = makePaper(s.mode, s.mode === "shared" ? 1 : .5); art.papers.set(k, p); p.all([...art.strokes.values()].filter(x => k === "all" || x.by === k)); }
+    return art.papers.get(k);
+  }
+  const repaint = (s, player) => paperFor(s, player).all([...art.strokes.values()].filter(x => s.mode === "shared" || x.by === player));
+  function keep(s) { clearTimeout(art.saver); art.saver = setTimeout(() => vault.set("art", { round: s.round, strokes: [...art.strokes] }), 1200); }
+  function share(room, by, msg) {                             // pass strokes to the other phones, a few times a second
+    if (room.state.mode !== "shared") return;
+    art.queue.push([by, msg]);
+    art.timer ||= setTimeout(() => {
+      const batch = art.queue; art.queue = []; art.timer = null;
+      for (const p of room.online()) { const b = batch.filter(([who]) => who !== p.id).map(([, m]) => m); if (b.length) room.cast(p.id, { r: room.state.round, b }); }
+    }, 120);
+  }
+  function movePen(room, player, px, py) {
+    const s = room.state;
+    if (s.mode !== "shared") return;
+    let pen = art.pens.get(player.id);
+    if (!pen) { pen = { el: h("span", { class: "pen", colour: player.colour }, player.name) }; art.pens.set(player.id, pen); document.querySelector(".sheet")?.append(pen.el); }
+    pen.el.style.left = px / WIDE * 100 + "%"; pen.el.style.top = py / TALL.shared * 100 + "%"; pen.el.style.opacity = 1;
+    clearTimeout(pen.t); pen.t = setTimeout(() => { pen.el.style.opacity = 0; }, 1500);
+  }
+  function begin(room, prompt) {
+    const s = room.state;
+    clearTimeout(art.saver); art.strokes = new Map(); art.papers.clear(); art.pens.clear(); art.queue = [];
+    s.prompt = prompt.trim().slice(0, 80); s.round++; s.phase = "draw";
+    keep(s); room.sound.open(); room.changed();
+  }
+  function savePicture(room) {
+    const s = room.state;
+    let c = null;
+    if (s.mode === "shared") c = paperFor(s).canvas;
+    else {
+      const ps = room.players, cols = Math.min(4, Math.ceil(Math.sqrt(ps.length))) || 1, size = 600, foot = 60;
+      c = document.createElement("canvas"); c.width = cols * size; c.height = Math.ceil(ps.length / cols) * (size + foot);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      ps.forEach((p, i) => { const l = i % cols * size, t = Math.floor(i / cols) * (size + foot); x.drawImage(paperFor(s, p.id).canvas, l, t, size, size); x.fillStyle = p.colour; x.fillRect(l, t + size, size, foot); x.fillStyle = "#0B2423"; x.font = "800 34px sans-serif"; x.fillText(p.name, l + 20, t + size + 42); });
+    }
+    c.toBlob(b => { if (b) download((s.prompt || "Party drawing").replace(/[^\p{L}\p{N} ]/gu, "").trim() + ".png", b); });
+  }
+
+  /* ----- Phone side ----- */
+  function pad(d, phone) {
+    const L = phone.local;
+    if (L.pad?.round === d.round && L.pad.mode === d.mode) return L.pad;
+    const P = L.pad = { round: d.round, mode: d.mode, strokes: new Map(), mine: [], paper: makePaper(d.mode, d.mode === "shared" ? 1 : .6), c: L.ink ?? 0, w: L.nib ?? 0 };
+    const canvas = P.paper.canvas;
+    let id = null, st = null, sent = 0, timer = null;
+    const spot = e => { const b = canvas.getBoundingClientRect(); return [Math.round((e.clientX - b.left) / b.width * WIDE), Math.round((e.clientY - b.top) / b.height * TALL[d.mode])]; };
+    const flush = () => { if (!st || st.p.length === sent) return; phone.stream({ r: P.round, a: "add", s: st.s, c: st.c, w: st.w, p: st.p.slice(sent) }); sent = st.p.length; };
+    const add = e => { const [px, py] = spot(e), n = st.p.length; if (n && Math.hypot(px - st.p[n - 2], py - st.p[n - 1]) < 3) return; st.p.push(px, py); P.paper.line(st, n / 2); };
+    canvas.addEventListener("pointerdown", e => {
+      if (id !== null || e.button > 0) return;
+      e.preventDefault(); id = e.pointerId; canvas.setPointerCapture(id); phone.hold(true);
+      st = { s: newId(), c: P.c, w: NIBS[P.w], p: [] }; sent = 0; P.strokes.set(st.s, st); P.mine.push(st.s);
+      add(e); timer = setInterval(flush, 80);
+    });
+    canvas.addEventListener("pointermove", e => { if (e.pointerId === id) { const all = e.getCoalescedEvents?.() || []; (all.length ? all : [e]).forEach(add); } });
+    canvas.addEventListener("lostpointercapture", e => { if (e.pointerId !== id) return; clearInterval(timer); flush(); id = null; st = null; phone.hold(false); if (P.mine.length === 1) phone.redraw(); });
+    phone.stream({ r: d.round, a: "want" });
+    return P;
+  }
+
+  addGame({
+    id: "draw",
+    name: "Draw together",
+    blurb: "Everyone draws on their phone and it all appears on the main screen, live.",
+
+    start: () => ({ phase: "setup", round: Date.now() % 1e9, mode: "shared", prompt: "" }),
+    resume(room) {
+      const s = room.state;
+      art.ready = vault.get("art").then(a => { if (a && a.round === s.round) { art.strokes = new Map(a.strokes); art.papers.clear(); host.draw(); } });
+    },
+    renamed(old, id) { for (const x of art.strokes.values()) if (x.by === old) x.by = id; if (art.papers.has(old)) { art.papers.set(id, art.papers.get(old)); art.papers.delete(old); } },
+
+    onStream(room, player, m) {
+      const s = room.state;
+      if (!m || m.r !== s.round || s.phase === "setup") return;
+      if (m.a === "want") { art.ready.then(() => room.cast(player.id, { r: s.round, all: [...art.strokes].filter(([, x]) => s.mode === "shared" || x.by === player.id).map(([k, x]) => ({ s: k, c: x.c, w: x.w, p: x.p, me: x.by === player.id })) })); return; }
+      if (s.phase !== "draw") return;
+      if (m.a === "add") {
+        const key = String(m.s).slice(0, 12), pts = Array.isArray(m.p) ? m.p.slice(0, 4000) : [];
+        if (!INKS[m.c] || !NIBS.includes(m.w) || pts.length % 2 || !pts.length || !pts.every(Number.isFinite)) return;
+        let x = art.strokes.get(key);
+        if (!x) { if (art.strokes.size > 6000) return; x = { by: player.id, c: m.c, w: m.w, p: [] }; art.strokes.set(key, x); }
+        if (x.by !== player.id || x.p.length > 20000) return;
+        const from = x.p.length / 2, clean = pts.map(v => Math.round(Math.max(-200, Math.min(1800, v))));
+        x.p.push(...clean);
+        paperFor(s, player.id).line(x, from);
+        movePen(room, player, clean[clean.length - 2], clean[clean.length - 1]);
+        share(room, player.id, { s: key, c: x.c, w: x.w, p: clean });
+      } else if (m.a === "del") {
+        const gone = (Array.isArray(m.k) ? m.k : []).filter(k => art.strokes.get(k)?.by === player.id);
+        if (!gone.length) return;
+        gone.forEach(k => art.strokes.delete(k));
+        repaint(s, player.id); share(room, player.id, { del: gone });
+      }
+      keep(s);
+    },
+
+    onCast(m, phone) {
+      const P = phone.local.pad;
+      if (!P || m.r !== P.round) return;
+      if (m.all) {
+        const own = P.strokes; P.strokes = new Map(m.all.map(x => [x.s, x]));
+        P.mine = [...m.all.filter(x => x.me).map(x => x.s), ...P.mine.filter(k => !P.strokes.has(k))];
+        own.forEach((x, k) => { const got = P.strokes.get(k); if (!got || got.p.length < x.p.length) P.strokes.set(k, x); });
+        P.paper.all(P.strokes.values());
+        if (P.mine.length) phone.redraw();
+        return;
+      }
+      for (const x of m.b || []) {
+        if (x.del) { x.del.forEach(k => P.strokes.delete(k)); P.paper.all(P.strokes.values()); continue; }
+        const st = P.strokes.get(x.s) || { s: x.s, c: x.c, w: x.w, p: [] }, from = st.p.length / 2;
+        P.strokes.set(x.s, st); st.p.push(...x.p); P.paper.line(st, from);
+      }
+    },
+
+    hostScreen(room) {
+      const s = room.state;
+      const setMode = mode => { s.mode = mode; room.changed(); };
+      if (s.phase === "setup") return h("main", { class: "stage" },
+        h("h1", { class: "title" }, "What should everyone draw?"),
+        h("div", { class: "row", style: "max-width:50rem;flex-wrap:nowrap" },
+          h("input", { type: "text", id: "prompt", maxlength: 80, placeholder: "Leave blank to draw anything", "aria-label": "What to draw", value: s.prompt, oninput: e => { s.prompt = e.target.value; } }),
+          h("button", { class: "btn small quiet", style: "flex:none", onclick: () => { const p = shuffle(PROMPTS).find(x => x !== s.prompt); s.prompt = p; document.getElementById("prompt").value = p; } }, "Surprise us")),
+        h("div", { style: "display:grid;gap:.7rem" },
+          h("label", { class: "choice" }, h("input", { type: "radio", name: "layout", checked: s.mode === "shared", onchange: () => setMode("shared") }), "One big picture. Everyone draws on the same page."),
+          h("label", { class: "choice" }, h("input", { type: "radio", name: "layout", checked: s.mode === "side", onchange: () => setMode("side") }), "Side by side. Everyone gets their own page.")),
+        h("div", { class: "row" }, h("button", { class: "btn", id: "go", "data-key": " ", onclick: () => begin(room, document.getElementById("prompt").value) }, "Start drawing", h("kbd", {}, "Space"))));
+
+      const n = room.players.length, cols = n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : n <= 8 ? 4 : 5, live = s.phase === "draw";
+      return h("main", { class: "stage tight" },
+        h("div", { class: "split" }, h("h1", { class: "title" }, s.prompt || "Draw anything"),
+          h("div", { class: "row" },
+            h("button", { class: "btn small", id: "go", "data-key": " ", onclick: () => { s.phase = live ? "done" : "draw"; room.changed(); } }, live ? "Pens down" : "Keep drawing", h("kbd", {}, "Space")),
+            h("button", { class: "btn small quiet", onclick: () => savePicture(room) }, "Save picture"),
+            live ? h("button", { class: "btn small quiet", onclick: () => ask("Wipe everyone's drawing and start again?", "Start again", () => begin(room, s.prompt)) }, "Start again")
+              : h("button", { class: "btn small quiet", onclick: () => { s.phase = "setup"; s.prompt = ""; room.changed(); } }, "New drawing"))),
+        s.mode === "shared" ? (() => { const page = paperFor(s).canvas; return h("div", { class: "sheet" }, page, [...art.pens.values()].map(p => p.el)); })()
+          : h("div", { class: "panels", style: `--cols:${cols};--rows:${Math.ceil(n / cols) || 1}` }, room.players.map(p => h("figure", { colour: p.colour }, paperFor(s, p.id).canvas, h("figcaption", {}, p.name)))));
+    },
+
+    phoneData: room => ({ phase: room.state.phase, round: room.state.round, mode: room.state.mode, prompt: room.state.phase === "setup" ? "" : room.state.prompt }),
+
+    phoneScreen(d, phone) {
+      if (d.phase === "setup") return h("div", { class: "mid" }, h("h1", { class: "big" }, "Draw together"), h("p", {}, "Wait for the host to choose what to draw."));
+      const P = pad(d, phone), L = phone.local;
+      if (d.phase === "done") return h("div", { class: "mid" }, h("h1", { class: "big", role: "status" }, "Pens down"), h("p", {}, "Look at the main screen."));
+      const erase = keys => { keys.forEach(k => P.strokes.delete(k)); P.mine = P.mine.filter(k => !keys.includes(k)); P.paper.all(P.strokes.values()); phone.stream({ r: P.round, a: "del", k: keys }); phone.redraw(); };
+      return h("div", { class: "pad", style: "--ratio:" + WIDE / TALL[d.mode] },
+        h("p", { style: "font-weight:800;text-align:center", class: "hint" }, d.prompt || "Draw anything"),
+        P.paper.canvas,
+        h("div", { class: "tools" },
+          INKS.map((c, i) => h("button", { class: "ink", id: "ink-" + i, style: "--i:" + c, "aria-label": INK_NAMES[i], "aria-pressed": String(P.c === i), onclick: () => { P.c = L.ink = i; phone.redraw(); } })),
+          NIBS.map((w, i) => h("button", { class: "nib", id: "nib-" + i, "aria-label": ["Thin", "Medium", "Thick"][i] + " pen", "aria-pressed": String(P.w === i), onclick: () => { P.w = L.nib = i; phone.redraw(); } }, h("i", { style: `width:${[6, 12, 22][i]}px;height:${[6, 12, 22][i]}px` }))),
+          h("button", { class: "btn small quiet", id: "undo", disabled: !P.mine.length, onclick: () => erase(P.mine.slice(-1)) }, "Undo"),
+          h("button", { class: "btn small quiet", id: "wipe", disabled: !P.mine.length, onclick: () => erase([...P.mine]) }, "Clear mine")),
+        d.mode === "shared" && h("p", { class: "dim hint", style: "text-align:center;font-size:.95rem" }, "Turn your phone sideways for a bigger page."));
     },
   });
 }
