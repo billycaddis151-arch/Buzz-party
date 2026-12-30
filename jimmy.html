@@ -90,6 +90,13 @@ dialog { border: 4px solid var(--k); border-radius: 14px; padding: 22px; width: 
 .hub.punish, .hub.doom { background: #b8a4ff; } .hub .words { font-size: calc(var(--u) * 2.5); line-height: 1.24; font-weight: 700; } .hub.extra .clock { min-width: calc(var(--u) * 16); } .hub.extra .clock b { font-size: calc(var(--u) * 3.6); }
 .tile.used { background: #4a2a6b; color: #ffd3ea; } .tile.used b { color: #ff9ed2; } .col { position: relative; } .held { position: absolute; right: calc(var(--u) * -.55); top: calc(var(--u) * -1.9); font-style: normal; background: #ffd84a; color: var(--k); border: calc(var(--u) * .25) solid var(--k); border-radius: calc(var(--u) * .4); font-weight: 900; font-size: calc(var(--u) * 1.4); line-height: 1; padding: .35em .4em; transform: rotate(8deg); } .toolbar .cards { background: #ffd84a; border: calc(var(--u) * .2) solid var(--k); border-radius: calc(var(--u) * .4); font-weight: 700; padding: .1em .5em; } .still { font-size: calc(var(--u) * 1.7); font-weight: 600; line-height: 1.25; }
 .tiles.fines { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 1fr); } .fines .tile small { margin-top: .2em; font-size: .92em; line-height: 1.2; } .leverbox { display: grid; justify-items: center; gap: 12px; width: 100%; }
+.lineup { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * 51); background: #e9e4d8; border-right: calc(var(--u) * .7) solid var(--k); overflow: hidden; } .wall { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-evenly; } .wall i { font-style: normal; font-weight: 700; font-size: calc(var(--u) * 1.5); color: #a59d8b; border-top: calc(var(--u) * .2) solid #cfc7b4; padding-left: calc(var(--u) * .8); line-height: 1.2; }
+.suspects { position: absolute; inset: calc(var(--u) * 1) calc(var(--u) * 1) calc(var(--u) * 1.4) calc(var(--u) * 3.4); display: flex; flex-wrap: wrap; justify-content: center; align-content: space-evenly; } .suspect { width: calc(100% / var(--n)); display: flex; flex-direction: column; align-items: center; } .suspect .pawn { height: calc(var(--u) * 21.5); max-width: 100%; margin: 0; overflow: visible; } .suspect span { background: var(--k); color: var(--w); border: calc(var(--u) * .3) solid var(--k); border-bottom-color: var(--c); border-bottom-width: calc(var(--u) * .7); min-width: calc(var(--u) * 9); max-width: 96%; padding: .15em .5em; text-align: center; } .suspect b { display: block; font-size: calc(var(--u) * 1.8); font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .suspect small { display: block; font-size: calc(var(--u) * 1.2); opacity: .8; line-height: 1.2; white-space: nowrap; } .suspect.away { opacity: .45; } .suspect.arrive .pawn { animation: arrive .7s cubic-bezier(.3, 1.5, .5, 1); } @keyframes arrive { from { transform: translateY(40%) scale(.6, .2); } }
+.maker { flex: 1; display: grid; align-content: start; justify-items: center; gap: 10px; padding: 12px 12px 18px; text-align: center; } .maker h1 { font-size: 27px; } .maker > .btn { width: 100%; } .fits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; width: 100%; } .fits button { background: #fff7d6; border: 3px solid var(--k); border-radius: 10px; padding: 3px 0 0; overflow: hidden; line-height: 0; } .fits button[aria-pressed=true] { background: var(--w); outline: 4px solid var(--b); outline-offset: 0; } .fits svg { width: 100%; height: 106px; }
+.headpad { --s: min(52vw, 25.5vh); position: relative; width: var(--s); height: var(--s); margin-top: calc(var(--s) * .88); } .headpad video { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 4px var(--k); transform: scaleX(-1); background: var(--k); display: block; } .headpad.live { --s: min(62vw, 33vh); } .headpad canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 4px var(--k); touch-action: none; display: block; } .headpad .padhat { position: absolute; left: -33.333%; top: -98.148%; width: 166.667%; height: 198.148%; pointer-events: none; overflow: visible; }
+.maker .ink { width: 30px; height: 30px; } .maker .nib { width: 38px; height: 38px; padding: 0; } .skins span { align-self: center; font-weight: 700; margin-right: 2px; } .you svg { height: min(300px, 38vh); }
+.culprit .pawn { height: calc(var(--u) * 12); margin: calc(var(--u) * .8) 0 0; } .duo .culprit .pawn { height: calc(var(--u) * 26); } .lobby .note { font-size: calc(var(--u) * 1.6); }
+@media (max-height: 720px) { .phone .maker { gap: 6px; padding: 6px 10px 10px; } .maker h1 { font-size: 21px; } .maker .tools { gap: 5px; } .maker .ink { width: 26px; height: 26px; } .maker .nib { width: 31px; height: 31px; } .maker .btn.small { padding: .2em .6em; font-size: 14px; } .maker > .btn { padding: .42em 1em; } .headpad { --s: min(46vw, 24vh); } .headpad.live { --s: min(56vw, 30vh); } .fits svg { height: 84px; } }
 
 </style>
 </head>
@@ -104,7 +111,7 @@ dialog { border: 4px solid var(--k); border-radius: 14px; padding: 22px; width: 
 <!-- Settings -->
 <script>
 const SETTINGS = {
-  version: 3,             // go up by 1 with every change: phones with an older copy then update themselves
+  version: 4,             // go up by 1 with every change: phones with an older copy then update themselves
   name: "The Wheel of Jimmy",
   birthday: "Jimmy",
   birthdayIs: "he",       // he, she or they. The set-up page can change both of these
@@ -149,17 +156,19 @@ const D2R = Math.PI / 180;
 const FIG0 = { x: 800, y: 790, s: 1.5, o: 1, la: 14, le: 6, ra: 14, re: 6, ll: 4, lk: 0, rl: 4, rk: 0, lean: 0, tilt: 0, hl: 0, m: 0, ex: 0, wrap: 0, sx: 1, rot: 0 };
 const MOUTHS = ['M-13 14H13', 'M-16 8Q0 28 16 8', 'M-8 15a8 10 0 1 0 16 0a8 10 0 1 0 -16 0', 'M-14 20Q0 6 14 20'];
 
-function figure({ c = C.r, hat = C.b, photo = '', crown = false, tie = C.k, bare = false, shades = false } = {}) {
+function figure({ c = C.r, hat = C.b, photo = '', crown = false, tie = C.k, bare = false, shades = false, fit = '', bag = false, badge = false, skin = C.skin } = {}) {
+  const wear = OUTFITS[fit]; bare = bare || !!wear && !wear.hat && !crown;
   const line = { fill: 'none', stroke: c, 'stroke-width': 17, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
   const leg = () => s('path', { ...line, stroke: C.k, 'stroke-width': 18 });
   const L = leg(), R = leg();
   const shoeL = s('ellipse', { rx: 21, ry: 10, fill: C.k }), shoeR = shoeL.cloneNode();
   const aL = s('path', line), aR = s('path', line);
-  const hL = s('circle', { r: 11, fill: C.skin, stroke: C.k, 'stroke-width': 3 }), hR = hL.cloneNode();
+  const hL = s('circle', { r: 11, fill: skin, stroke: C.k, 'stroke-width': 3 }), hR = hL.cloneNode();
   const mouth = s('path', { fill: 'none', stroke: C.k, 'stroke-width': 5, 'stroke-linecap': 'round', d: MOUTHS[0] });
   const eyes = s('g', { fill: C.k }, s('circle', { cx: -14, cy: -6, r: 5 }), s('circle', { cx: 14, cy: -6, r: 5 }));
   const hatG = s('g');
   if (crown) hatG.append(s('path', { d: 'M-38 -30L-46 -78L-20 -56L0 -90L20 -56L46 -78L38 -30Z', fill: C.y, stroke: C.k, 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+  else if (wear?.hat) hatG.append(...wear.hat());
   else hatG.append(
     s('path', { d: 'M-30 -32L2 -112L32 -32Q0 -44 -30 -32Z', fill: hat, stroke: C.k, 'stroke-width': 4, 'stroke-linejoin': 'round' }),
     s('path', { d: 'M-19 -60L21 -58M-10 -82L12 -82', stroke: C.w, 'stroke-width': 7 }),
@@ -171,17 +180,18 @@ function figure({ c = C.r, hat = C.b, photo = '', crown = false, tie = C.k, bare
       s('image', { href: photo, x: -54, y: -64, width: 108, height: 108, preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#${id})` }),
       s('circle', { r: 54, cy: -10, fill: 'none', stroke: C.k, 'stroke-width': 5 }));
     hatG.setAttribute('transform', 'translate(0,-24)');
-  } else face.append(s('circle', { r: 42, fill: C.skin, stroke: C.k, 'stroke-width': 5 }), eyes, mouth);
+  } else face.append(s('circle', { r: 42, fill: skin, stroke: C.k, 'stroke-width': 5 }), eyes, mouth);
   if (shades) face.append(s('path', { d: photo ? 'M-44 -22H44V-14H36Q34 6 18 6Q4 6 2 -12H-2Q-4 6 -18 6Q-34 6 -36 -14H-44Z' : 'M-42 -14H42V-8H32Q30 6 17 6Q5 6 3 -6H-3Q-5 6 -17 6Q-30 6 -32 -8H-42Z', fill: C.k }));
   const hatWrap = s('g', {}, bare ? null : hatG);
-  const head = s('g', {}, face, hatWrap);
+  const head = bag ? s('g', {}, s('path', { d: 'M-48 -72L-36 -84L-22 -74L-4 -86L14 -74L32 -86L48 -72L52 44Q0 54 -52 44Z', fill: '#d9a866', stroke: C.k, 'stroke-width': 5, 'stroke-linejoin': 'round' }), s('path', { d: 'M-34 -70L-38 40M36 -70L41 40', fill: 'none', stroke: '#b98a4c', 'stroke-width': 4 }), s('ellipse', { cx: -17, cy: -14, rx: 9, ry: 11, fill: C.k }), s('ellipse', { cx: 19, cy: -14, rx: 9, ry: 11, fill: C.k })) : s('g', {}, face, hatWrap);
   const coat = s('path', { d: 'M-30 -208Q0 -222 30 -208L48 -84Q0 -72 -48 -84Z', fill: c, stroke: C.k, 'stroke-width': 5, 'stroke-linejoin': 'round' });
   const tieE = s('path', { d: 'M-7 -212H7L4 -198L10 -150L0 -138L-10 -150L-4 -198Z', fill: tie });
   const wraps = s('g');
   for (let i = 0; i < 9; i++) wraps.append(s('path', { d: `M${-40 - i} ${-206 + i * 15}Q0 ${-196 + i * 15 + (i % 2 ? 9 : -9)} ${40 + i} ${-206 + i * 15}`, stroke: C.w, 'stroke-width': 17, fill: 'none', 'stroke-linecap': 'round' }));
   const outline = p => s('path', { fill: 'none', stroke: C.k, 'stroke-width': 25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
   const oL = outline(), oR = outline();
-  const body = s('g', {}, oL, oR, coat, tieE, wraps, aL, aR, hL, hR, head);
+  const rosette = badge ? s('g', { transform: 'translate(21,-160)' }, s('path', { d: 'M-7 6L-10 32L0 25L9 32L7 6Z', fill: C.r, stroke: C.k, 'stroke-width': 3, 'stroke-linejoin': 'round' }), s('circle', { r: 14, fill: C.y, stroke: C.k, 'stroke-width': 4 }), s('path', { d: 'M0 -8L2.4 -2.6L8 -2.4L3.6 1.4L5 7L0 4L-5 7L-3.6 1.4L-8 -2.4L-2.4 -2.6Z', fill: C.r })) : null;
+  const body = s('g', {}, wear?.back?.() || [], oL, oR, coat, wear?.over ? wear.over() : tieE, wraps, aL, aR, hL, hR, rosette, head);
   const el = s('g', {}, L, R, shoeL, shoeR, body);
   let lastM = -1;
   const limb = (x, y, sign, a, e, l1, l2) => {
@@ -467,7 +477,27 @@ Object.assign(SCENES, {
   host: x => ({ bg: C.t, floor: C.k, a: [P('burst', { c: C.y }, 50, at({ x: 800, y: 420 }), [1, { r: 360 }]), F({ c: C.k, hat: C.r, tie: C.y, photo: x.host }, 2, at({ x: 560, s: 1.75, ra: 110, re: 0, m: 1 }), [.5, { ra: 122, tilt: 5 }], [1, { ra: 110, tilt: 0 }]), P('sign', { t: 'MY IDEA', w: 520, h: 190, size: 110, fill: C.y }, 2, at({ x: 1080, y: 300, r: -4 }), [.5, { r: 4 }], [1, { r: -4 }]), extra(1340, 1, 2.6, at({ s: 1.25, m: 3, ex: -8 }), ...bob(7))] }),
 });
 SCENES.quizz = SCENES.quiz;
-return { C, s, figure, prop, F, P, at, playScene, SCENES };
+
+/* ---------- What the players can wear. The shirt and sleeves stay in their own colour, so you can always tell who's who ----------
+   hat: sits on the head, whose top edge is around y -30. over: in front of the shirt, instead of the tie. back: behind everything. */
+const W5 = { ...K, 'stroke-width': 5 };
+const robe = c => [s('path', { d: 'M-30 -208L-9 -150L-12 -80Q-32 -78 -48 -84Z', fill: c, ...W5 }), s('path', { d: 'M30 -208L9 -150L12 -80Q32 -78 48 -84Z', fill: c, ...W5 })];
+const OUTFITS = {
+  party: { name: 'Party guest. Nobody checked the list.', hat: () => [s('path', { d: 'M-30 -32L2 -112L32 -32Q0 -44 -30 -32Z', fill: C.b, ...W5 }), s('path', { d: 'M-19 -60L21 -58M-10 -82L12 -82', stroke: C.w, 'stroke-width': 7 }), s('circle', { cx: 2, cy: -114, r: 11, fill: C.w, ...W5 })] },
+  cone: { name: 'Found it on the way here.', hat: () => [s('g', { transform: 'rotate(-7)' }, s('path', { d: 'M-27 -40L-9 -128Q0 -134 9 -128L27 -40Z', fill: '#ff7a1a', ...W5 }), s('path', { d: 'M-21.5 -66L-16.5 -91H16.5L21.5 -66Z', fill: C.w }), s('rect', { x: -48, y: -44, width: 96, height: 16, rx: 5, fill: '#ff7a1a', ...W5 }))] },
+  cowboy: { name: 'Cowboy. Allergic to horses.', hat: () => [s('path', { d: 'M-39 -28Q-42 -88 -20 -90Q0 -76 20 -90Q42 -88 39 -28Z', fill: C.tan, ...W5 }), s('path', { d: 'M-39 -42Q0 -30 39 -42', fill: 'none', stroke: C.r, 'stroke-width': 9 }), s('path', { d: 'M-82 -54Q-62 -28 0 -28Q62 -28 82 -54Q74 -14 0 -12Q-74 -14 -82 -54Z', fill: C.tan, ...W5 })], over: () => [s('path', { d: 'M-29 -209Q0 -192 29 -209L3 -166Z', fill: C.r, ...W5 }), s('path', { d: 'M-46 -99Q0 -88 46 -99', fill: 'none', stroke: '#6b4220', 'stroke-width': 12 }), s('rect', { x: -11, y: -101, width: 22, height: 17, rx: 4, fill: C.y, ...thin })] },
+  chef: { name: 'Chef. Mostly toast.', hat: () => [s('path', { d: 'M-33 -46C-70 -58 -58 -106 -25 -96C-15 -120 18 -120 27 -97C60 -106 69 -58 33 -46Z', fill: C.w, ...W5 }), s('rect', { x: -35, y: -54, width: 70, height: 27, rx: 4, fill: C.w, ...W5 })], over: () => [s('path', { d: 'M-20 -204V-178M20 -204V-178', stroke: C.w, 'stroke-width': 7 }), s('path', { d: 'M-22 -182H22L27 -150Q42 -140 43 -88Q0 -76 -43 -88Q-42 -140 -27 -150Z', fill: C.w, ...W5 }), s('path', { d: 'M-18 -122H18V-104Q0 -96 -18 -104Z', fill: 'none', ...thin })] },
+  royal: { name: 'Royalty, by a technicality.', hat: () => [s('path', { d: 'M-40 -30L-48 -80L-21 -57L0 -92L21 -57L48 -80L40 -30Z', fill: C.y, ...W5 }), s('circle', { cx: 0, cy: -46, r: 6, fill: C.r, ...thin })], back: () => [s('path', { d: 'M-32 -206Q-86 -120 -72 -52Q0 -34 72 -52Q86 -120 32 -206Z', fill: C.r, ...W5 })], over: () => [s('path', { d: 'M-37 -212Q0 -190 37 -212L41 -190Q0 -160 -41 -190Z', fill: C.w, ...W5 }), [[-24, -194], [-8, -186], [9, -185], [25, -194]].map(([cx, cy]) => s('ellipse', { cx, cy, rx: 2.6, ry: 5, fill: C.k }))] },
+  pirate: { name: 'Pirate. Gets seasick.', hat: () => [s('path', { d: 'M-70 -30Q-70 -84 0 -92Q70 -84 70 -30Q0 -56 -70 -30Z', fill: C.k, stroke: C.k, 'stroke-width': 5 }), s('path', { d: 'M-62 -39Q0 -64 62 -39', fill: 'none', stroke: C.y, 'stroke-width': 5 }), s('path', { d: 'M-15 -64L15 -76M15 -64L-15 -76', stroke: C.w, 'stroke-width': 5, 'stroke-linecap': 'round' }), s('circle', { cx: 0, cy: -73, r: 9, fill: C.w }), s('circle', { cx: -3.4, cy: -74, r: 2, fill: C.k }), s('circle', { cx: 3.4, cy: -74, r: 2, fill: C.k })], over: () => [s('path', { d: 'M-27 -207L41 -97', stroke: C.k, 'stroke-width': 12 }), s('path', { d: 'M-46 -99Q0 -88 46 -99', fill: 'none', stroke: C.k, 'stroke-width': 13 }), s('rect', { x: -12, y: -103, width: 24, height: 19, rx: 3, fill: C.y, ...thin })] },
+  wizard: { name: 'Wizard, unlicensed.', hat: () => [s('path', { d: 'M-38 -32L-9 -108Q6 -140 40 -130Q24 -118 24 -100L38 -32Z', fill: C.v, ...W5 }), s('ellipse', { cx: 0, cy: -31, rx: 66, ry: 11, fill: C.v, ...W5 }), [[-7, -58, 9], [13, -84, 7], [8, -108, 5]].map(([x, y, r]) => s('path', { d: `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z`, fill: C.y }))], back: () => [s('path', { d: 'M-32 -206Q-80 -120 -66 -46Q0 -30 66 -46Q80 -120 32 -206Z', fill: C.v, ...W5 })], over: () => [s('path', { d: 'M-31 -210Q0 -190 31 -210', fill: 'none', stroke: C.v, 'stroke-width': 12 }), s('circle', { cx: 0, cy: -196, r: 8, fill: C.y, ...thin })] },
+  viking: { name: 'Viking. Here for the snacks.', hat: () => [s('path', { d: 'M-36 -56Q-80 -56 -80 -112Q-62 -80 -30 -78Z', fill: '#f3e6c8', ...W5 }), s('path', { d: 'M36 -56Q80 -56 80 -112Q62 -80 30 -78Z', fill: '#f3e6c8', ...W5 }), s('path', { d: 'M-41 -28Q-43 -88 0 -90Q43 -88 41 -28Z', fill: '#c3c8dc', ...W5 }), s('path', { d: 'M-41 -36H41M0 -88V-36', stroke: '#8a90ad', 'stroke-width': 9 })], over: () => [s('path', { d: 'M-40 -208Q0 -226 40 -208L49 -176L34 -184L25 -166L10 -182L0 -164L-11 -182L-25 -166L-34 -184L-49 -176Z', fill: '#8a5a34', ...W5 }), s('path', { d: 'M-46 -99Q0 -88 46 -99', fill: 'none', stroke: '#6b4220', 'stroke-width': 11 })] },
+  shower: { name: "Wasn't expecting company.", hat: () => [s('path', { d: 'M-41 -26Q-66 -70 -24 -92Q6 -114 36 -88Q62 -64 41 -26Q0 -44 -41 -26Z', fill: C.w, ...W5 }), s('path', { d: 'M-36 -44Q-10 -84 34 -84M-14 -40Q10 -66 44 -62', fill: 'none', stroke: '#c9cede', 'stroke-width': 5, 'stroke-linecap': 'round' })], over: () => [...robe(C.w), s('path', { d: 'M-46 -128Q0 -118 46 -128', fill: 'none', ...W5, 'stroke-width': 17 }), s('path', { d: 'M-46 -128Q0 -118 46 -128M-4 -122L-14 -92M4 -122L12 -90', fill: 'none', stroke: C.w, 'stroke-width': 9, 'stroke-linecap': 'round' })] },
+  fancy: { name: 'Overdressed, again.', hat: () => [s('path', { d: 'M-33 -36L-37 -116Q0 -124 37 -116L33 -36Z', fill: C.k, stroke: C.k, 'stroke-width': 5, 'stroke-linejoin': 'round' }), s('path', { d: 'M-34 -50H34', stroke: C.r, 'stroke-width': 12 }), s('rect', { x: -56, y: -42, width: 112, height: 13, rx: 6, fill: C.k })], over: () => [...robe(C.k), s('path', { d: 'M0 -197L-22 -210V-184ZM0 -197L22 -210V-184Z', fill: C.r, ...W5 }), s('circle', { cx: 0, cy: -197, r: 5, fill: C.r, ...thin })] },
+  safety: { name: 'Health and safety. Sorry.', hat: () => [s('path', { d: 'M-43 -32Q-45 -86 0 -88Q45 -86 43 -32Z', fill: C.y, ...W5 }), s('path', { d: 'M-12 -87V-36M12 -87V-36', stroke: '#d99f0c', 'stroke-width': 5 }), s('rect', { x: -58, y: -40, width: 116, height: 13, rx: 6, fill: C.y, ...W5 })], over: () => [...robe('#ff7a1a'), s('path', { d: 'M-42 -126L-11 -122M42 -126L11 -122M-45 -104L-12 -100M45 -104L12 -100', stroke: '#fff27a', 'stroke-width': 9 })] },
+  none: { name: 'Came as you are. Brave.' },
+};
+const hat = fit => s('svg', { viewBox: '-90 -170 180 214', class: 'padhat', 'aria-hidden': 'true' }, s('g', { transform: 'translate(0,-24)' }, OUTFITS[fit]?.hat?.() || []));      // to lay over a square drawing of a head, which fills -54 to 54 across and -64 to 44 down
+return { C, s, figure, prop, F, P, at, playScene, SCENES, OUTFITS, hat };
 })();
 
 </script>
@@ -735,7 +765,7 @@ const host = {
       starName: () => room.players.find(p => p.star)?.name || Pack.data.star || "the birthday person",
       driver: () => room.player(room.spinner) || null,                                       // whoever spun the wheel
       form: p => (p && (Pack.data.people.find(x => x.id === p.who) || Pack.person(p.name))) || null,   // what this player wrote on the form
-      face: p => room.form(p)?.face?.big || "",
+      face: p => p?.look?.face || "",                                                         // their character's face, drawn or photographed on their phone. Never the one from the form: that would give away the close-up game
       addPoints(id, n) { const p = room.player(id); if (p) p.score += n; },
       grace: () => Math.min(1200, Math.max(250, 150 + Math.max(0, ...room.online().map(p => host.links.get(p.id)?.trip || 0)))),
       changed: () => host.changed(),
@@ -867,7 +897,7 @@ const host = {
       const twin = room.players.find(x => x.name.toLowerCase() === name.toLowerCase());
       if (twin && twin.online && !twin.bot) { send(conn, { t: "no", why: "Someone here is already called " + name + ". If that was you, wait a few seconds and try again." }); return null; }
       if (twin) {                                             // same person, new tab: hand their seat back
-        const old = twin.id; twin.id = id; p = twin; if (p.bot) { delete p.bot; Pals.jobs.delete(old); }
+        const old = twin.id; twin.id = id; p = twin; if (p.bot) { delete p.bot; delete p.look; Pals.jobs.delete(old); }
         const swap = x => JSON.parse(JSON.stringify(x ?? null).split(JSON.stringify(old)).join(JSON.stringify(id)));
         if (room.state) room.state = swap(room.state); room.teams = swap(room.teams); if (room.spinner === old) room.spinner = id;
         this.game?.renamed?.(old, id);
@@ -925,7 +955,7 @@ const host = {
     return (order.find(p => p.online) || on[0]).id;
   },
   toWheel(advance) {
-    const r = this.room; if (advance || !r.player(r.spinner)?.online) r.spinner = !r.spinner && r.star()?.online ? r.star().id : this.nextSpinner();
+    const r = this.room; if (r.hub.swap) Looks.reveal(r); if (advance || !r.player(r.spinner)?.online) r.spinner = !r.spinner && r.star()?.online ? r.star().id : this.nextSpinner();
     r.hub = { ...r.hub, at: "wheel", pick: null, spin: null, fspin: null, prize: null, doom: null, fresh: [] }; if (advance) Extras.age(r); if (advance || !r.hub.cards) Extras.deal(r, r.hub.cards ? 1 : 3); this.changed();
   },
   spin(force = .6) {
@@ -951,6 +981,7 @@ const host = {
     const r = this.room;
     if (m.a === "spin" && (p.id === r.spinner || p.host && r.driver()?.bot)) { const v = Math.max(0, Math.min(1, +m.v || 0)); r.hub.at === "punish" ? Extras.spin(r, v) : this.spin(v); }
     if (m.a === "prize" && (p.id === r.spinner || p.host && r.driver()?.bot)) Extras.pick(r, m.v); if (m.a === "use" && p.id === r.spinner) Extras.use(r, m.v);
+    if (m.a === "look") { Looks.take(r, p, m.v || {}, !!this.links.get(p.id)?.conn.viaRelay); this.changed(); } if (m.a === "face") { Looks.drew(r, p, m.v || {}); this.changed(); }
     if (m.a === "who" && !p.who) { const x = Pack.data.people.find(q => q.name === m.v); if (x && !r.players.some(q => q.who === x.id)) { p.who = x.id; this.changed(); } else if (m.v === "") { p.who = "none"; this.changed(); } }
   },
   /* ----- Films ----- */
@@ -992,7 +1023,7 @@ const host = {
     const r = this.room, d = r.driver(), rank = [...r.players].sort((a, b) => b.score - a.score).findIndex(x => x.score === p.score) + 1;
     if (r.film) return { at: "film" };
     const free = p.who ? [] : Pack.data.people.filter(x => !r.players.some(q => q.who === x.id)).map(x => x.name);
-    return { at: r.hub.at, me: p.id === r.spinner || !!(d?.bot && p.host), instead: d?.bot ? d.name : "", spinner: d?.name || "", spinning: !!(r.hub.spin || r.hub.fspin), x: Extras.view(r, p), held: p.held || [], pick: r.hub.at === "landed" && findGame(r.hub.pick) ? title(findGame(r.hub.pick)) : "", rank: r.players.some(x => x.score) ? rank : 0, of: r.players.length,
+    return { at: r.hub.at, me: p.id === r.spinner || !!(d?.bot && p.host), instead: d?.bot ? d.name : "", spinner: d?.name || "", spinning: !!(r.hub.spin || r.hub.fspin), x: Extras.view(r, p), held: p.held || [], look: Looks.view(r, p), pick: r.hub.at === "landed" && findGame(r.hub.pick) ? title(findGame(r.hub.pick)) : "", rank: r.players.some(x => x.score) ? rank : 0, of: r.players.length,
       who: free.length ? free : undefined };
   },
 
@@ -1084,6 +1115,110 @@ function whole(bag, msg) {                              // gives back a complete
 function ask(text, yes, fn) {
   openDialog(h("p", {}, text), h("div", { class: "row" }, h("button", { class: "btn small", onclick: () => { closeDialog(); fn(); } }, yes), h("button", { class: "btn small quiet", onclick: closeDialog }, "Cancel")));
 }
+/* ---------- Characters: an outfit, and a face drawn on a phone ----------
+   A phone sends its own look whenever it changes. The main screen turns the strokes into a picture and puts it on the character's head. */
+const FITS = Object.keys(Art.OUTFITS), SKINS = ["#f6c9a0", "#ffe3c9", "#e2a677", "#c98d62", "#8d5a3a", "#5c3a28", "#8fd07a", "#a9c9ff"], SKIN_NAMES = ["Peach", "Pale", "Tan", "Bronze", "Brown", "Dark brown", "Green", "Blue"], FACE_NIBS = [34, 74, 150];
+function facePaper(size) {                                    // a square of skin with ink on it. Strokes are in the same 1600-wide units as every other drawing
+  const canvas = h("canvas", { class: "facepaper", width: size, height: size }), x = canvas.getContext("2d"), k = size / WIDE; x.lineCap = x.lineJoin = "round";
+  const line = (st, from = 0) => { const p = st.p, i = Math.max(0, from - 1) * 2; if (p.length < 2) return; x.setTransform(k, 0, 0, k, 0, 0); x.strokeStyle = INKS[st.c]; x.lineWidth = FACE_NIBS[st.w]; x.beginPath(); x.moveTo(p[i], p[i + 1]); x.lineTo(p[i] + .5, p[i + 1]); for (let j = i + 2; j < p.length; j += 2) x.lineTo(p[j], p[j + 1]); x.stroke(); };
+  return { canvas, line, all(skin, ink, photo) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = SKINS[skin] || SKINS[0]; x.fillRect(0, 0, size, size); if (photo) x.drawImage(photo, 0, 0, size, size); ink.forEach(s => line(s)); return canvas; } };
+}
+
+/* ----- On the main screen ----- */
+const Looks = {
+  picture(skin, ink) {                                        // "" if nobody has drawn anything
+    let left = 9000; const good = (Array.isArray(ink) ? ink : []).slice(0, 200).filter(s => s && INKS[s.c] && FACE_NIBS[s.w] && Array.isArray(s.p) && s.p.length > 1 && s.p.length % 2 === 0 && (left -= s.p.length / 2) > 0 && s.p.every(Number.isFinite));
+    return good.length ? facePaper(230).all(+skin || 0, good).toDataURL("image/jpeg", .86) : "";
+  },
+  put(p, face, by, skin, real) { const L = p.look ||= { fit: "party" }; L.face = face; L.real = !!real; L.skin = face ? +skin || 0 : 0; L.by = face ? by : ""; L.v = (L.v || 0) + 1; },
+  take(room, p, v, relayed) {                                 // somebody's own outfit and face. Photos never come through the public relays
+    if (v.auto && p.look) return; const first = !p.look, L = p.look ||= { fit: "party" }; if (FITS.includes(v.fit)) L.fit = v.fit; L.v = (L.v || 0) + 1;
+    if (!L.by || L.by === p.id) { if (v.ink) this.put(p, this.picture(v.skin, v.ink), p.id, v.skin); else if (!relayed && typeof v.pic === "string" && v.pic.length < 150000 && /^data:image\/jpeg;base64,[\w+/=]+$/.test(v.pic)) this.put(p, v.pic, p.id, 0, true); } if (first) { sound.pop(3); sound.clap(.5); }
+  },
+  /* Everybody draws somebody else. Heads stay in bags until the last one's finished. */
+  real: room => room.online().filter(p => !p.bot),
+  swap(room) { const on = shuffle(this.real(room).map(p => p.id)); if (on.length < 2) return; room.hub.swap = { to: Object.fromEntries(on.map((id, i) => [id, on[(i + 1) % on.length]])), done: [], faces: {} }; sound.open(); host.changed(); },
+  drew(room, p, v) {
+    const S = room.hub.swap; if (!S?.to[p.id] || S.done.includes(p.id)) return; S.faces[p.id] = { face: this.picture(v.skin, v.ink), skin: v.skin }; S.done.push(p.id); sound.pop(S.done.length); if (Object.keys(S.to).every(id => S.done.includes(id) || !room.player(id)?.online)) this.reveal(room);
+  },
+  reveal(room) { const S = room.hub.swap; if (!S) return; room.hub.swap = null; for (const [by, to] of Object.entries(S.to)) { const p = room.player(to); if (p && S.faces[by]?.face) this.put(p, S.faces[by].face, by, S.faces[by].skin); } room.hub.shown = newId(); sound.gong(); sound.clap(2); host.changed(); },
+  bagged(room, p) { const S = room.hub.swap, by = S && Object.keys(S.to).find(x => S.to[x] === p.id); return by ? S.done.includes(by) || !!room.player(by)?.online : !p.look && !p.bot && p.online; },
+  view(room, p) { const S = room.hub.swap, to = S && room.player(S.to[p.id]), by = p.look?.by && p.look.by !== p.id ? room.player(p.look.by)?.name || "Somebody" : ""; return { has: !!p.look, by, swap: to ? { name: to.name, star: !!to.star, done: S.done.includes(p.id) } : undefined }; },
+  // The left of the lobby: everybody who's turned up, against the wall.
+  lineup(room) {
+    const S = room.hub.swap, ps = room.players, per = ps.length < 5 ? Math.max(3, ps.length) : Math.ceil(ps.length / 2);
+    return h("div", { class: "lineup", "data-local": true, style: "--n:" + per }, h("div", { class: "wall" }, [190, 180, 170, 160, 150, 140].map(n => h("i", {}, n))), h("div", { class: "suspects" }, ps.map(p => {
+      const bag = this.bagged(room, p), artist = S && Object.keys(S.to).find(by => S.to[by] === p.id), note = bag && artist ? S.done.includes(artist) ? "Drawn. Sorry." : "Being drawn" : bag ? "Getting dressed" : [p.star && "birthday", p.host && "host"].filter(Boolean).join(", ") || (p.bot ? "pretend" : "");
+      return h("button", { class: "suspect" + (p.online ? "" : " away") + " " + once("sus" + p.id + bag + (room.hub.shown || ""), bag ? "" : "arrive"), onclick: () => host.personDialog(p.id) }, pawn(room, p, bag ? "bag" : ""), h("span", { style: "--c:" + p.colour }, h("b", {}, p.name), h("small", {}, note || " ")));
+    })));
+  },
+};
+
+/* ----- On a phone ----- */
+const Maker = {
+  pads: new Map(), later: null,
+  tell(ph) { store.set("jw-look", ph.mine); clearTimeout(this.later); this.later = setTimeout(() => this.send(ph), 250); },
+  send(ph, auto) {                                            // strokes if it's drawn, or a small picture if there's a photo underneath
+    const L = ph.mine, b = L && this.base(ph, L); if (!L) return; if (L.photo && !b) return void setTimeout(() => this.send(ph, auto), 200);
+    ph.hub("look", { fit: L.fit, skin: L.skin, auto: auto || undefined, ...(!L.photo ? { ink: L.ink } : ph.conn?.viaRelay ? {} : { pic: facePaper(250).all(L.skin, L.ink, b).toDataURL("image/jpeg", .82) }) });
+  },
+  shots: new Map(),                                           // photos, ready to draw
+  base(ph, L) { if (!L.photo) return null; let b = this.shots.get(L.photo); if (!b) { b = new Image(); this.shots.clear(); this.shots.set(L.photo, b); b.onload = () => { this.pads.get("own")?.paper.all(L.skin, L.ink, b); ph.redraw(); }; b.src = L.photo; } return b.complete && b.naturalWidth ? b : null; },
+  /* The camera, seen through the same circle. It turns itself off when it's no longer on the screen. */
+  cam: null,
+  async shoot(ph) {
+    this.quit(); const cam = this.cam = { video: h("video", { playsinline: true, autoplay: true }), state: "wait", gone: 0 }; cam.video.muted = true; ph.redraw();
+    try { cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 960 } } }); if (this.cam !== cam) return cam.stream.getTracks().forEach(t => t.stop()); cam.video.srcObject = cam.stream; await cam.video.play().catch(() => {}); cam.state = "on"; cam.timer = setInterval(() => { if (cam.video.isConnected) { cam.gone = 0; if (cam.video.paused) cam.video.play().catch(() => {}); } else if (++cam.gone > 3) this.quit(); }, 400); } catch { cam.state = "no"; }
+    ph.redraw();
+  },
+  quit() { const c = this.cam; this.cam = null; if (c) { clearInterval(c.timer); c.stream?.getTracks().forEach(t => t.stop()); } },
+  keep(ph, src, w, hh, flip, close) {                         // the middle of the picture, square. flip: as they saw it, like a mirror
+    const c = h("canvas", { width: 480, height: 480 }), x = c.getContext("2d"), m = Math.min(w, hh) * close; if (!(m > 0)) return; if (flip) { x.translate(480, 0); x.scale(-1, 1); } x.drawImage(src, (w - m) / 2, (hh - m) / 2, m, m, 0, 0, 480, 480);
+    ph.mine.photo = c.toDataURL("image/jpeg", .86); this.quit(); this.base(ph, ph.mine); this.tell(ph); navigator.vibrate?.(40); ph.redraw();
+  },
+  file(ph) { const i = h("input", { type: "file", accept: "image/*", capture: "user" }); i.addEventListener("change", async () => { try { const b = await createImageBitmap(i.files[0]); this.keep(ph, b, b.width, b.height, false, .8); } catch { this.cam = { state: "bad" }; ph.redraw(); } }); i.click(); },
+  camera(ph, L) {
+    const c = this.cam, back = h("button", { class: "btn quiet", onclick: () => { this.quit(); ph.redraw(); } }, "Draw it instead"), own = h("button", { class: "btn", onclick: () => this.file(ph) }, "Use the camera app");
+    if (c.state === "no" || c.state === "bad") return h("div", { class: "maker" }, h("h1", {}, c.state === "bad" ? "That one didn't work" : "The camera won't open here"), h("p", {}, "The phone's own camera app might."), own, back);
+    return h("div", { class: "maker" }, h("h1", {}, "Fill the circle with your face"), h("div", { class: "headpad live" }, c.video, Art.hat(L.fit)), h("p", {}, c.state === "wait" ? "Say yes to the camera." : "It only goes to the main screen."), h("button", { class: "btn", disabled: c.state !== "on", onclick: () => this.keep(ph, c.video, c.video.videoWidth, c.video.videoHeight, true, 1) }, "Take it"), back);
+  },
+
+  figure(ph, me, fit, face) { const f = Art.figure({ c: me.colour, fit, photo: face, badge: me.star, skin: face && !ph.mine?.photo ? SKINS[ph.mine?.skin] : undefined }), svg = Art.s("svg", { viewBox: "-105 -425 210 435", "aria-hidden": "true" }, f.el); f.set({ ...f.base, x: 0, y: 0, s: 1, m: 1 }); return svg; },
+  face(ph, L) { const b = this.base(ph, L); return L.ink.length || b ? facePaper(150).all(L.skin, L.ink, b).toDataURL("image/jpeg", .85) : ""; },
+  // The head you draw on. L: { skin, ink }. It wears the hat, so you can see what'll be covered.
+  pad(ph, key, L, fit, changed) {
+    let P = this.pads.get(key); if (!P) {
+      P = { paper: facePaper(480), c: 0, w: 1 }; this.pads.set(key, P); const cv = P.paper.canvas; P.paper.all(L.skin, L.ink, this.base(ph, L)); let id = null, st = null;
+      const add = e => { const b = cv.getBoundingClientRect(), x = Math.round((e.clientX - b.left) / b.width * WIDE), y = Math.round((e.clientY - b.top) / b.height * WIDE), n = st.p.length; if (n && Math.hypot(x - st.p[n - 2], y - st.p[n - 1]) < 14 || n > 1600) return; st.p.push(x, y); P.paper.line(st, n / 2); };
+      cv.addEventListener("pointerdown", e => { if (id !== null || e.button > 0 || L.ink.length >= 200) return; e.preventDefault(); id = e.pointerId; cv.setPointerCapture(id); ph.hold(true); st = { c: P.c, w: P.w, p: [] }; L.ink.push(st); add(e); });
+      cv.addEventListener("pointermove", e => { if (e.pointerId === id) { const all = e.getCoalescedEvents?.() || []; (all.length ? all : [e]).forEach(add); } });
+      cv.addEventListener("lostpointercapture", e => { if (e.pointerId !== id) return; id = null; st = null; ph.hold(false); P.changed?.(); ph.redraw(); });
+    }
+    P.changed = changed; const again = fn => () => { fn(); P.paper.all(L.skin, L.ink, this.base(ph, L)); changed?.(); ph.redraw(); };
+    return [h("div", { class: "headpad" }, P.paper.canvas, Art.hat(fit)), h("div", { class: "tools" }, INKS.map((c, i) => h("button", { class: "ink", id: "ink-" + i, style: "--i:" + c, "aria-label": INK_NAMES[i].split(",")[0], "aria-pressed": String(P.c === i), onclick: () => { P.c = i; ph.redraw(); } }))),
+      h("div", { class: "tools" }, FACE_NIBS.map((w, i) => h("button", { class: "nib", id: "nib-" + i, "aria-label": ["Thin", "Medium", "Thick"][i] + " pen", "aria-pressed": String(P.w === i), onclick: () => { P.w = i; ph.redraw(); } }, h("i", { style: `width:${[5, 11, 22][i]}px;height:${[5, 11, 22][i]}px` }))), h("button", { class: "btn small quiet", id: "undo", disabled: !L.ink.length, onclick: again(() => L.ink.pop()) }, "Undo"), h("button", { class: "btn small quiet", disabled: !L.ink.length, onclick: again(() => { L.ink.length = 0; }) }, "Start again")),
+      key === "own" && L.photo ? h("div", { class: "tools" }, h("button", { class: "btn small quiet", onclick: () => this.shoot(ph) }, "Take another"), h("button", { class: "btn small quiet", onclick: again(() => { delete L.photo; }) }, "Remove the photo")) : h("div", { class: "tools skins" }, h("span", {}, "Skin"), SKINS.map((c, i) => h("button", { class: "ink", style: "--i:" + c, "aria-label": SKIN_NAMES[i], "aria-pressed": String(L.skin === i), onclick: again(() => { L.skin = i; }) })))];
+  },
+  fits(ph, me, by) {
+    const L = ph.mine ||= { fit: "party", skin: 0, ink: [] }, face = this.face(ph, L), next = () => { ph.maker = by ? "" : "face"; this.tell(ph); ph.redraw(); scrollTo(0, 0); };
+    return h("div", { class: "maker" }, h("h1", {}, "What are you wearing?"), h("div", { class: "fits" }, FITS.map(f => h("button", { "aria-label": Art.OUTFITS[f].name, "aria-pressed": String(L.fit === f), onclick: () => { L.fit = f; this.tell(ph); ph.redraw(); } }, this.figure(ph, me, f, face)))), h("p", { role: "status" }, Art.OUTFITS[L.fit].name), h("button", { class: "btn", onclick: next }, by ? "Done" : "Next: your face"));
+  },
+  own(ph, me) {
+    const L = ph.mine, some = L.ink.length || L.photo; if (this.cam) return this.camera(ph, L);
+    return h("div", { class: "maker" }, h("h1", {}, L.photo ? "Improve it, if you like" : "Draw your face"), this.pad(ph, "own", L, L.fit, () => this.tell(ph)), L.photo && ph.conn?.viaRelay && h("p", { class: "note" }, "This phone's on the backup connection, which isn't private, so the photo hasn't been sent. Get on the same Wi-Fi as the main screen, or draw."),
+      !L.photo && h("button", { class: "btn quiet", onclick: () => this.shoot(ph) }, "Take a photo instead"), h("button", { class: "btn", onclick: () => { ph.maker = ""; this.tell(ph); ph.redraw(); scrollTo(0, 0); } }, some ? "That's me" : "Skip it"));
+  },
+  other(ph, S) {                                              // drawing somebody else, who then has to wear it
+    if (S.done) return mid("Lovely", h("p", {}, S.name + " will find out soon enough."));
+    const L = (ph.drawn ||= {})[S.name] ||= { skin: 0, ink: [] }; return h("div", { class: "maker" }, h("h1", {}, "Draw " + S.name + "'s face"), this.pad(ph, "for-" + S.name, L, "none"), h("button", { class: "btn", disabled: !L.ink.length, onclick: () => ph.hub("face", { skin: L.skin, ink: L.ink }) }, L.ink.length ? "That's " + S.name : "They have to wear it all night"));
+  },
+  lobby(ph, me, look) {
+    if (!ph.mine && ph.maker === undefined) ph.maker = "fit"; if (ph.maker) return this.open(ph, me, look);
+    const L = ph.mine || { fit: "party", ink: [] }; return h("div", { class: "mid you" }, look.by ? null : this.figure(ph, me, L.fit, this.face(ph, L)), h("h1", {}, "You're in"), h("p", {}, look.by ? look.by + " drew your face. Look at the main screen." : me.star ? "Happy birthday. Please remain calm." : "Please wait to be evaluated."), this.change(ph, "Change your character"));
+  },
+  open(ph, me, look) { return ph.maker === "face" && !look.by ? this.own(ph, me) : this.fits(ph, me, look.by); },
+  change: (ph, label) => h("button", { class: "btn small quiet", onclick: () => { ph.maker = "fit"; ph.redraw(); } }, label),
+};
 /* ---------- The wheel and the screens between games ---------- */
 const PRONOUNS = { he: ["him", "his"], she: ["her", "her"], they: ["them", "their"] }, pronoun = i => (PRONOUNS[Pack.data.they] || PRONOUNS[SETTINGS.birthdayIs] || PRONOUNS.they)[i];      // main screen only: phones are told
 const fill = (text, room = host.room) => { const d = room?.driver(), s = room?.starName() || Pack.data.star; return String(text).replace(/\{star\}/g, s).replace(/\{him\}/g, pronoun(0)).replace(/\{his\}/g, pronoun(1)).replace(/\{spin\}/g, d?.name || "whoever spun").replace(/\{host\}/g, room?.players.find(p => p.host)?.name || "your host"); };
@@ -1091,9 +1226,9 @@ const title = g => fill(g.name), held = p => (p.held || []).map(x => PRIZES[x]?.
 const btn = (label, fn, o = {}) => h("button", { class: "btn" + (o.quiet ? " quiet" : "") + (o.cls ? " " + o.cls : ""), id: o.id, disabled: o.off, "data-key": o.key, "data-drive": o.hostOnly ? null : "", "data-local": o.local ? true : null, onclick: fn }, label);
 const figs = new Map();
 function pawn(room, p, extra = "") {                          // a player as a training-film character, kept between redraws
-  const face = room.face(p), key = [p.id, face.length, p.colour, p.star, extra].join("|"); if (figs.has(key)) return figs.get(key);
-  const f = Art.figure({ c: p.colour, hat: p.star ? "#e5383b" : "#2a6fdb", photo: face, crown: extra === "crown" }), svg = Art.s("svg", { viewBox: "-105 -390 210 400", class: "pawn" }, f.el);
-  f.set({ ...f.base, x: 0, y: 0, s: 1, m: extra === "crown" ? 1 : 0, la: extra === "crown" ? 150 : 16, ra: extra === "crown" ? 150 : 16 }); figs.set(key, svg); return svg;
+  const face = room.face(p), key = p.id + "|" + extra, sig = [face.length, p.colour, p.star, p.look?.v].join("|"), old = figs.get(key); if (old?.sig === sig) return old.svg;
+  const f = Art.figure({ c: p.colour, hat: p.star ? "#e5383b" : "#2a6fdb", fit: p.look?.fit, badge: p.star && !!p.look, photo: face, skin: p.look?.face ? SKINS[p.look.skin] : undefined, crown: extra === "crown", bag: extra === "bag" }), svg = Art.s("svg", { viewBox: "-105 -390 210 400", class: "pawn" }, f.el);
+  f.set({ ...f.base, x: 0, y: 0, s: 1, m: extra === "crown" ? 1 : 0, la: extra === "crown" ? 150 : 16, ra: extra === "crown" ? 150 : 16 }); figs.set(key, { sig, svg }); return svg;
 }
 
 /* Small pictures on the wheels. x, y: the middle. They're upright when their slice is at the pointer. */
@@ -1125,7 +1260,7 @@ const newWheel = ({ name, sig, slices, hub, level, rim = Art.C.k, bulbs = Art.C.
 const wedge = (n, r = 474) => { const a = Math.PI / n, pt = t => (r * Math.cos(t)).toFixed(1) + " " + (r * Math.sin(t)).toFixed(1); return `M0 0L${pt(-a)}A${r} ${r} 0 0 1 ${pt(a)}Z`; };
 const Wheel = newWheel({
   name: "The wheel", state: room => ({ angle: room.hub.angle, spin: room.hub.spin }),
-  sig: room => JSON.stringify([allGames().map(g => [g.id, host.live(g), !!room.off[g.id], !!host.missing(g)]), room.hub.cards, room.hub.fresh, room.star()?.id, room.star() && room.face(room.star()).length]),
+  sig: room => JSON.stringify([allGames().map(g => [g.id, host.live(g), !!room.off[g.id], !!host.missing(g)]), room.hub.cards, room.hub.fresh, room.star()?.id, room.star()?.look?.v]),
   slices(room) {
     const { s, C } = Art, list = allGames(), n = list.length, cols = [C.r, C.y, C.b, C.p, C.t, C.w], cards = room.hub.cards || [], fresh = room.hub.fresh || [];
     return list.map((g, i) => {
@@ -1134,7 +1269,7 @@ const Wheel = newWheel({
     });
   },
   hub(room) {
-    const { s, C } = Art, star = room.star(), photo = star ? room.face(star) : Pack.person(Pack.data.star)?.face?.big, f = Art.figure({ c: C.r, hat: C.b, photo }), head = f.el.lastChild.lastChild.cloneNode(true); head.setAttribute("transform", "translate(0,26) scale(1.55)");
+    const { s, C } = Art, star = room.star(), photo = star ? room.face(star) : "", f = Art.figure({ c: C.r, hat: C.b, photo }), head = f.el.lastChild.lastChild.cloneNode(true); head.setAttribute("transform", "translate(0,26) scale(1.55)");
     return [s("circle", { r: 236, fill: C.w, stroke: C.k, "stroke-width": 12 }), [0, 1, 2, 3, 4].map(i => s("circle", { cx: 172 * Math.cos(i * 1.2566 + .628), cy: 172 * Math.sin(i * 1.2566 + .628), r: 44, fill: C.k })), s("circle", { r: 118, fill: C.y, stroke: C.k, "stroke-width": 8 }), head];
   },
 });
@@ -1174,7 +1309,7 @@ Object.assign(host, {
       document.documentElement.requestFullscreen && h("button", { class: "mini", "data-local": true, onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}) }, "Full screen")];
   },
   hubScreen() {
-    const r = this.room, H = r.hub, d = r.driver(), fines = ["punish", "doom"].includes(H.at), left = h("div", { class: "wheelside" + (fines ? " " + once("flip" + H.flip, "flip") : ""), "data-local": true }, fines ? FineWheel.get(r) : Wheel.get(r));
+    const r = this.room, H = r.hub, d = r.driver(), fines = ["punish", "doom"].includes(H.at), left = H.at === "lobby" && r.players.length ? Looks.lineup(r) : h("div", { class: "wheelside" + (fines ? " " + once("flip" + H.flip, "flip") : ""), "data-local": true }, fines ? FineWheel.get(r) : Wheel.get(r));
     if (H.at === "lobby") {
       const n = r.online().length, form = Pack.data.people.length, real = r.players.filter(p => !p.bot).length;
       return h("main", { class: "hub lobby" }, left, h("section", { class: "panel" },
@@ -1182,11 +1317,12 @@ Object.assign(host, {
         h("p", { class: "script", "data-local": true }, "The Parker Institute of Applied Birthdays presents"), h("h1", {}, "The Wheel of " + r.starName()),
         h("div", { class: "join", "data-local": true }, qr(this.link()), h("div", {}, h("p", {}, "Join on your phone"), h("div", { class: "code" }, r.code), h("p", { class: "url" }, location.host + location.pathname), h("button", { class: "mini", onclick: e => copy(this.link(), e.currentTarget) }, "Copy the link"))),
         this.statusNote(),
-        h("div", { class: "folk" }, r.players.map(p => h("button", { class: "chip" + (p.online ? "" : " away") + (p.bot ? " pal" : ""), "data-local": true, style: "--c:" + p.colour, onclick: () => this.personDialog(p.id) }, h("span", {}, p.name), h("b", {}, [p.star && "birthday", p.host && "host"].filter(Boolean).join(", ")))), !r.players.length && h("p", {}, "Nobody has arrived yet. This is normal.")),
-        real > 0 && !r.players.some(p => p.host) && h("p", { class: "note" }, "Tap your name to run the night from your phone."),
-        h("p", { class: "formline" }, form ? (Pack.data.demo ? "Using pretend form answers, for testing. " : "Form answers loaded for " + form + (form === 1 ? " person. " : " people. ")) : "No form answers loaded yet, so some numbers are out. ", h("button", { class: "link", "data-local": true, onclick: () => Setup.open() }, "Set up")),
+        !r.players.length && h("p", { class: "folk" }, "Nobody has arrived yet. This is normal."), H.swap ? h("p", { class: "note" }, "Everybody's drawing somebody else. Whatever they draw stays on all night.") : null,
+        real > 0 && !r.players.some(p => p.host) && h("p", { class: "note" }, "Tap your character to run the night from your phone."),
+        real > 1 && h("p", { class: "formline" }, H.swap ? "Waiting for " + listed(Object.keys(H.swap.to).filter(id => !H.swap.done.includes(id) && r.player(id)?.online).map(id => r.player(id).name)) + ". " : "Characters are made on your phone. ", h("button", { class: "link", id: "swap", onclick: () => H.swap ? Looks.reveal(r) : Looks.swap(r) }, H.swap ? "Show them now" : "Make everyone draw each other")),
+        !H.swap && h("p", { class: "formline" }, form ? (Pack.data.demo ? "Using pretend form answers, for testing. " : "Form answers loaded for " + form + (form === 1 ? " person. " : " people. ")) : "No form answers loaded yet, so some numbers are out. ", h("button", { class: "link", "data-local": true, onclick: () => Setup.open() }, "Set up")),
         Pals.on() ? h("p", { class: "formline" }, "The pretend friends play by themselves. " + (real ? "" : "Join with your own name to take your seat. "), h("button", { class: "link", id: "pals", "data-say": "Send the pretend friends home", onclick: () => ask("Send the pretend friends home? The scores go back to zero, ready for the real thing.", "Send them home", () => Pals.remove()) }, "Send them home")) : real < 2 && h("p", { class: "formline" }, "On your own? ", h("button", { class: "link", id: "pals", onclick: () => Pals.add() }, "Practise with pretend friends")),
-        h("div", { class: "row" }, btn("Start the evaluation", () => { r.spinner = null; this.film("open", () => this.toWheel()); }, { off: n < 1, id: "go", key: " " }), Object.keys(r.played).length > 0 && btn("Straight to the wheel", () => this.toWheel(), { quiet: true }), Pals.on() ? btn("All the games", () => { r.hub.at = "list"; this.changed(); }, { quiet: true, hostOnly: true }) : btn("Close the room", () => ask("Close the room? Scores will be lost.", "Close it", () => this.endRoom()), { quiet: true, hostOnly: true }))));
+        h("div", { class: "row" }, btn("Start the evaluation", () => { r.spinner = null; this.film("open", () => this.toWheel()); }, { off: n < 1, id: "go", key: " " }), Object.keys(r.played).length > 0 && btn("Straight to the wheel", () => this.toWheel(), { quiet: true }), Pals.on() ? btn("All the games", () => { r.hub.at = "list"; this.changed(); }, { quiet: true, hostOnly: true }) : !H.swap && btn("Close the room", () => ask("Close the room? Scores will be lost.", "Close it", () => this.endRoom()), { quiet: true, hostOnly: true }))));
     }
     const g = H.pick && findGame(H.pick), list = allGames(), no = g ? list.indexOf(g) + 1 : 0, more = g?.more?.(r), was = g && !more && r.played[g.id], why = g && this.missing(g), mine = d?.held || [], hold = x => mine.includes(x) && btn(d.name + (x === "pardon" ? " uses the pardon" : " has second thoughts"), () => Extras.use(r, x), { quiet: true, hostOnly: true });
     if (H.at === "prize" || fines) return h("main", { class: "hub extra " + H.at }, left, h("section", { class: "panel" }, h("div", { class: "toolbar" }, h("span", {}, "Join: ", h("b", {}, r.code)), this.tools()), this.extraPanel(H, d, no, hold), this.pods()));
@@ -1385,7 +1521,7 @@ const Extras = {
 const GRAIN = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 -1"/></filter><rect width="220" height="220" filter="url(#n)"/></svg>') + '")';
 const Films = {
   stop: null,
-  cast(room) { const r = room || host.room, on = [...(r?.players || [])].sort((a, b) => b.score - a.score)[0]; return { star: r?.star() ? r.face(r.star()) : Pack.person(Pack.data.star)?.face?.big || "", host: r?.face(r.players.find(p => p.host)) || "", win: on ? r.face(on) : "", winC: on?.colour }; },
+  cast(room) { const r = room || host.room, on = [...(r?.players || [])].sort((a, b) => b.score - a.score)[0]; return { star: r?.star() ? r.face(r.star()) : "", host: r?.face(r.players.find(p => p.host)) || "", win: on ? r.face(on) : "", winC: on?.colour }; },
   has: id => !!FILMS[id],
   play(id, then) {
     this.stop?.(); const lines = FILMS[id]; if (!lines) return then();
@@ -1429,7 +1565,7 @@ const phone = {
 
   begin(code, name, star) {
     this.active = true; this.code = code; this.name = name; this.star = !!star; this.began = Date.now(); this.hint = "";
-    store.set("jw-name", name); store.set("jw-star", !!star);
+    store.set("jw-name", name); store.set("jw-star", !!star); this.mine ||= store.get("jw-look") || null; this.maker = undefined;
     history.replaceState(null, "", location.pathname + "?room=" + code + (/[?&]v=\d+/.exec(location.search)?.[0].replace("?", "&") || ""));
     if (this.timer === null) {
       this.timer = setInterval(() => this.tick(), 2000);
@@ -1536,7 +1672,7 @@ const phone = {
       const best = this.samples.reduce((a, b) => b.trip < a.trip ? b : a); this.offset = best.offset; this.trip = best.trip;      // the quickest round trip is the most accurate
     } else if (msg.t === "gave") this.gave?.(msg.ok);
     else if (msg.t === "old") this.update(msg.v);
-    else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; this.held = false; this.wanting.clear(); stayAwake(); }
+    else if (msg.t === "welcome") { this.joined = true; this.lost = false; this.local = {}; this.held = false; this.wanting.clear(); stayAwake(); Maker.send(this, true); }
     else if (msg.t === "bar") { this.bar = msg; this.draw(); }
     else if (msg.t === "c") { if (msg.game === this.view?.game) this.game(msg.game)?.onCast?.(msg.d, this); }
     else if (msg.t === "ink") { const x = this.inks.get(msg.id); if (x && Array.isArray(msg.v)) { x.v = msg.v; x.paper?.all(msg.v); if (!x.paper) this.draw(); } }
@@ -1575,7 +1711,7 @@ const phone = {
   drawHub(v, me) {
     if (v.at === "film") return h("div", { class: "mid" }, h("h1", {}, "Watch the main screen"), h("p", {}, "This is a training film. There may be questions."));
     if (v.who) return h("div", { class: "mid" }, h("h1", {}, "Which one are you?"), h("p", {}, "So we can match you to your form."), h("div", { class: "picks" }, v.who.map(n => h("button", { class: "btn quiet", onclick: () => this.hub("who", n) }, n)), h("button", { class: "btn quiet", onclick: () => this.hub("who", "") }, "I didn't fill it in")));
-    if (v.at === "lobby") return mid("You're in", h("p", {}, me.star ? "Happy birthday. Please remain calm." : "Please wait to be evaluated."));
+    const look = v.look || {}; if (look.swap && v.at === "lobby") return Maker.other(this, look.swap); if (v.at === "lobby") return Maker.lobby(this, me, look); if (this.maker && v.at === "wheel" && !v.me) return Maker.open(this, me, look);
     const X = v.x, held = v.held || [], own = held.map(k => PRIZES[k]?.name).filter(Boolean), use = (k, label) => held.includes(k) && v.spinner === me.name && h("button", { class: "btn quiet", onclick: () => this.hub("use", k) }, label), pocket = own.length ? h("p", { class: "place" }, "You're holding: " + own.join(", ") + ".") : null, lever = title => { const box = this.lever(); box.firstChild.textContent = title; return box; };
     if (v.at === "prize") {
       if (!X.open) return mid(X.mine && v.spinner === me.name ? "You've hit a prize card" : X.who + " has hit a prize card", h("p", {}, "Look up."));
@@ -1586,7 +1722,7 @@ const phone = {
     if (v.at === "wheel" && v.me && !v.spinning) { const box = this.lever(); box.firstChild.textContent = v.instead ? "Pull it for " + v.instead : "Pull the lever"; return pocket ? h("div", { class: "leverbox" }, box, pocket) : box; }
     const place = v.rank ? h("p", { class: "place" }, "You're " + ordinal(v.rank) + " of " + v.of + ".") : null;
     if (v.at === "landed") return mid(v.pick || "", h("p", {}, "Look at the main screen."), use("again", "Second thoughts. Spin again"), place, pocket);
-    return mid(v.spinning ? "Round it goes" : v.spinner ? v.spinner + " is up" : "Hold on", h("p", {}, v.spinning ? "Too late to leave now." : v.spinner ? "Waiting for " + v.spinner + " to pull the lever." : ""), place, pocket);
+    return mid(v.spinning ? "Round it goes" : v.spinner ? v.spinner + " is up" : "Hold on", h("p", {}, v.spinning ? "Too late to leave now." : v.spinner ? "Waiting for " + v.spinner + " to pull the lever." : ""), place, pocket, v.at === "wheel" && !v.spinning && Maker.change(this, this.mine ? "Change your character" : "Make your character"));
   },
   // Drag the lever down and let go. A longer, faster pull spins harder.
   lever() {
@@ -1663,7 +1799,7 @@ function makePaper(tall, scale) {
     const p = st.p; if (p.length < 2) return;
     x.strokeStyle = INKS[st.c] || st.c; x.lineWidth = st.w; x.beginPath();
     const i = Math.max(0, from - 1) * 2;
-    x.moveTo(p[i], p[i + 1]); x.lineTo(p[i], p[i + 1]);
+    x.moveTo(p[i], p[i + 1]); x.lineTo(p[i] + .5, p[i + 1]);      // a tap still leaves a dot
     for (let j = i + 2; j < p.length; j += 2) x.lineTo(p[j], p[j + 1]);
     x.stroke();
   };
@@ -1862,6 +1998,7 @@ const overScreen = (room, heading, won, ...extra) => stage("ended", h("h1", {}, 
 const waitLine = (room, ids, done) => { const w = names(room, here(room, ids).filter(id => !done(id))); return h("p", { class: "lead" }, w.length ? "Waiting for " + listed(w) + "." : "That's everybody."); };
 const finish = (room, awards) => { const s = room.state; s.phase = "over"; s.until = 0; s.won = handUp(room, giveOut(room, awards || s.awards || [])); sound.right(); sound.clap(1); };
 const ownerOf = (room, personId) => room.players.find(p => p.who === personId) || null;      // the player who wrote this form
+const whoIs = (room, id) => { const p = ownerOf(room, id); return p ? pawn(room, p, "who") : null; };      // the character of whoever wrote this answer
 const personName = id => Pack.data.people.find(x => x.id === id)?.name || "Somebody";
 const teamsLine = s => h("div", { class: "versus" }, TEAMS.map((t, i) => h("span", { style: "--c:" + t.colour }, t.name + " ", h("b", {}, s.score[i]))));
 function teamPicker(room, min) {
@@ -1926,7 +2063,7 @@ const typing = {
         const p = Pack.data.people.find(x => x.id === it.p);
         return stage("", n, h("div", { class: "evidence " + key }, card(text(it), p)),
           s.phase === "ask" ? [h("div", { class: "asker" }, mainClock(s), waitLine(room, s.who, x => s.votes[x])), flow(room, "Reveal it")]
-            : [h("div", { class: "culprit " + once(id + s.i + it.p, "pop") }, p?.face && h("img", { src: p.face.big, alt: "" }), h("h1", {}, "It was " + personName(it.p) + ".")), h("p", { class: "lead" }, s.right.length ? listed(names(room, s.right)) + " got it." : "Nobody got it. Well hidden."), flow(room)]);
+            : [h("div", { class: "culprit " + once(id + s.i + it.p, "pop") }, whoIs(room, it.p), h("h1", {}, "It was " + personName(it.p) + ".")), h("p", { class: "lead" }, s.right.length ? listed(names(room, s.right)) + " got it." : "Nobody got it. Well hidden."), flow(room)]);
       },
       phoneData(room, p) {
         const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d;
@@ -2038,7 +2175,7 @@ const typing = {
       if (s.phase === "over") return overScreen(room, "All navels accounted for.", s.won, h("div", { class: "bellies small" }, s.items.map((x, i) => h("figure", {}, room.pic(x.k), h("figcaption", {}, personName(x.p))))));
       if (s.phase === "match") return stage("tight", h("h1", {}, "Whose belly button is whose?"), h("div", { class: "bellies", style: "--n:" + Math.ceil(s.items.length / (s.items.length > 5 ? 2 : 1)) }, s.items.map((x, i) => h("figure", {}, room.pic(x.k), h("figcaption", {}, i + 1)))), h("div", { class: "asker" }, mainClock(s), waitLine(room, s.who, x => s.done.includes(x))), flow(room, "Reveal them"));
       const it = s.items[s.i], p = Pack.data.people.find(x => x.id === it.p);
-      return stage("duo", h("figure", { class: "bigbelly" }, room.pic(it.k), h("figcaption", {}, s.i + 1)), h("div", { class: "culprit " + once("belly" + it.k, "pop") }, p?.face && h("img", { src: p.face.big, alt: "" }), h("h1", {}, personName(it.p) + "."), h("p", { class: "lead" }, s.right.length ? listed(names(room, s.right)) + (s.right.length > 1 ? " knew. " : " knew. ") + "We won't ask how." : "Nobody recognised it.")), flow(room));
+      return stage("duo", h("figure", { class: "bigbelly" }, room.pic(it.k), h("figcaption", {}, s.i + 1)), h("div", { class: "culprit " + once("belly" + it.k, "pop") }, whoIs(room, it.p), h("h1", {}, personName(it.p) + "."), h("p", { class: "lead" }, s.right.length ? listed(names(room, s.right)) + (s.right.length > 1 ? " knew. " : " knew. ") + "We won't ask how." : "Nobody recognised it.")), flow(room));
     },
     phoneData(room, p) {
       const s = room.state, d = { phase: s.phase, until: s.until, total: s.total }; if (s.phase === "setup") return d; if (!s.who.includes(p.id)) return { phase: "sit" };
@@ -2091,10 +2228,10 @@ const typing = {
 /* ---------- Caption compliance ---------- */
 {
   const HOW = ["A picture goes up on the screen. Everyone except {star} writes a caption.", "{star} picks the best one. It's worth 200 points.", "{star} gets 50 a picture, for having to choose."], PER = 4;
-  // The pictures people sent in with the form, and the host's own. If there aren't any, everybody's face will have to do.
-  const sent = () => [...Pack.has("cap").map(p => ({ id: "cap-" + p.id, by: p.id, ...p.cap })), ...Pack.data.photos], pool = () => { const s = sent(); return s.length ? s : Pack.has("face").map(p => ({ id: p.id, ...p.face })); };
-  const left = room => pool().filter(x => !(room.memo.caps || []).includes(x.id)), goes = room => sent().length ? Math.ceil(left(room).length / PER) : room.memo.caps?.length ? 0 : 1;      // how many more times it can come up
-  const deal = room => { let L = left(room); if (!L.length) { room.memo.caps = []; L = pool(); } return shuffle(L).slice(0, sent().length ? Math.ceil(L.length / Math.ceil(L.length / PER)) : 3); };
+  // The pictures people sent in with the form, and the host's own.
+  const pool = () => [...Pack.has("cap").map(p => ({ id: "cap-" + p.id, by: p.id, ...p.cap })), ...Pack.data.photos];
+  const left = room => pool().filter(x => !(room.memo.caps || []).includes(x.id)), goes = room => Math.ceil(left(room).length / PER);      // how many more times it can come up
+  const deal = room => { let L = left(room); if (!L.length) { room.memo.caps = []; L = pool(); } return shuffle(L).slice(0, Math.ceil(L.length / Math.ceil(L.length / PER))); };
   const next = room => { const s = room.state; if (++s.i >= s.items.length) { finish(room); return room.changed(); } (room.memo.caps ||= []).push(s.items[s.i].id); s.caps = {}; s.order = []; s.best = ""; s.phase = "write"; room.timer(80); sound.open(); room.changed(); };
   const judge = room => room.star()?.online ? room.star().id : null, writers = room => room.state.who.filter(x => x !== judge(room));
   addGame({
@@ -2308,7 +2445,7 @@ const typing = {
     hostScreen(room) {
       const s = room.state; if (s.phase === "setup") return rulesScreen(room, this, () => this.begin(room));
       if (s.phase === "draw") {
-        const face = room.star() ? room.face(room.star()) : Pack.person(Pack.data.star)?.face?.big, marks = h("ul", { class: "marks" }, s.who.map(x => h("li", { "data-k": s.keys[x], style: "--c:" + room.player(x)?.colour }, h("span", {}, room.player(x)?.name), h("b", {}, s.done.includes(x) ? "Finished" : "0 marks"))));
+        const face = room.star()?.look?.real ? room.face(room.star()) : "", marks = h("ul", { class: "marks" }, s.who.map(x => h("li", { "data-k": s.keys[x], style: "--c:" + room.player(x)?.colour }, h("span", {}, room.player(x)?.name), h("b", {}, s.done.includes(x) ? "Finished" : "0 marks"))));
         const tick = () => { if (room.state !== s || s.phase !== "draw") return; marks.querySelectorAll("li").forEach((li, i) => { if (s.done.includes(s.who[i])) return; const n = (host.ink[li.dataset.k] || []).length; li.lastChild.textContent = n + (n === 1 ? " mark" : " marks"); }); if (marks.isConnected || !tick.ran) { tick.ran = 1; setTimeout(tick, 700); } }; tick();
         return stage("duo", h("div", { class: "sitter" }, face ? h("img", { src: face, alt: "" }) : Films.loop("caption", 0), h("p", {}, "The subject")), h("div", { class: "side" }, h("h1", {}, "Draw " + room.starName() + "."), h("p", { class: "lead" }, room.starName() + ", please hold still. Also draw yourself."), mainClock(s), marks, flow(room, "Pencils down")));
       }
@@ -2651,11 +2788,16 @@ addGame(real({ id: "dare", name: "A dare from a friend", blurb: "Somebody here w
   const W = 480, H = 270, INK = "#1d1830", XS = [92, 192, 286, 360], RING = { x: 421, y: 92 }; let cv = null, loop = 0; const heads = new Map();
   const lane = (n, i) => n === 1 ? 200 : 170 + i * (62 / (n - 1));
   function head(room, id) {                                    // 20 by 22 pixels of somebody's actual face
-    const p = room.player(id), src = p ? room.face(p) : "", key = id + src.length; if (heads.has(key)) return heads.get(key);
+    const p = room.player(id), src = p ? room.face(p) : "", key = id + src.length + "." + (p?.look?.v || 0); if (heads.has(key)) return heads.get(key);
     const c = h("canvas", { width: 20, height: 22 }), x = c.getContext("2d"), seed = [...String(id)].reduce((a, b) => a + b.charCodeAt(0), 0), skin = ["#f6c9a0", "#e2a677", "#c98d62", "#f3bd92"][seed % 4], hair = ["#5a3a22", "#2b2440", "#d99a4e", "#8a4a2a"][seed % 4]; heads.set(key, c);
     const cartoon = () => { x.fillStyle = String(id).startsWith("bot") ? "#d8d4e4" : skin; x.fillRect(1, 2, 18, 19); if (!String(id).startsWith("bot")) { x.fillStyle = hair; x.fillRect(1, 0, 18, 6); x.fillRect(1, 4, 3, 7); } x.fillStyle = INK; x.fillRect(6, 10, 2, 3); x.fillRect(12, 10, 2, 3); x.fillRect(7, 16, 6, 1); }; cartoon();
     if (src) { const img = new Image(); img.crossOrigin = /^data:/.test(src) ? null : "anonymous"; img.onload = () => { const k = Math.min(img.width, img.height * 20 / 22) * .92, kh = k * 22 / 20; x.imageSmoothingQuality = "high"; const t = h("canvas", { width: 80, height: 88 }), y = t.getContext("2d"); y.drawImage(img, (img.width - k) / 2, (img.height - kh) / 2.2, k, kh, 0, 0, 80, 88); x.drawImage(t, 0, 0, 20, 22); try { const d = x.getImageData(0, 0, 20, 22), v = d.data; for (let i = 0; i < v.length; i++) if (i % 4 < 3) v[i] = Math.round(Math.max(0, Math.min(255, (v[i] - 128) * 1.25 + 136)) / 36) * 36; x.putImageData(d, 0, 0); } catch {} }; img.src = src; }
     return c;
+  }
+  const hats = new Map();
+  function hat(fit) {                                         // whatever they chose to wear, in very few pixels
+    if (hats.has(fit)) return hats.get(fit); const c = h("canvas", { width: 33, height: 40 }), x = c.getContext("2d"), img = new Image(), svg = Art.hat(fit); hats.set(fit, c); svg.setAttribute("width", 330); svg.setAttribute("height", 392);
+    img.onload = () => { x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, 33, 39.2); try { const d = x.getImageData(0, 0, 33, 40), v = d.data; for (let i = 3; i < v.length; i += 4) v[i] = v[i] > 100 ? 255 : 0; x.putImageData(d, 0, 0); } catch {} }; img.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); return c;
   }
   function sprite(x, room, s, id, px, py, pose, t) {           // px, py: where the feet are
     if (pose.fall) { x.save(); x.translate(Math.round(px) + 14 * pose.fall, Math.round(py) - 9 * pose.fall); x.rotate(-Math.PI / 2 * pose.fall); sprite(x, room, s, id, 0, 0, {}, 0); x.restore(); if (pose.fall === 1) for (let i = 0; i < 3; i++) { const q = t / 190 + i * 2.1; x.fillStyle = "#ffc629"; x.fillRect(Math.round(px) - 32 + Math.round(13 * Math.cos(q)), Math.round(py) - 26 + Math.round(4 * Math.sin(q)), 3, 3); } return; }
@@ -2665,8 +2807,8 @@ addGame(real({ id: "dare", name: "A dare from a friend", blurb: "Somebody here w
     const l = pose.run ? [[-6, 2], [-3, -1], [2, -4], [-1, 0]][step] : up > 3 ? [-5, 3] : [-6, 2]; R(INK, l[0] - 1, -13, 6, 13); R(INK, l[1] - 1, -13, 6, 13); R(skin, l[0], -12, 4, 9); R(skin, l[1], -12, 4, 9); R("#fff", l[0] - 1, -3, 6, 3); R("#fff", l[1] - 1, -3, 6, 3);
     R(INK, -9, -33, 18, 23); R(shirt, -8, -32, 16, 14); R(dark, -8, -18, 16, 7); R("#fff", -2, -29, 4, 7);
     const arm = pose.arms || 0; if (arm === 2) { R(INK, -14, -47, 6, 18); R(INK, 8, -47, 6, 18); R(skin, -13, -46, 4, 16); R(skin, 9, -46, 4, 16); } else if (arm === 1) { R(INK, face > 0 ? 7 : -19, -31, 13, 6); R(skin, face > 0 ? 8 : -18, -30, 11, 4); R(INK, face > 0 ? -13 : 8, -32, 6, 13); R(skin, face > 0 ? -12 : 9, -31, 4, 11); } else { R(INK, -13, -32, 6, 14); R(INK, 8, -32, 6, 14); R(skin, -12, -31, 4, 12); R(skin, 9, -31, 4, 12); }
-    R(INK, -11, -56, 22, 24); x.drawImage(head(room, id), X - 10, Y - 55, 20, 22); if (p?.star) { x.fillStyle = INK; for (let i = 0; i < 9; i++) x.fillRect(X - 7 + Math.floor(i * .75), Y - 58 - i, 15 - Math.floor(i * 1.5), 2); x.fillStyle = "#ffc629"; for (let i = 0; i < 8; i++) x.fillRect(X - 6 + Math.floor(i * .75), Y - 58 - i, 13 - Math.floor(i * 1.5), 1); x.fillStyle = "#fff"; x.fillRect(X - 1, Y - 69, 3, 3); }
-    if (pose.halo) { const b = Y - (p?.star ? 77 : 65) + Math.round(Math.sin(t / 200)); x.fillStyle = INK; x.fillRect(X - 10, b - 1, 20, 6); x.fillStyle = "#ffe27a"; x.fillRect(X - 9, b, 18, 4); x.fillStyle = INK; x.fillRect(X - 6, b + 1, 12, 2); }
+    R(INK, -11, -56, 22, 24); x.drawImage(head(room, id), X - 10, Y - 55, 20, 22); if (p?.look) { if (Art.OUTFITS[p.look.fit]?.hat) x.drawImage(hat(p.look.fit), X - 16, Y - 75); } else if (p?.star) { x.fillStyle = INK; for (let i = 0; i < 9; i++) x.fillRect(X - 7 + Math.floor(i * .75), Y - 58 - i, 15 - Math.floor(i * 1.5), 2); x.fillStyle = "#ffc629"; for (let i = 0; i < 8; i++) x.fillRect(X - 6 + Math.floor(i * .75), Y - 58 - i, 13 - Math.floor(i * 1.5), 1); x.fillStyle = "#fff"; x.fillRect(X - 1, Y - 69, 3, 3); }
+    if (pose.halo) { const b = Y - (p?.star || p?.look ? 80 : 65) + Math.round(Math.sin(t / 200)); x.fillStyle = INK; x.fillRect(X - 10, b - 1, 20, 6); x.fillStyle = "#ffe27a"; x.fillRect(X - 9, b, 18, 4); x.fillStyle = INK; x.fillRect(X - 6, b + 1, 12, 2); }
   }
   function text(x, str, a, b, size = 8, c = "#fff", al = "left", edge = INK) { x.font = size + 'px "Press Start 2P", monospace'; x.textAlign = al; x.textBaseline = "top"; if (edge) { x.fillStyle = edge; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]]) x.fillText(str, a + i * size / 8, b + j * size / 8); } x.fillStyle = c; x.fillText(str, a, b); }
   function court(x, t, ro) {                                  // ro: how far the ring has been moved
@@ -2862,7 +3004,7 @@ const Pals = {
     const r = host.room; host.relink();
     for (const x of Pack.data.people) {
       if (r.players.length >= SETTINGS.maxPlayers) break; if (r.players.some(p => p.who === x.id || p.name.toLowerCase() === x.name.toLowerCase())) continue;
-      const used = r.players.map(p => p.colour), p = { id: "pal-" + newId(), name: x.name, score: 0, colour: SETTINGS.colours.find(c => !used.includes(c)) || SETTINGS.colours[0], who: x.id, bot: true, online: true }; r.players.push(p);
+      const used = r.players.map(p => p.colour), p = { id: "pal-" + newId(), name: x.name, score: 0, colour: SETTINGS.colours.find(c => !used.includes(c)) || SETTINGS.colours[0], who: x.id, bot: true, online: true, look: { fit: shuffle(FITS.filter(f => f !== "none" && !r.players.some(q => q.look?.fit === f)))[0] || "party", v: 1 } }; r.players.push(p);
       if (!r.players.some(q => q.star) && x.name.toLowerCase() === String(Pack.data.star).toLowerCase()) host.setStar(p);
     }
     const me = r.players.filter(p => !p.bot); if (me.length === 1 && !r.players.some(p => p.host)) me[0].host = true;
@@ -2989,11 +3131,11 @@ const Setup = {
       page = [top("Set up the games"), h("p", {}, "Everything here stays on this device. It never goes on the website."), this.note && h("p", { class: "note", role: "status" }, this.note), D.demo && h("div", { class: "note" }, h("p", {}, "You're using pretend answers. " + (D.kept?.length ? "The real ones are safe, and hidden." : "Loading the real ones replaces them.")), D.kept?.length > 0 && !D.practice && h("button", { class: "btn small", onclick: async () => { await Pack.restore(); this.say("The real answers are back."); } }, "Bring back the real answers")),
         this.field("Whose birthday is it?", D, "star", { max: 20 }), h("label", {}, "Do the rules say his, her or their?", h("select", { onchange: e => { D.they = e.target.value; this.save(); } }, [["he", "His"], ["she", "Her"], ["they", "Their"]].map(([v, l]) => h("option", { value: v, selected: (D.they || SETTINGS.birthdayIs) === v }, l)))),
         h("section", {}, h("h2", {}, "Form answers"), h("div", { class: "row" }, h("button", { class: "btn", onclick: () => this.load() }, "Load a file"), h("button", { class: "btn quiet", onclick: () => this.export(), disabled: !D.people.length && !D.mine.length }, "Save to a file"), h("button", { class: "btn quiet", onclick: async () => { this.say("Making some up…"); await makeDemo(); this.say("Pretend answers loaded."); } }, "Use pretend answers")),
-          h("div", { class: "list" }, D.people.map(p => { const n = KEYS.filter(k => p[k]).length; return h("button", { class: "line", onclick: () => this.go({ person: p.id }) }, p.face ? h("img", { src: p.face.small || p.face.big, alt: "" }) : h("i"), h("b", {}, p.name || "No name"), h("small", {}, n === KEYS.length ? "Complete" : n + " of " + KEYS.length)); })), h("button", { class: "btn small quiet", onclick: () => { const p = { id: newId(), name: "", rates: {} }; D.people.push(p); D.demo = false; this.save(); this.go({ person: p.id }); } }, "Add a person")),
+          h("div", { class: "list" }, D.people.map(p => { const n = KEYS.filter(k => p[k]).length; return h("button", { class: "line", onclick: () => this.go({ person: p.id }) }, h("i"), h("b", {}, p.name || "No name"), h("small", {}, n === KEYS.length ? "Complete" : n + " of " + KEYS.length)); })), h("button", { class: "btn small quiet", onclick: () => { const p = { id: newId(), name: "", rates: {} }; D.people.push(p); D.demo = false; this.save(); this.go({ person: p.id }); } }, "Add a person")),
         h("section", {}, h("h2", {}, "Your own games"), h("p", {}, "They get their own numbers at the end of the wheel."), h("div", { class: "list" }, D.mine.map(g => h("button", { class: "line", onclick: () => this.go({ game: g.id }) }, h("b", {}, g.name || "No name yet"), h("small", {}, { real: "Played in the room", quiz: "Quiz round", pics: "Picture round" }[g.kind])))), h("div", { class: "row" }, h("button", { class: "btn", onclick: () => add("real") }, "Add a game to play in the room"), h("button", { class: "btn quiet", onclick: () => add("quiz") }, "Add a quiz round"), h("button", { class: "btn quiet", onclick: () => add("pics") }, "Add a picture round"))),
         h("section", {}, h("h2", {}, "Punishments"), h("p", {}, "Once a game has been played, its number sends people to the punishment wheel. Add your own here, one per line, with a short name first."), this.field("Your own punishments", D, "fines", { area: 4, max: 4000, hint: "Bad bartender: Somebody else pours your next drink." })),
         h("section", {}, h("h2", {}, "Prize cards"), h("p", {}, "One lands on the wheel every turn, and stays until somebody hits it. Add your own the same way."), this.field("Your own prize cards", D, "gifts", { area: 4, max: 4000, hint: "Shoulder rub: Josh owes you one. He hasn't been told." })),
-        h("section", {}, h("h2", {}, "More pictures to caption"), h("p", {}, "Caption compliance uses the ones people sent in with the form. Add any others here. If there are none at all, it uses everyone's face."), h("div", { class: "slots" }, D.photos.map(x => h("div", { class: "slot" }, h("img", { src: x.small || x.big, alt: "" }), h("button", { class: "btn small quiet", onclick: () => { D.photos = D.photos.filter(y => y !== x); this.save(); this.draw(); } }, "Remove")))), h("button", { class: "btn small quiet", onclick: () => pickFiles("image/*", true, async f => { for (const one of f) try { D.photos.push({ id: newId(), ...(await shrink(one, 1000, 260)) }); } catch {} this.save(); this.draw(); }) }, "Add photos")),
+        h("section", {}, h("h2", {}, "More pictures to caption"), h("p", {}, "Caption compliance uses the ones people sent in with the form. Add any others here."), h("div", { class: "slots" }, D.photos.map(x => h("div", { class: "slot" }, h("img", { src: x.small || x.big, alt: "" }), h("button", { class: "btn small quiet", onclick: () => { D.photos = D.photos.filter(y => y !== x); this.save(); this.draw(); } }, "Remove")))), h("button", { class: "btn small quiet", onclick: () => pickFiles("image/*", true, async f => { for (const one of f) try { D.photos.push({ id: newId(), ...(await shrink(one, 1000, 260)) }); } catch {} this.save(); this.draw(); }) }, "Add photos")),
         h("section", {}, h("h2", {}, "Extra quiz questions about " + D.star), h("p", {}, "Used after the ones people wrote on the form."), D.jimmyQs.map((x, i) => h("div", { class: "item" }, this.field("Question", x, "q"), this.field("Answer", x, "a"), h("button", { class: "btn small quiet", onclick: () => { D.jimmyQs.splice(i, 1); this.save(); this.draw(); } }, "Remove"))), h("button", { class: "btn small quiet", onclick: () => { D.jimmyQs.push({ q: "", a: "" }); this.save(); this.draw(); } }, "Add a question"))];
     }
     this.box.replaceChildren(h("div", { class: "page" }, page, h("footer", {}, h("button", { class: "btn", onclick: () => this.close() }, "Done"))));
